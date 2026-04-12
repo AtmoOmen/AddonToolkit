@@ -6,12 +6,13 @@ using System.Runtime.InteropServices;
 using FFXIVClientStructs.FFXIV.Client.UI;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using KamiToolKit.Classes;
+using KamiToolKit.Dalamud;
 using KamiToolKit.Nodes;
 using KamiToolKit.Timelines;
 
 namespace KamiToolKit;
 
-public abstract unsafe partial class NativeAddon {
+public unsafe partial class NativeAddon {
 
     private GCHandle? disposeHandle;
 
@@ -23,17 +24,17 @@ public abstract unsafe partial class NativeAddon {
 
     private void AllocateAddon() {
         if (InternalAddon is not null) {
-            Log.Warning("Tried to allocate addon that was already allocated.");
+            Services.Log.Warning("Tried to allocate addon that was already allocated.");
             return;
         }
 
         var currentAddonCount = RaptureAtkUnitManager.Instance()->AllLoadedUnitsList.Count;
         if (currentAddonCount >= 200) {
-            Log.Warning($"WARNING: Current Addon Count is approaching hard limits ({currentAddonCount}/250). Please ensure custom Addons are not being used as overlays.");
+            Services.Log.Warning($"WARNING: Current Addon Count is approaching hard limits ({currentAddonCount}/250). Please ensure custom Addons are not being used as overlays.");
         }
 
         if (currentAddonCount >= 225) {
-            Log.Error($"ERROR: Current Addon Count is too high. Aborting allocation ({currentAddonCount}/250).");
+            Services.Log.Error($"ERROR: Current Addon Count is too high. Aborting allocation ({currentAddonCount}/250).");
             return;
         }
 
@@ -41,11 +42,7 @@ public abstract unsafe partial class NativeAddon {
             throw new NullReferenceException("InternalName is empty, this is not allowed.");
         }
 
-        Log.Verbose($"[{InternalName}] Allocating NativeAddon");
-
-        if (!IsOverlayAddon) {
-            InitializeCloseCallback();
-        }
+        Services.Log.Verbose($"[{InternalName}] Allocating NativeAddon");
 
         InternalAddon = NativeMemoryHelper.Create<AtkUnitBase>();
 
@@ -120,8 +117,9 @@ public abstract unsafe partial class NativeAddon {
         InternalAddon->ShowSoundEffectId = (short)OpenWindowSoundEffectId;
 
         var addonConfig = LoadAddonConfig();
-        if (addonConfig.Position != Vector2.Zero) {
-            InternalAddon->SetPosition((short)addonConfig.Position.X, (short)addonConfig.Position.Y);
+        if (addonConfig.Position != Vector2.Zero && RememberClosePosition) {
+            var clampedPosition = GetScreenClampedPosition(addonConfig.Position);
+            InternalAddon->SetPosition((short)clampedPosition.X, (short)clampedPosition.Y);
         }
         else {
             var screenSize = new Vector2(AtkStage.Instance()->ScreenSize.Width, AtkStage.Instance()->ScreenSize.Height);
@@ -138,7 +136,8 @@ public abstract unsafe partial class NativeAddon {
         SetWindowSize(Size);
 
         if (LastClosePosition != Vector2.Zero && RememberClosePosition) {
-            InternalAddon->SetPosition((short)LastClosePosition.X, (short)LastClosePosition.Y);
+            var clampedPosition = GetScreenClampedPosition(LastClosePosition);
+            InternalAddon->SetPosition((short)clampedPosition.X, (short)clampedPosition.Y);
         }
     }
 
@@ -147,8 +146,8 @@ public abstract unsafe partial class NativeAddon {
     /// <summary>
     ///     Initializes and Opens this instance of Addon
     /// </summary>
-    public void Open() => DalamudInterface.Instance.Framework.RunOnFrameworkThread(() => {
-        Log.Verbose($"[{InternalName}] Open Called");
+    public void Open() => Services.Framework.RunOnFrameworkThread(() => {
+        Services.Log.Verbose($"[{InternalName}] Open Called");
 
         if (InternalAddon is null) {
             AllocateAddon();
@@ -160,7 +159,7 @@ public abstract unsafe partial class NativeAddon {
             }
         }
         else {
-            Log.Verbose($"[{InternalName}] Already open, skipping call.");
+            Services.Log.Verbose($"[{InternalName}] Already open, skipping call.");
         }
     });
 
@@ -170,8 +169,8 @@ public abstract unsafe partial class NativeAddon {
     public void Close() {
         if (InternalAddon is null) return;
 
-        DalamudInterface.Instance.Framework.RunOnFrameworkThread(() => {
-            Log.Verbose($"[{InternalName}] Close");
+        Services.Framework.RunOnFrameworkThread(() => {
+            Services.Log.Verbose($"[{InternalName}] Close");
 
             if (InternalAddon is not null) {
                 InternalAddon->Close(false);
@@ -211,5 +210,14 @@ public abstract unsafe partial class NativeAddon {
             .AddLabel(80, 109, AtkTimelineJumpBehavior.PlayOnce, 0)
             .EndFrameSet()
             .Build());
+    }
+
+    private Vector2 GetScreenClampedPosition(Vector2 position) {
+        if (!OpenInBounds) return position;
+        
+        var screenSize = (Vector2) AtkStage.Instance()->ScreenSize;
+        var clampedX = Math.Clamp(position.X, 0.0f, screenSize.X - Size.X);
+        var clampedY = Math.Clamp(position.Y, 0.0f, screenSize.Y - Size.Y);
+        return new Vector2(clampedX, clampedY);
     }
 }

@@ -6,64 +6,77 @@ using Dalamud.Hooking;
 using FFXIVClientStructs.FFXIV.Client.UI;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using KamiToolKit.Classes;
+using KamiToolKit.Dalamud;
 
 namespace KamiToolKit.Controllers;
 
+public class NativeListController : NativeListController<AtkUnitBase, ListItemData>;
+public class NativeListController<T> : NativeListController<T, ListItemData> where T : unmanaged;
+
 /// <summary>
-/// Only one or the other field will be valid, be sure to check for null.
+/// Controller for modifying native lists.
 /// </summary>
-public unsafe class ListItemData {
-    public AtkComponentListItemPopulator.ListItemInfo* ItemInfo { get; set; }
-    public AtkComponentListItemRenderer* ItemRenderer { get; set; }
-}
+/// <typeparam name="T">The concrete addon type.</typeparam>
+/// <typeparam name="TU">A data model for this addons list items.</typeparam>
+public unsafe class NativeListController<T, TU> : IDisposable where T : unmanaged where TU : ListItemData, new() {
+    public required string AddonName { get; init; }
 
-public unsafe class NativeListController(string addonName) : IDisposable {
-
-    public required ShouldModifyElementHandler ShouldModifyElement { get; init; }
-    public required UpdateElementHandler UpdateElement { get; init; }
-    public required ResetElementHandler ResetElement { get; init; }
+    /// <summary>
+    /// Define a function that will return true if the provided list item should be modified by this controller.
+    /// </summary>
+    /// <remarks>
+    /// If no function is defined it will be assumed that each line should be edited.
+    /// </remarks>
+    public ShouldModifyElementHandler? ShouldModifyElement { get; init; }
+    
+    /// <summary>
+    /// Define how specifically you want the list item to be modified.
+    /// </summary>
+    public UpdateElementHandler? UpdateElement { get; init; }
+    
+    /// <summary>
+    /// Define how specifically you want the list item to be reset.
+    /// </summary>
+    public ResetElementHandler? ResetElement { get; init; }
+    
+    /// <summary>
+    /// Function that gets the root ComponentItemRenderer to extract the populator functions from.
+    /// </summary>
     public required GetPopulatorNodeHandler GetPopulatorNode { get; init; }
 
     private Hook<AtkComponentListItemPopulator.PopulateDelegate>? onListPopulate;
     private Hook<AtkComponentListItemPopulator.PopulateWithRendererDelegate>? onRendererPopulate;
 
     public readonly List<uint> ModifiedIndexes = [];
-    
-    public event Action? OnClose {
-        add => OnInnerClose += value;
-        remove => throw new Exception("Do not remove events, on dispose addon state will be managed properly.");
-    }
-    
-    public event Action? OnOpen {
-        add => OnInnerOpen += value;
-        remove => throw new Exception("Do not remove events, on dispose addon state will be managed properly.");
-    }
 
     public void Enable() {
-        DalamudInterface.Instance.AddonLifecycle.RegisterListener(AddonEvent.PostSetup, addonName, OnAddonSetup);
-        DalamudInterface.Instance.AddonLifecycle.RegisterListener(AddonEvent.PreFinalize, addonName, OnAddonFinalize);
+        Services.AddonLifecycle.RegisterListener(AddonEvent.PostSetup, AddonName, OnAddonSetup);
+        Services.AddonLifecycle.RegisterListener(AddonEvent.PreFinalize, AddonName, OnAddonFinalize);
 
-        var addon = RaptureAtkUnitManager.Instance()->GetAddonByName(addonName);
-        if (addon is not null) {
-            Log.Warning("Caution: ListController was loaded after list was initialized, data may be stale.");
-            LoadPopulators(addon);
-        }
+        Services.Framework.RunOnFrameworkThread(() => {
+            var addon = (T*) RaptureAtkUnitManager.Instance()->GetAddonByName(AddonName);
+            if (addon is not null) {
+                Services.Log.Warning("Caution: ListController was loaded after list was initialized, data may be stale.");
+                LoadPopulators(addon);
+            }
+        });
     }
 
-    public void Disable() => Dispose();
-
-    public void Dispose() {
-        DalamudInterface.Instance.AddonLifecycle.UnregisterListener(OnAddonSetup, OnAddonFinalize);
+    public void Disable() {
+        Services.AddonLifecycle.UnregisterListener(OnAddonSetup, OnAddonFinalize);
 
         onListPopulate?.Dispose();
         onListPopulate = null;
-        
+
         onRendererPopulate?.Dispose();
         onRendererPopulate = null;
     }
 
+    public void Dispose()
+        => Disable();
+
     private void OnAddonSetup(AddonEvent type, AddonArgs args)
-        => LoadPopulators((AtkUnitBase*)args.Addon.Address);
+        => LoadPopulators((T*)args.Addon.Address);
 
     private void OnAddonFinalize(AddonEvent type, AddonArgs args) {
         onListPopulate?.Dispose();
@@ -73,37 +86,35 @@ public unsafe class NativeListController(string addonName) : IDisposable {
         onRendererPopulate = null;
         
         ModifiedIndexes.Clear();
-        
-        OnInnerClose?.Invoke();
     }
     
-    private void LoadPopulators(AtkUnitBase* addon) {
+    private void LoadPopulators(T* addon) {
         var populateMethod = GetPopulatorNode(addon)->Populator;
 
         if (populateMethod.Populate is not null) {
-            onListPopulate = DalamudInterface.Instance.GameInteropProvider.HookFromAddress<AtkComponentListItemPopulator.PopulateDelegate>(populateMethod.Populate, OnPopulateDetour);
+            onListPopulate = Services.GameInteropProvider.HookFromAddress<AtkComponentListItemPopulator.PopulateDelegate>(populateMethod.Populate, OnPopulateDetour);
             onListPopulate?.Enable();
         }
 
         if (populateMethod.PopulateWithRenderer is not null) {
-            onRendererPopulate = DalamudInterface.Instance.GameInteropProvider.HookFromAddress<AtkComponentListItemPopulator.PopulateWithRendererDelegate>(populateMethod.PopulateWithRenderer, OnRendererPopulateDetour);
+            onRendererPopulate = Services.GameInteropProvider.HookFromAddress<AtkComponentListItemPopulator.PopulateWithRendererDelegate>(populateMethod.PopulateWithRenderer, OnRendererPopulateDetour);
             onRendererPopulate?.Enable();
         }
-
-        OnInnerOpen?.Invoke();
     }
 
     private void OnPopulateDetour(AtkUnitBase* unitBase, AtkComponentListItemPopulator.ListItemInfo* itemInfo, AtkResNode** nodeList) {
         try {
-            var listItemData = new ListItemData {
+            var listItemData = new TU {
                 ItemInfo = itemInfo,
+                NodeList = nodeList,
+                ItemIndex = itemInfo->ListItemIndex,
             };
             
-            var shouldModifyElement = ShouldModifyElement(unitBase, listItemData, nodeList);
+            var shouldModifyElement = ShouldModifyElement?.Invoke((T*)unitBase, listItemData) ?? true;
 
             if (!shouldModifyElement) {
                 if (ModifiedIndexes.Contains(itemInfo->ListItem->Renderer->OwnerNode->NodeId)) {
-                    ResetElement.Invoke(unitBase, listItemData, nodeList);
+                    ResetElement?.Invoke((T*)unitBase, listItemData);
                     ModifiedIndexes.Remove(itemInfo->ListItem->Renderer->OwnerNode->NodeId);
                 }
             }
@@ -111,26 +122,28 @@ public unsafe class NativeListController(string addonName) : IDisposable {
             onListPopulate!.Original(unitBase, itemInfo, nodeList);
 
             if (shouldModifyElement) {
-                UpdateElement.Invoke(unitBase, listItemData, nodeList);
+                UpdateElement?.Invoke((T*)unitBase, listItemData);
                 ModifiedIndexes.Add(itemInfo->ListItem->Renderer->OwnerNode->NodeId);
             }
         }
         catch (Exception e) {
-            Log.Exception(e);
+            Services.Log.Exception(e);
         }
     }
     
     private void OnRendererPopulateDetour(AtkUnitBase* unitBase, int listItemIndex, AtkResNode** nodeList, AtkComponentListItemRenderer* listItemRenderer) {
         try {
-            var listItemData = new ListItemData {
+            var listItemData = new TU {
                 ItemRenderer = listItemRenderer,
+                NodeList = nodeList,
+                ItemIndex = listItemIndex,
             };
             
-            var shouldModifyElement = ShouldModifyElement(unitBase, listItemData, nodeList);
+            var shouldModifyElement = ShouldModifyElement?.Invoke((T*)unitBase, listItemData) ?? true;
 
             if (!shouldModifyElement) {
                 if (ModifiedIndexes.Contains(listItemRenderer->OwnerNode->NodeId)) {
-                    ResetElement.Invoke(unitBase, listItemData, nodeList);
+                    ResetElement?.Invoke((T*)unitBase, listItemData);
                     ModifiedIndexes.Remove(listItemRenderer->OwnerNode->NodeId);
                 }
             }
@@ -138,20 +151,17 @@ public unsafe class NativeListController(string addonName) : IDisposable {
             onRendererPopulate!.Original(unitBase, listItemIndex, nodeList, listItemRenderer);
 
             if (shouldModifyElement) {
-                UpdateElement.Invoke(unitBase, listItemData, nodeList);
+                UpdateElement?.Invoke((T*)unitBase, listItemData);
                 ModifiedIndexes.Add(listItemRenderer->OwnerNode->NodeId);
             }
         }
         catch (Exception e) {
-            Log.Exception(e);
+            Services.Log.Exception(e);
         }
     }
 
-    public delegate bool ShouldModifyElementHandler(AtkUnitBase* unitBase, ListItemData listItemInfo, AtkResNode** nodeList);
-    public delegate AtkComponentListItemRenderer* GetPopulatorNodeHandler(AtkUnitBase* addon);
-    public delegate void UpdateElementHandler(AtkUnitBase* unitBase, ListItemData listItemInfo, AtkResNode** nodeList);
-    public delegate void ResetElementHandler(AtkUnitBase* unitBase, ListItemData listItemInfo, AtkResNode** nodeList);
-
-    private Action? OnInnerClose { get; set; }
-    private Action? OnInnerOpen { get; set; }
+    public delegate bool ShouldModifyElementHandler(T* unitBase, TU listItem);
+    public delegate AtkComponentListItemRenderer* GetPopulatorNodeHandler(T* addon);
+    public delegate void UpdateElementHandler(T* unitBase, TU listItem);
+    public delegate void ResetElementHandler(T* unitBase, TU listItem);
 }

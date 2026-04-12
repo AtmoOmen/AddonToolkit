@@ -1,10 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using Dalamud.Game.Addon.Lifecycle;
 using Dalamud.Game.Addon.Lifecycle.AddonArgTypes;
 using FFXIVClientStructs.FFXIV.Client.UI;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.Classes;
+using KamiToolKit.Dalamud;
 
 namespace KamiToolKit.Controllers;
 
@@ -12,20 +13,42 @@ namespace KamiToolKit.Controllers;
 /// Addon controller for dynamically managing addons, typical use case is intended to
 /// be for a single tasks, that can apply to one or many addons at once.
 /// </summary>
-public unsafe class DynamicAddonController : AddonEventController<AtkUnitBase>, IDisposable {
+public unsafe class DynamicAddonController : IAddonEventController<AtkUnitBase>, IDisposable {
 
     private readonly HashSet<string> trackedAddons = [];
     private bool isEnabled;
-    
-    public DynamicAddonController(params string[] addonNames) {
-        foreach (var addonName in addonNames) {
-            AddAddon(addonName);
+
+    public required List<string> AddonNames {
+        init {
+            if (value.Any(name => name is "NamePlate")) {
+                throw new Exception("Attaching to NamePlate is not supported. Use OverlayController Instead");
+            }
+
+            foreach (var addonName in value) {
+                AddAddon(addonName);
+            }
+        }
+    }
+
+    public void Enable() {
+        foreach (var name in trackedAddons) {
+            AddListeners(name);
+        }
+
+        isEnabled = true;
+    }
+
+    public void Disable() {
+        isEnabled = false;
+        
+        foreach (var name in trackedAddons) {
+            RemoveListeners(name);
         }
     }
 
     public void AddAddon(string name) {
         if (name is "NamePlate") {
-            Log.Error("Attaching to NamePlate is not supported. Use OverlayController instead.");
+            Services.Log.Error("Attaching to NamePlate is not supported. Use OverlayController instead.");
             return;
         }
         
@@ -49,71 +72,76 @@ public unsafe class DynamicAddonController : AddonEventController<AtkUnitBase>, 
 
         switch (type) {
             case AddonEvent.PostSetup:
-                OnInnerAttach?.Invoke(addon);
+                OnSetup?.Invoke(addon);
                 return;
 
             case AddonEvent.PreFinalize:
-                OnInnerDetach?.Invoke(addon);
+                OnFinalize?.Invoke(addon);
                 return;
 
+            case AddonEvent.PreRefresh or AddonEvent.PreRequestedUpdate:
+                OnPreRefresh?.Invoke(addon);
+                return;
+            
             case AddonEvent.PostRefresh or AddonEvent.PostRequestedUpdate:
-                OnInnerRefresh?.Invoke(addon);
+                OnRefresh?.Invoke(addon);
                 return;
 
+            case AddonEvent.PreUpdate:
+                OnPreUpdate?.Invoke(addon);
+                return;
+            
             case AddonEvent.PostUpdate:
-                OnInnerUpdate?.Invoke(addon);
+                OnUpdate?.Invoke(addon);
                 return;
-        }
-    }
-
-    public void Enable() {
-        foreach (var name in trackedAddons) {
-            AddListeners(name);
-        }
-
-        isEnabled = true;
-    }
-
-    public void Disable() {
-        isEnabled = false;
-        
-        foreach (var name in trackedAddons) {
-            RemoveListeners(name);
         }
     }
 
     private void AddListeners(string name) {
-        DalamudInterface.Instance.AddonLifecycle.RegisterListener(AddonEvent.PostSetup, name, OnAddonEvent);
-        DalamudInterface.Instance.AddonLifecycle.RegisterListener(AddonEvent.PreFinalize, name, OnAddonEvent);
-        DalamudInterface.Instance.AddonLifecycle.RegisterListener(AddonEvent.PostRefresh, name, OnAddonEvent);
-        DalamudInterface.Instance.AddonLifecycle.RegisterListener(AddonEvent.PostRequestedUpdate, name, OnAddonEvent);
-        DalamudInterface.Instance.AddonLifecycle.RegisterListener(AddonEvent.PostUpdate, name, OnAddonEvent);
+        Services.AddonLifecycle.RegisterListener(AddonEvent.PostSetup, name, OnAddonEvent);
+        Services.AddonLifecycle.RegisterListener(AddonEvent.PreFinalize, name, OnAddonEvent);
+        Services.AddonLifecycle.RegisterListener(AddonEvent.PreRefresh, name, OnAddonEvent);
+        Services.AddonLifecycle.RegisterListener(AddonEvent.PreRequestedUpdate, name, OnAddonEvent);
+        Services.AddonLifecycle.RegisterListener(AddonEvent.PreUpdate, name, OnAddonEvent);
+        Services.AddonLifecycle.RegisterListener(AddonEvent.PostRefresh, name, OnAddonEvent);
+        Services.AddonLifecycle.RegisterListener(AddonEvent.PostRequestedUpdate, name, OnAddonEvent);
+        Services.AddonLifecycle.RegisterListener(AddonEvent.PostUpdate, name, OnAddonEvent);
 
-        DalamudInterface.Instance.Framework.RunOnFrameworkThread(() => {
+        Services.Framework.RunOnFrameworkThread(() => {
             var addon = RaptureAtkUnitManager.Instance()->GetAddonByName(name);
             if (addon is not null) {
-                OnInnerAttach?.Invoke(addon);
+                OnSetup?.Invoke(addon);
             }
         });
     }
 
     private void RemoveListeners(string name) {
-        DalamudInterface.Instance.AddonLifecycle.UnregisterListener(AddonEvent.PostSetup, name, OnAddonEvent);
-        DalamudInterface.Instance.AddonLifecycle.UnregisterListener(AddonEvent.PreFinalize, name, OnAddonEvent);
-        DalamudInterface.Instance.AddonLifecycle.UnregisterListener(AddonEvent.PostRefresh, name, OnAddonEvent);
-        DalamudInterface.Instance.AddonLifecycle.UnregisterListener(AddonEvent.PostRequestedUpdate, name, OnAddonEvent);
-        DalamudInterface.Instance.AddonLifecycle.UnregisterListener(AddonEvent.PostUpdate, name, OnAddonEvent);
+        Services.AddonLifecycle.UnregisterListener(AddonEvent.PostSetup, name, OnAddonEvent);
+        Services.AddonLifecycle.UnregisterListener(AddonEvent.PreFinalize, name, OnAddonEvent);
+        Services.AddonLifecycle.UnregisterListener(AddonEvent.PreRefresh, name, OnAddonEvent);
+        Services.AddonLifecycle.UnregisterListener(AddonEvent.PreRequestedUpdate, name, OnAddonEvent);
+        Services.AddonLifecycle.UnregisterListener(AddonEvent.PreUpdate, name, OnAddonEvent);
+        Services.AddonLifecycle.UnregisterListener(AddonEvent.PostRefresh, name, OnAddonEvent);
+        Services.AddonLifecycle.UnregisterListener(AddonEvent.PostRequestedUpdate, name, OnAddonEvent);
+        Services.AddonLifecycle.UnregisterListener(AddonEvent.PostUpdate, name, OnAddonEvent);
 
-        DalamudInterface.Instance.Framework.RunOnFrameworkThread(() => {
+        Services.Framework.RunOnFrameworkThread(() => {
             var addon = RaptureAtkUnitManager.Instance()->GetAddonByName(name);
             if (addon is not null) {
-                OnInnerDetach?.Invoke(addon);
+                OnFinalize?.Invoke(addon);
             }
         });
     }
 
     public void Dispose() {
-        DalamudInterface.Instance.AddonLifecycle.UnregisterListener(OnAddonEvent);
+        Services.AddonLifecycle.UnregisterListener(OnAddonEvent);
         Disable();
     }
+
+    public IAddonEventController<AtkUnitBase>.AddonControllerEvent? OnSetup { get; init; }
+    public IAddonEventController<AtkUnitBase>.AddonControllerEvent? OnFinalize { get; init; }
+    public IAddonEventController<AtkUnitBase>.AddonControllerEvent? OnPreRefresh { get; init; }
+    public IAddonEventController<AtkUnitBase>.AddonControllerEvent? OnRefresh { get; init; }
+    public IAddonEventController<AtkUnitBase>.AddonControllerEvent? OnUpdate { get; init; }
+    public IAddonEventController<AtkUnitBase>.AddonControllerEvent? OnPreUpdate { get; init; }
 }

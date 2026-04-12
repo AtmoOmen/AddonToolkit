@@ -2,6 +2,7 @@ using System;
 using FFXIVClientStructs.FFXIV.Client.System.Memory;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using KamiToolKit.Classes;
+using KamiToolKit.Dalamud;
 
 namespace KamiToolKit.Nodes;
 
@@ -61,14 +62,14 @@ public abstract unsafe class ComponentNode<T, TU> : ComponentNode where T : unma
     protected override void Dispose(bool disposing, bool isNativeDestructor) {
         if (disposing) {
             try {
-                if (!isNativeDestructor) {
+                if (!isNativeDestructor && Node != null && Node->Component != null) {
                     Node->Component->Deinitialize();
                     Node->Component->Dtor(1);
                     Node->Component = null;
                 }
             }
             catch (Exception e) {
-                Log.Exception(e);
+                Services.Log.Exception(e);
             } finally {
                 base.Dispose(disposing, isNativeDestructor);
             }
