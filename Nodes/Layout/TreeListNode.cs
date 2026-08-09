@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
@@ -84,6 +84,21 @@ public class TreeListNode<T, TU> : ResNode where TU : TreeListItemNode<T>, ITree
             }
             else {
                 NoResultsTextNode.String = string.Empty;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Updates the data being displayed.
+    /// </summary>
+    public void Update() {
+        NoResultsTextNodeContainer.IsVisible = !NoResultsTextNode.String.IsEmpty && Options.Count is 0;
+
+        PopulateNodes();
+
+        foreach (var node in EntryNodes) {
+            if (node.IsVisible) {
+                node.Update();
             }
         }
     }
