@@ -87,7 +87,7 @@ public abstract class AbstractSearchAddon<T, TNode> : NativeAddon
         var query = searchString.ToString();
         ResultsListNode.OptionsList = string.IsNullOrWhiteSpace(query) ?
                                           OptionsList :
-                                          [.. matcher.Search(query)];
+                                          [.. matcher?.Search(query) ?? []];
     }
 
     /// <summary>
