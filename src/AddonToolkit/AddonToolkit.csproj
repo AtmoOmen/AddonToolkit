@@ -19,17 +19,17 @@
     </ItemGroup>
 
     <!-- FFXIVClientStructs -->
-    <PropertyGroup Condition="Exists('..\FFXIVClientStructs')">
+    <PropertyGroup Condition="Exists('..\..\..\FFXIVClientStructs')">
         <Use_Dalamud_FFXIVClientStructs>false</Use_Dalamud_FFXIVClientStructs>
     </PropertyGroup>
 
-    <ItemGroup Condition="Exists('..\FFXIVClientStructs')">
-        <ProjectReference Include="..\FFXIVClientStructs\FFXIVClientStructs\FFXIVClientStructs.csproj" Private="True"/>
-        <ProjectReference Include="..\FFXIVClientStructs\InteropGenerator.Runtime\InteropGenerator.Runtime.csproj" Private="True"/>
+    <ItemGroup Condition="Exists('..\..\..\FFXIVClientStructs')">
+        <ProjectReference Include="..\..\..\FFXIVClientStructs\FFXIVClientStructs\FFXIVClientStructs.csproj" Private="True"/>
+        <ProjectReference Include="..\..\..\FFXIVClientStructs\InteropGenerator.Runtime\InteropGenerator.Runtime.csproj" Private="True"/>
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\OmenTools\OmenTools.csproj"/>
+        <ProjectReference Include="..\..\..\OmenTools\OmenTools.csproj"/>
     </ItemGroup>
 
     <ItemGroup>
