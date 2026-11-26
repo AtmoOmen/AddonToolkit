@@ -29,7 +29,7 @@ public class TabBarEntry
     public NodeData.SheetType SheetType { get; set; }
 
     /// <summary>
-    ///     The callback when this tab is clicked.
+    ///     获取或设置选中此页签时执行的可选回调。
     /// </summary>
-    public required Action OnClick { get; set; }
+    public Action? OnClick { get; set; }
 }

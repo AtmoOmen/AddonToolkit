@@ -1,4 +1,5 @@
 using AddonToolkit.BaseTypes;
+using AddonToolkit.Classes;
 using AddonToolkit.Enums;
 using AddonToolkit.Interfaces;
 using Lumina.Text.ReadOnly;
@@ -47,6 +48,23 @@ public sealed class TabbedContentNode : LayoutNodeBase, ILayoutFiller
     /// <param name="tooltip">悬停时显示的提示。</param>
     /// <param name="tabChanged">选中此页签时执行的回调。</param>
     public void AddTab(ReadOnlySeString label, NodeBase contentNode, ReadOnlySeString? tooltip = null, Action? tabChanged = null)
+        => AddTab
+        (
+            new TabBarEntry
+            {
+                Label   = label,
+                Tooltip = tooltip,
+                OnClick = tabChanged
+            },
+            contentNode
+        );
+
+    /// <summary>
+    ///     使用页签定义添加内容，支持通过游戏文本表编号设置页签名称。
+    /// </summary>
+    /// <param name="entry">页签文本、提示及选中回调。</param>
+    /// <param name="contentNode">由容器接管挂载与释放的页签内容。</param>
+    public void AddTab(TabBarEntry entry, NodeBase contentNode)
     {
         var index = contentNodes.Count;
         contentNodes.Add(contentNode);
@@ -55,17 +73,22 @@ public sealed class TabbedContentNode : LayoutNodeBase, ILayoutFiller
 
         tabBarNode.AddTab
         (
-            label,
-            () =>
+            new TabBarEntry
             {
-                for (var contentIndex = 0; contentIndex < contentNodes.Count; contentIndex++)
-                    contentNodes[contentIndex].IsVisible = contentIndex == index;
+                Label     = entry.Label,
+                TextId    = entry.TextId,
+                SheetType = entry.SheetType,
+                Tooltip   = entry.Tooltip,
+                OnClick = () =>
+                {
+                    for (var contentIndex = 0; contentIndex < contentNodes.Count; contentIndex++)
+                        contentNodes[contentIndex].IsVisible = contentIndex == index;
 
-                RecalculateLayout();
-                tabChanged?.Invoke();
-                OnTabChanged?.Invoke();
-            },
-            tooltip
+                    RecalculateLayout();
+                    entry.OnClick?.Invoke();
+                    OnTabChanged?.Invoke();
+                }
+            }
         );
     }
 
