@@ -154,6 +154,13 @@ public unsafe class NumericInputNode : ComponentNode<AtkComponentNumericInput, A
     }
 
     /// <summary>
+    ///     设置数值并保留原生数字格式，不触发数值变化回调或提示音。
+    /// </summary>
+    /// <param name="value">由原生组件按当前范围钳制的目标数值。</param>
+    public void SetValueSilent(int value)
+        => Component->InnerSetValue(value, false, false);
+
+    /// <summary>
     ///     Gets or sets the minimum value allowed.
     /// </summary>
     public int Min

@@ -540,13 +540,11 @@ public unsafe partial class NativeAddon
     {
         IPluginLog.Get().Verbose($"[{InternalName}] Destructor");
 
+        addon->VirtualTable = originalVirtualTable;
         var result = originalVirtualTable->Dtor(addon, flags);
 
         if ((flags & 1) == 1)
         {
-            // Restore original virtual table so the game won't read a dangling pointer if it calls anything on this addon later.
-            addon->VirtualTable = originalVirtualTable;
-
             InternalAddon = null;
             disposeHandle?.Dispose();
             disposeHandle = null;
@@ -561,6 +559,8 @@ public unsafe partial class NativeAddon
 
             if (disposeState is AddonDisposeState.Disposing)
                 disposeState = AddonDisposeState.Disposed;
+
+            disposeCompletion?.TrySetResult();
         }
 
         return result;

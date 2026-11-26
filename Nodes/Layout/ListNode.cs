@@ -91,6 +91,44 @@ public unsafe class ListNode<T, TU> : ResNode, IControllerNavigable where TU : L
     public Action<T?>? OnItemSelected { get; set; }
 
     /// <summary>
+    ///     获取或设置列表项交互状态发生变化时执行的回调，参数为列表项及其当前数据。
+    /// </summary>
+    public Action<TU, T>? OnItemStateChanged { get; set; }
+
+    /// <summary>
+    ///     获取或设置所有列表项使用的共享上下文；赋值后立即刷新已有列表项。
+    /// </summary>
+    public object? NodeReferenceData
+    {
+        get;
+        set
+        {
+            field = value;
+
+            foreach (var node in nodeList)
+            {
+                node.ReferenceData = value;
+                node.Refresh();
+            }
+        }
+    }
+
+    /// <summary>
+    ///     获取或设置是否允许选择列表项，并立即更新已有列表项的交互状态。
+    /// </summary>
+    public bool EnableSelection
+    {
+        get;
+        set
+        {
+            field = value;
+
+            foreach (var node in nodeList)
+                node.EnableSelection = value && !node.InteractionsDisabled;
+        }
+    } = true;
+
+    /// <summary>
     ///     Gets the list of currently selected items.
     /// </summary>
     public List<T> SelectedItems { get; private set; } = [];
@@ -103,7 +141,7 @@ public unsafe class ListNode<T, TU> : ResNode, IControllerNavigable where TU : L
         get;
         set
         {
-            if (field == value) return;
+            if (field.Equals(value)) return;
 
             field = value;
             if (Height > 0.0f)
@@ -293,14 +331,22 @@ public unsafe class ListNode<T, TU> : ResNode, IControllerNavigable where TU : L
         {
             var node = new TU
             {
-                Size     = new Vector2(ScrollBarNode.Bounds.Left - 8.0f, itemHeight),
-                Position = new Vector2(0.0f,                             index * (itemHeight + ItemSpacing)),
+                ReferenceData   = NodeReferenceData,
+                EnableSelection = EnableSelection,
+                Size            = new Vector2(ScrollBarNode.Bounds.Left - 8.0f, itemHeight),
+                Position        = new Vector2(0.0f,                             index * (itemHeight + ItemSpacing)),
                 OnClick = clickedNode =>
                 {
                     SelectItem(((TU)clickedNode).ItemData);
                     OnItemSelected?.Invoke(((TU)clickedNode).ItemData);
                 },
                 IsVisible = false
+            };
+
+            node.OnStateChanged = () =>
+            {
+                if (node.ItemData is { } itemData)
+                    OnItemStateChanged?.Invoke(node, itemData);
             };
 
             node.AttachNode(this);
@@ -322,7 +368,7 @@ public unsafe class ListNode<T, TU> : ResNode, IControllerNavigable where TU : L
                 var item = OptionsList[dataIndex];
                 node.ItemData            = item;
                 node.IsVisible           = true;
-                node.ShowClickableCursor = !node.InteractionsDisabled;
+                node.ShowClickableCursor = EnableSelection && !node.InteractionsDisabled;
                 node.IsSelected          = SelectedItems.Any(selectedItem => GenericUtil.AreEqual(node.ItemData, selectedItem));
             }
             else

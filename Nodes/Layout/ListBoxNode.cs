@@ -206,8 +206,6 @@ public class ListBoxNode : LayoutListNode, IControllerNavigable
 
         Border.Size     = Size + new Vector2(30.0f, 30.0f);
         Border.Position = -new Vector2(15.0f,       15.0f);
-
-        RecalculateLayout();
     }
 
     /// <inheritdoc />
@@ -232,55 +230,59 @@ public class ListBoxNode : LayoutListNode, IControllerNavigable
 
         foreach (var node in NodeList.Where(node => node.NodeFlags.HasFlag(NodeFlags.Visible)))
         {
-            if (LayoutOrientation is LayoutOrientation.Vertical)
+            switch (LayoutOrientation)
             {
-                switch (LayoutAnchor)
-                {
-                    case LayoutAnchor.TopLeft:
-                        node.Position     =  runningPosition;
-                        runningPosition.Y += (node.Height * node.Scale.Y) + ItemSpacing;
-                        break;
+                case LayoutOrientation.Vertical:
+                    switch (LayoutAnchor)
+                    {
+                        case LayoutAnchor.TopLeft:
+                            node.Position     =  runningPosition;
+                            runningPosition.Y += (node.Height * node.Scale.Y) + ItemSpacing;
+                            break;
 
-                    case LayoutAnchor.TopRight:
-                        node.Position     =  runningPosition              - new Vector2(node.Width * node.Scale.X, 0.0f);
-                        runningPosition.Y += (node.Height * node.Scale.Y) + ItemSpacing;
-                        break;
+                        case LayoutAnchor.TopRight:
+                            node.Position     =  runningPosition              - new Vector2(node.Width * node.Scale.X, 0.0f);
+                            runningPosition.Y += (node.Height * node.Scale.Y) + ItemSpacing;
+                            break;
 
-                    case LayoutAnchor.BottomLeft:
-                        node.Position     =  runningPosition              - new Vector2(0.0f, node.Height * node.Scale.Y);
-                        runningPosition.Y -= (node.Height * node.Scale.Y) + ItemSpacing;
-                        break;
+                        case LayoutAnchor.BottomLeft:
+                            node.Position     =  runningPosition              - new Vector2(0.0f, node.Height * node.Scale.Y);
+                            runningPosition.Y -= (node.Height * node.Scale.Y) + ItemSpacing;
+                            break;
 
-                    case LayoutAnchor.BottomRight:
-                        node.Position     =  runningPosition              - new Vector2(node.Width * node.Scale.X, node.Height * node.Scale.Y);
-                        runningPosition.Y -= (node.Height * node.Scale.Y) + ItemSpacing;
-                        break;
-                }
-            }
-            else if (LayoutOrientation is LayoutOrientation.Horizontal)
-            {
-                switch (LayoutAnchor)
-                {
-                    case LayoutAnchor.TopLeft:
-                        node.Position     =  runningPosition;
-                        runningPosition.X += (node.Width * node.Scale.X) + ItemSpacing;
-                        break;
+                        case LayoutAnchor.BottomRight:
+                            node.Position     =  runningPosition              - new Vector2(node.Width * node.Scale.X, node.Height * node.Scale.Y);
+                            runningPosition.Y -= (node.Height * node.Scale.Y) + ItemSpacing;
+                            break;
+                    }
 
-                    case LayoutAnchor.TopRight:
-                        node.Position     =  runningPosition             - new Vector2(node.Width * node.Scale.X, 0.0f);
-                        runningPosition.X -= (node.Width * node.Scale.X) + ItemSpacing;
-                        break;
+                    break;
 
-                    case LayoutAnchor.BottomLeft:
-                        node.Position     =  runningPosition             - new Vector2(0.0f, node.Height * node.Scale.Y);
-                        runningPosition.X += (node.Width * node.Scale.X) + ItemSpacing;
-                        break;
+                case LayoutOrientation.Horizontal:
+                    switch (LayoutAnchor)
+                    {
+                        case LayoutAnchor.TopLeft:
+                            node.Position     =  runningPosition;
+                            runningPosition.X += (node.Width * node.Scale.X) + ItemSpacing;
+                            break;
 
-                    case LayoutAnchor.BottomRight:
-                        node.Position     =  runningPosition             - new Vector2(node.Width * node.Scale.X, node.Height * node.Scale.Y);
-                        runningPosition.X -= (node.Width * node.Scale.X) + ItemSpacing;
-                        break;
-                }
+                        case LayoutAnchor.TopRight:
+                            node.Position     =  runningPosition             - new Vector2(node.Width * node.Scale.X, 0.0f);
+                            runningPosition.X -= (node.Width * node.Scale.X) + ItemSpacing;
+                            break;
+
+                        case LayoutAnchor.BottomLeft:
+                            node.Position     =  runningPosition             - new Vector2(0.0f, node.Height * node.Scale.Y);
+                            runningPosition.X += (node.Width * node.Scale.X) + ItemSpacing;
+                            break;
+
+                        case LayoutAnchor.BottomRight:
+                            node.Position     =  runningPosition             - new Vector2(node.Width * node.Scale.X, node.Height * node.Scale.Y);
+                            runningPosition.X -= (node.Width * node.Scale.X) + ItemSpacing;
+                            break;
+                    }
+
+                    break;
             }
         }
     }
@@ -291,52 +293,60 @@ public class ListBoxNode : LayoutListNode, IControllerNavigable
         var componentNodes = NodeList.OfType<ComponentNode>().ToList();
         if (componentNodes.Count is 0) return;
 
-        if (LayoutOrientation is LayoutOrientation.Horizontal)
+        switch (LayoutOrientation)
         {
-            if (LayoutAnchor is LayoutAnchor.BottomRight or LayoutAnchor.TopRight)
-                componentNodes = componentNodes.AsEnumerable().Reverse().ToList();
-
-            foreach (var (index, node) in componentNodes.Index())
+            case LayoutOrientation.Horizontal:
             {
-                node.NavIndex = index + NavIndex;
-                node.NavUp    = NavUp;
-                node.NavDown  = NavDown;
+                if (LayoutAnchor is LayoutAnchor.BottomRight or LayoutAnchor.TopRight)
+                    componentNodes = [.. componentNodes.AsEnumerable().Reverse()];
 
-                // First Element
-                if (index is 0)
-                    node.NavLeft = componentNodes.Count - 1 + NavIndex;
-                else
-                    node.NavLeft = index - 1 + NavIndex;
+                foreach (var (index, node) in componentNodes.Index())
+                {
+                    node.NavIndex = index + NavIndex;
+                    node.NavUp    = NavUp;
+                    node.NavDown  = NavDown;
 
-                // Last Element
-                if (index == componentNodes.Count - 1)
-                    node.NavRight = NavIndex;
-                else
-                    node.NavRight = index + 1 + NavIndex;
+                    // First Element
+                    if (index is 0)
+                        node.NavLeft = componentNodes.Count - 1 + NavIndex;
+                    else
+                        node.NavLeft = index - 1 + NavIndex;
+
+                    // Last Element
+                    if (index == componentNodes.Count - 1)
+                        node.NavRight = NavIndex;
+                    else
+                        node.NavRight = index + 1 + NavIndex;
+                }
+
+                break;
             }
-        }
-        else if (LayoutOrientation is LayoutOrientation.Vertical)
-        {
-            if (LayoutAnchor is LayoutAnchor.BottomLeft or LayoutAnchor.BottomRight)
-                componentNodes = componentNodes.AsEnumerable().Reverse().ToList();
 
-            foreach (var (index, node) in componentNodes.Index())
+            case LayoutOrientation.Vertical:
             {
-                node.NavIndex = (byte)(index + NavIndex);
-                node.NavLeft  = NavLeft;
-                node.NavRight = NavRight;
+                if (LayoutAnchor is LayoutAnchor.BottomLeft or LayoutAnchor.BottomRight)
+                    componentNodes = [.. componentNodes.AsEnumerable().Reverse()];
 
-                // First Element
-                if (index is 0)
-                    node.NavUp = (byte)(componentNodes.Count - 1 + NavIndex);
-                else
-                    node.NavUp = (byte)(index - 1 + NavIndex);
+                foreach (var (index, node) in componentNodes.Index())
+                {
+                    node.NavIndex = (byte)(index + NavIndex);
+                    node.NavLeft  = NavLeft;
+                    node.NavRight = NavRight;
 
-                // Last Element
-                if (index == componentNodes.Count - 1)
-                    node.NavDown = (byte)NavIndex;
-                else
-                    node.NavDown = (byte)(index + 1 + NavIndex);
+                    // First Element
+                    if (index is 0)
+                        node.NavUp = (byte)(componentNodes.Count - 1 + NavIndex);
+                    else
+                        node.NavUp = (byte)(index - 1 + NavIndex);
+
+                    // Last Element
+                    if (index == componentNodes.Count - 1)
+                        node.NavDown = (byte)NavIndex;
+                    else
+                        node.NavDown = (byte)(index + 1 + NavIndex);
+                }
+
+                break;
             }
         }
     }

@@ -1,6 +1,7 @@
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using KamiToolKit.BaseTypes.ComponentNode;
 using KamiToolKit.Enums;
+using KamiToolKit.Interfaces;
 
 namespace KamiToolKit.Nodes;
 
@@ -11,8 +12,14 @@ namespace KamiToolKit.Nodes;
 ///     If you are needing to represent the same element multiple times use a <see cref="ListNode{T,TU}" /> instead for
 ///     performance reasons.
 /// </remarks>
-public class VerticalListNode : LayoutListNode
+public class VerticalListNode : LayoutListNode, ILayoutFiller
 {
+    /// <inheritdoc />
+    public LayoutFill LayoutFill { get; set; }
+
+    /// <inheritdoc />
+    protected override LayoutFill LayoutDirection => LayoutFill.Vertical;
+
     /// <summary>
     ///     Nav index to move to when left is pressed while focusing any list element.
     /// </summary>
@@ -82,16 +89,12 @@ public class VerticalListNode : LayoutListNode
                 node.Width = Width;
             else
             {
-                switch (Alignment)
+                node.X = Alignment switch
                 {
-                    case VerticalListAlignment.Right:
-                        node.X = Width - node.Width;
-                        break;
-
-                    case VerticalListAlignment.Left:
-                        node.X = 0.0f;
-                        break;
-                }
+                    VerticalListAlignment.Right => Width - node.Width,
+                    VerticalListAlignment.Left  => 0,
+                    _                           => node.X
+                };
             }
 
             AdjustNode(node);
@@ -114,7 +117,7 @@ public class VerticalListNode : LayoutListNode
         if (componentNodes.Count is 0) return;
 
         if (Anchor is VerticalListAnchor.Bottom)
-            componentNodes = componentNodes.AsEnumerable().Reverse().ToList();
+            componentNodes = [.. componentNodes.AsEnumerable().Reverse()];
 
         foreach (var (index, node) in componentNodes.Index())
         {

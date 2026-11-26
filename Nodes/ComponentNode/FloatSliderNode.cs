@@ -141,6 +141,16 @@ public unsafe class FloatSliderNode : ComponentNode<AtkComponentSlider, AtkUldCo
         set => Component->SetValue((int)(value * 100.0f));
     }
 
+    /// <summary>
+    ///     设置浮点滑块数值并刷新显示，不触发数值变化回调。
+    /// </summary>
+    /// <param name="value">由原生组件按当前范围钳制的目标数值。</param>
+    public void SetValueSilent(float value)
+    {
+        Component->SetValue((int)(value * 100.0f), false);
+        UpdateFormattedText();
+    }
+
     /// <inheritdoc />
     protected override void OnSizeChanged()
     {

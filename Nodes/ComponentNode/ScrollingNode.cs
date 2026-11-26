@@ -1,6 +1,7 @@
 using System.Numerics;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using KamiToolKit.BaseTypes;
+using KamiToolKit.Enums;
 using KamiToolKit.Interfaces;
 
 namespace KamiToolKit.Nodes;
@@ -12,14 +13,32 @@ namespace KamiToolKit.Nodes;
 /// <remarks>
 ///     Property initializers for ContentNode must be set before Size is set, or you'll have to invoke RecalculateSizes().
 /// </remarks>
-public class ScrollingNode<T> : ResNode where T : NodeBase, new()
+public class ScrollingNode<T> : ResNode, ILayoutFiller where T : NodeBase, new()
 {
     private const float ScrollBarThickness = 8.0f;
 
     /// <summary>
     ///     Constructs a new <see cref="ScrollingNode{T}" />.
     /// </summary>
-    public unsafe ScrollingNode()
+    public ScrollingNode() : this
+    (
+        new T
+        {
+            NodeFlags = NodeFlags.AnchorTop  |
+                        NodeFlags.AnchorLeft |
+                        NodeFlags.Visible    |
+                        NodeFlags.Enabled    |
+                        NodeFlags.EmitsEvents
+        }
+    )
+    {
+    }
+
+    /// <summary>
+    ///     使用已经构造的内容节点创建滚动容器，容器负责该节点的挂载与释放。
+    /// </summary>
+    /// <param name="contentNode">由此容器接管的内容节点。</param>
+    public unsafe ScrollingNode(T contentNode)
     {
         ClippingContentNode = new ResNode
         {
@@ -44,14 +63,7 @@ public class ScrollingNode<T> : ResNode where T : NodeBase, new()
         };
         ScrollingCollisionNode.AttachNode(ClippingContentNode);
 
-        ContentNode = new T
-        {
-            NodeFlags = NodeFlags.AnchorTop  |
-                        NodeFlags.AnchorLeft |
-                        NodeFlags.Visible    |
-                        NodeFlags.Enabled    |
-                        NodeFlags.EmitsEvents
-        };
+        ContentNode = contentNode;
         ContentNode.AttachNode(ClippingContentNode);
 
         ScrollBarNode = new ScrollBarNode
@@ -91,6 +103,9 @@ public class ScrollingNode<T> : ResNode where T : NodeBase, new()
     ///     The contained node for the ScrollingNode.
     /// </summary>
     public T ContentNode { get; }
+
+    /// <inheritdoc />
+    public LayoutFill LayoutFill { get; set; }
 
     /// <summary>
     ///     Hides the Scroll Bar Node when its disabled due to the content being larger than the scroll.
@@ -190,7 +205,7 @@ public class ScrollingNode<T> : ResNode where T : NodeBase, new()
                 ContentNode.Width = Width;
         }
 
-        if (ContentNode is ILayoutListNode layoutNode)
+        if (ContentNode is ILayoutUpdatable layoutNode)
             layoutNode.RecalculateLayout();
     }
 }

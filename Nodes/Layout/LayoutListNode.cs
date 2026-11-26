@@ -1,6 +1,8 @@
+using System.Buffers;
 using System.Numerics;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using KamiToolKit.BaseTypes;
+using KamiToolKit.Enums;
 using KamiToolKit.Interfaces;
 
 namespace KamiToolKit.Nodes;
@@ -8,7 +10,7 @@ namespace KamiToolKit.Nodes;
 /// <summary>
 ///     Abstract base class for nodes that are intended to help with laying out other nodes.
 /// </summary>
-public abstract class LayoutListNode : ResNode, ILayoutListNode
+public abstract class LayoutListNode : LayoutNodeBase, ILayoutListNode
 {
     private bool suppressRecalculateLayout;
 
@@ -16,6 +18,11 @@ public abstract class LayoutListNode : ResNode, ILayoutListNode
     ///     Gets the list of nodes that this <see cref="LayoutListNode" /> is managing.
     /// </summary>
     protected List<NodeBase> NodeList { get; } = [];
+
+    /// <summary>
+    ///     获取排列子节点时消耗剩余空间的方向；重叠布局不消耗后续节点的可用空间。
+    /// </summary>
+    protected virtual LayoutFill LayoutDirection => LayoutFill.Disabled;
 
     /// <summary>
     ///     Nav index for use with setting contained nodes controller nav values.
@@ -85,25 +92,66 @@ public abstract class LayoutListNode : ResNode, ILayoutListNode
     /// <summary>
     ///     Recalculates the contained layout, and controller navigation values if applicable.
     /// </summary>
-    public void RecalculateLayout()
+    protected override void RecalculateLayoutCore()
     {
         if (suppressRecalculateLayout) return;
 
-        foreach (var node in NodeList)
+        var nodeCount = NodeList.Count;
+        var oldSizes  = ArrayPool<Vector2>.Shared.Rent(nodeCount);
+
+        try
         {
-            if (node is ILayoutListNode subNode)
-                subNode.RecalculateLayout();
+            var remainingWidth  = Math.Max(0, Width  - FirstItemSpacing);
+            var remainingHeight = Math.Max(0, Height - FirstItemSpacing);
+
+            for (var index = 0; index < nodeCount; index++)
+            {
+                var node = NodeList[index];
+                oldSizes[index] = node.Size;
+
+                if (!node.IsVisible) continue;
+
+                if (node is ILayoutFiller filler)
+                {
+                    if ((filler.LayoutFill & LayoutFill.Horizontal) != 0)
+                        node.Width = remainingWidth;
+
+                    if ((filler.LayoutFill & LayoutFill.Vertical) != 0)
+                        node.Height = remainingHeight;
+                }
+
+                if ((LayoutDirection & LayoutFill.Horizontal) != 0)
+                    remainingWidth = Math.Max(0, remainingWidth - (node.Width * node.ScaleX) - ItemSpacing);
+
+                if ((LayoutDirection & LayoutFill.Vertical) != 0)
+                    remainingHeight = Math.Max(0, remainingHeight - (node.Height * node.ScaleY) - ItemSpacing);
+            }
+
+            OnRecalculateLayout();
+
+            var childSizeChanged = false;
+
+            for (var index = 0; index < Math.Min(nodeCount, NodeList.Count); index++)
+            {
+                var node = NodeList[index];
+
+                if (node.Size == oldSizes[index]) continue;
+
+                childSizeChanged = true;
+
+                if (node is ILayoutUpdatable childLayout)
+                    childLayout.RecalculateLayout();
+            }
+
+            if (childSizeChanged)
+                RecalculateLayout();
+
+            if (NavIndex is not 0)
+                OnRecalculateNavigation();
         }
-
-        OnRecalculateLayout();
-
-        if (NavIndex is not 0)
-            OnRecalculateNavigation();
-
-        foreach (var node in NodeList)
+        finally
         {
-            if (node is ILayoutListNode subNode)
-                subNode.RecalculateLayout();
+            ArrayPool<Vector2>.Shared.Return(oldSizes);
         }
     }
 

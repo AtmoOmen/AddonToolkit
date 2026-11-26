@@ -1,43 +1,38 @@
-﻿using Dalamud.Plugin.Services;
+using Dalamud.Plugin.Services;
 using KamiToolKit.Internal.Classes;
 
 namespace KamiToolKit.BaseTypes;
 
 public partial class NativeAddon : IDisposable, IAsyncDisposable
 {
-    private AddonDisposeState disposeState;
+    private AddonDisposeState     disposeState;
+    private TaskCompletionSource? disposeCompletion;
 
     internal static List<NativeAddon> CreatedAddons { get; } = [];
 
     /// <summary>
-    ///     Triggers the disposal of this addon, and awaits for it to fully close before returning
-    ///     <see cref="ValueTask.CompletedTask" />
+    ///     在游戏主线程发起释放，并等待原生界面完成析构；重复调用等待同一次释放完成。
     /// </summary>
     /// <remarks>
-    ///     This <em>must not</em> be called from the main thread, or it will deadlock the game.
+    ///     可以异步等待此方法，禁止同步阻塞游戏主线程。
     /// </remarks>
     public virtual async ValueTask DisposeAsync()
     {
-        if (disposeState is not AddonDisposeState.Alive) return;
+        var completion = await IFramework.Get().Run<Task>
+                         (() =>
+                             {
+                                 disposeCompletion ??= new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+                                 Dispose();
 
-        if (IsOverlayAddon)
-        {
-            RestoreVirtualTable();
-            disposeState = AddonDisposeState.Disposed;
-            CreatedAddons.Remove(this);
-            GC.SuppressFinalize(this);
-            return;
-        }
+                                 if (disposeState is AddonDisposeState.Disposed)
+                                     disposeCompletion.TrySetResult();
 
-        IPluginLog.Get().Verbose($"Disposing addon {GetType()}");
+                                 return disposeCompletion.Task;
+                             }
+                         ).ConfigureAwait(false);
 
-        disposeState = AddonDisposeState.Disposing;
-        await CloseAsync();
-
-        CreatedAddons.Remove(this);
-
+        await completion.ConfigureAwait(false);
         GC.SuppressFinalize(this);
-        disposeState = AddonDisposeState.Disposed;
     }
 
     /// <summary>
@@ -57,18 +52,22 @@ public partial class NativeAddon : IDisposable, IAsyncDisposable
             disposeState = AddonDisposeState.Disposed;
             CreatedAddons.Remove(this);
             GC.SuppressFinalize(this);
+            disposeCompletion?.TrySetResult();
             return;
         }
 
         IPluginLog.Get().Verbose($"Disposing addon {GetType()}");
 
         disposeState = AddonDisposeState.Disposing;
+
         if (InternalAddon is null)
+        {
             disposeState = AddonDisposeState.Disposed;
+            CreatedAddons.Remove(this);
+            disposeCompletion?.TrySetResult();
+        }
         else
             Close();
-
-        CreatedAddons.Remove(this);
 
         GC.SuppressFinalize(this);
         // disposeState will be set to Disposed when the game calls Destructor

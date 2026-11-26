@@ -111,10 +111,9 @@ public class TabBarNode : ResNode, IControllerNavigable
 
         button.IsEnabled = !button.IsEnabled;
 
-        if (button.IsEnabled)
-            button.MultiplyColor = Vector3.One;
-        else
-            button.MultiplyColor = new Vector3(0.6f, 0.6f, 0.6f);
+        button.MultiplyColor = button.IsEnabled ?
+                                   Vector3.One :
+                                   new Vector3(0.6f, 0.6f, 0.6f);
     }
 
     /// <summary>
@@ -234,6 +233,11 @@ public class TabBarNode : ResNode, IControllerNavigable
 
     private void RecalculateLayout()
     {
+        if (radioButtons.Count is 0 ||
+            Width  <= 0             ||
+            Height <= 0)
+            return;
+
         var step = Width / radioButtons.Count;
 
         foreach (var index in Enumerable.Range(0, radioButtons.Count))
@@ -241,8 +245,16 @@ public class TabBarNode : ResNode, IControllerNavigable
             var button = radioButtons[index];
 
             button.Width  = step           + 5.0f;
-            button.X      = (step * index) - 5.0f;
+            button.X      = (step * index) - 2.5f;
             button.Height = Height;
+
+            if (index is 0)
+            {
+                button.X     = 0;
+                button.Width = step + 2.5f;
+            }
+            else if (index == radioButtons.Count - 1)
+                button.Width = step + 2.5f;
 
             button.NavIndex = NavIndex + index;
 

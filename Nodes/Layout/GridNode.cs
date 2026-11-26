@@ -1,4 +1,4 @@
-﻿using System.Numerics;
+using System.Numerics;
 using KamiToolKit.Classes;
 
 namespace KamiToolKit.Nodes;
@@ -6,7 +6,7 @@ namespace KamiToolKit.Nodes;
 /// <summary>
 ///     A layout node representing a grid.
 /// </summary>
-public class GridNode : ResNode
+public class GridNode : LayoutNodeBase
 {
     private readonly List<ResNode> gridNodes = [];
 
@@ -48,8 +48,12 @@ public class GridNode : ResNode
     /// <summary>
     ///     Recalculates all the nodes sizes and positions.
     /// </summary>
-    public void RecalculateLayout()
+    protected override void RecalculateLayoutCore()
     {
+        if (GridSize.Columns <= 0 ||
+            GridSize.Rows    <= 0)
+            return;
+
         var gridWidth  = Width  / GridSize.Columns;
         var gridHeight = Height / GridSize.Rows;
 
@@ -61,13 +65,6 @@ public class GridNode : ResNode
                 this[column, row].Position = new Vector2(column * gridWidth, row * gridHeight);
             }
         }
-    }
-
-    /// <inheritdoc />
-    protected override void OnSizeChanged()
-    {
-        base.OnSizeChanged();
-        RecalculateLayout();
     }
 
     private void ReallocateArray()

@@ -599,7 +599,10 @@ public unsafe class DropDownNode<T> : SimpleComponentNode
             popupButtons[i].Selected = scrollPosition + i == selectedIndex;
     }
 
-    private void RefreshLabel()
+    /// <summary>
+    ///     重新计算当前选中项的显示文本；未选中任何选项时刷新占位文本。
+    /// </summary>
+    public void RefreshLabel()
     {
         if (!hasSelection)
         {

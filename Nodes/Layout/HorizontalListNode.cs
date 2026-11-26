@@ -1,14 +1,21 @@
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using KamiToolKit.BaseTypes.ComponentNode;
 using KamiToolKit.Enums;
+using KamiToolKit.Interfaces;
 
 namespace KamiToolKit.Nodes;
 
 /// <summary>
 ///     A <see cref="LayoutListNode" /> that represents a horizontally growing list of nodes.
 /// </summary>
-public class HorizontalListNode : LayoutListNode
+public class HorizontalListNode : LayoutListNode, ILayoutFiller
 {
+    /// <inheritdoc />
+    public LayoutFill LayoutFill { get; set; }
+
+    /// <inheritdoc />
+    protected override LayoutFill LayoutDirection => LayoutFill.Horizontal;
+
     /// <summary>
     ///     Gets or sets the alignment used when calculating layout.
     /// </summary>
@@ -105,7 +112,7 @@ public class HorizontalListNode : LayoutListNode
                                    0.0f :
                                    FirstItemSpacing);
 
-            if (Width != fittedWidth)
+            if (!Width.Equals(fittedWidth))
                 base.Width = fittedWidth;
         }
 
@@ -127,10 +134,12 @@ public class HorizontalListNode : LayoutListNode
             node.X = startX;
             AdjustNode(node);
 
-            if (Alignment is HorizontalListAnchor.Left or HorizontalListAnchor.Center)
-                startX += nodeWidth + ItemSpacing;
-            else if (Alignment is HorizontalListAnchor.Right)
-                startX -= ItemSpacing;
+            startX += Alignment switch
+            {
+                HorizontalListAnchor.Left or HorizontalListAnchor.Center => nodeWidth + ItemSpacing,
+                HorizontalListAnchor.Right                               => -ItemSpacing,
+                _                                                        => 0
+            };
 
             if (FitHeight)
                 node.Height = Height;
@@ -140,15 +149,9 @@ public class HorizontalListNode : LayoutListNode
         {
             var contentHeight = visibleNodes.Select(node => node.Height).DefaultIfEmpty().Max();
 
-            if (Height != contentHeight)
+            if (!Height.Equals(contentHeight))
                 Height = contentHeight;
         }
-    }
-
-    protected override void OnSizeChanged()
-    {
-        base.OnSizeChanged();
-        RecalculateLayout();
     }
 
     /// <inheritdoc />
@@ -158,7 +161,7 @@ public class HorizontalListNode : LayoutListNode
         if (componentNodes.Count is 0) return;
 
         if (Alignment is HorizontalListAnchor.Right)
-            componentNodes = componentNodes.AsEnumerable().Reverse().ToList();
+            componentNodes = [.. componentNodes.AsEnumerable().Reverse()];
 
         foreach (var (index, node) in componentNodes.Index())
         {

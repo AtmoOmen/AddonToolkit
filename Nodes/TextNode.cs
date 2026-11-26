@@ -2,6 +2,7 @@ using System.Numerics;
 using Dalamud.Utility;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using KamiToolKit.BaseTypes;
+using KamiToolKit.Enums;
 using KamiToolKit.Interfaces;
 using Lumina.Data.Parsing.Uld;
 using Lumina.Text.ReadOnly;
@@ -11,8 +12,14 @@ namespace KamiToolKit.Nodes;
 /// <summary>
 ///     Implementation of the games TextNode.
 /// </summary>
-public unsafe partial class TextNode : NodeBase<AtkTextNode>, ITextNode
+public unsafe partial class TextNode : NodeBase<AtkTextNode>, ITextNode, ILayoutFiller
 {
+    private ReadOnlySeString originalString;
+    private byte[]           renderedText = [];
+
+    /// <inheritdoc />
+    public LayoutFill LayoutFill { get; set; }
+
     /// <summary>
     ///     Constructs a new <see cref="TextNode" />
     /// </summary>
@@ -26,7 +33,7 @@ public unsafe partial class TextNode : NodeBase<AtkTextNode>, ITextNode
         TextOutlineColorID = 7;
         FontSize           = 12;
         FontType           = FontType.Axis;
-        LineSpacing        = 12;
+        LineSpacing        = 14;
         AlignmentType      = AlignmentType.TopLeft;
 
         if (AtkStage.Instance()->AtkUIColorHolder->ActiveColorThemeType is 0)
@@ -36,14 +43,10 @@ public unsafe partial class TextNode : NodeBase<AtkTextNode>, ITextNode
     }
 
     /// <inheritdoc />
-    public override Vector2 Size
+    protected override void OnSizeChanged()
     {
-        get => base.Size;
-        set
-        {
-            base.Size = value;
-            UpdateText();
-        }
+        base.OnSizeChanged();
+        UpdateText();
     }
 
     /// <inheritdoc />
@@ -99,6 +102,8 @@ public unsafe partial class TextNode : NodeBase<AtkTextNode>, ITextNode
         get => Node->AlignmentType;
         set
         {
+            if (Node->AlignmentType == value) return;
+
             Node->SetAlignment(value);
             UpdateText();
         }
@@ -110,6 +115,8 @@ public unsafe partial class TextNode : NodeBase<AtkTextNode>, ITextNode
         get => Node->FontType;
         set
         {
+            if (Node->FontType == value) return;
+
             Node->SetFont(value);
             UpdateText();
         }
@@ -121,6 +128,8 @@ public unsafe partial class TextNode : NodeBase<AtkTextNode>, ITextNode
         get => Node->TextFlags;
         set
         {
+            if (Node->TextFlags == value) return;
+
             Node->TextFlags = value;
             UseThemeEmboss  = (value & TextFlags.Emboss) != 0;
             UpdateText();
@@ -133,6 +142,8 @@ public unsafe partial class TextNode : NodeBase<AtkTextNode>, ITextNode
         get => Node->FontSize;
         set
         {
+            if (Node->FontSize == value) return;
+
             Node->FontSize = (byte)value;
             UpdateText();
         }
@@ -144,6 +155,8 @@ public unsafe partial class TextNode : NodeBase<AtkTextNode>, ITextNode
         get => Node->LineSpacing;
         set
         {
+            if (Node->LineSpacing == value) return;
+
             Node->LineSpacing = (byte)value;
             UpdateText();
         }
@@ -155,6 +168,8 @@ public unsafe partial class TextNode : NodeBase<AtkTextNode>, ITextNode
         get => Node->CharSpacing;
         set
         {
+            if (Node->CharSpacing == value) return;
+
             Node->CharSpacing = (byte)value;
             UpdateText();
         }
@@ -177,11 +192,10 @@ public unsafe partial class TextNode : NodeBase<AtkTextNode>, ITextNode
     /// <inheritdoc />
     public ReadOnlySeString String
     {
-        get => [with(Node->GetText().AsSpan())];
+        get => new(Node->GetText().AsSpan());
         set
         {
-            using var builder = new RentedSeStringBuilder();
-            Node->SetText(builder.Append(value).GetViewAsSpan());
+            UpdateText(value);
             OnStringUpdated?.Invoke();
         }
     }
@@ -246,7 +260,7 @@ public unsafe partial class TextNode : NodeBase<AtkTextNode>, ITextNode
         ushort sizeX = 0;
         ushort sizeY = 0;
 
-        fixed (byte* ptr = builder.Append(text).GetViewAsSpan())
+        fixed (byte* ptr = builder.Append(text.Data.Span).GetViewAsSpan())
             Node->GetTextDrawSize(&sizeX, &sizeY, ptr, considerScale: considerScale);
 
         return new Vector2(sizeX, sizeY);
@@ -266,9 +280,20 @@ public unsafe partial class TextNode : NodeBase<AtkTextNode>, ITextNode
         return new Vector2(sizeX, sizeY);
     }
 
-    private void UpdateText()
+    private void UpdateText(ReadOnlySeString? text = null)
     {
+        var currentText = Node->GetText().AsSpan();
+
+        if (text is { } source)
+            originalString = new ReadOnlySeString(source.Data.ToArray());
+        else if (!currentText.SequenceEqual(renderedText))
+            originalString = new ReadOnlySeString(currentText.ToArray());
+
         using var builder = new RentedSeStringBuilder();
-        Node->SetText(builder.Append(String).GetViewAsSpan());
+        Node->SetText(builder.Append(originalString.Data.Span).GetViewAsSpan());
+
+        currentText = Node->GetText().AsSpan();
+        if (!currentText.SequenceEqual(renderedText))
+            renderedText = [.. currentText];
     }
 }

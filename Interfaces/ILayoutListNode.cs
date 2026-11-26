@@ -5,7 +5,7 @@ namespace KamiToolKit.Interfaces;
 /// <summary>
 ///     Interface representing the capabilities of a LayoutListNode.
 /// </summary>
-public interface ILayoutListNode
+public interface ILayoutListNode : ILayoutUpdatable
 {
     /// <summary>
     ///     Nav index for use with setting contained nodes controller nav values.
@@ -51,11 +51,6 @@ public interface ILayoutListNode
     /// <typeparam name="T">The NodeType to search for.</typeparam>
     /// <returns>An IEnumerable of Nodes.</returns>
     IEnumerable<T> GetNodes<T>() where T : NodeBase;
-
-    /// <summary>
-    ///     Recalculates the contained layout, and controller navigation values if applicable.
-    /// </summary>
-    void RecalculateLayout();
 
     /// <summary>
     ///     Adds multiple nodes to the list. Added nodes are considered to be owned by the list.

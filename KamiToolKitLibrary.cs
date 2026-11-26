@@ -166,8 +166,7 @@ public static class KamiToolKitLibrary
         var framework = IFramework.Get();
 
         await framework.Run
-        (
-            () =>
+        (() =>
             {
                 if (debugMode)
                 {
@@ -184,8 +183,7 @@ public static class KamiToolKitLibrary
         await DisposeObjectsAsync(controllers, static controller => controller.Dispose()).ConfigureAwait(false);
 
         await framework.Run
-        (
-            () =>
+        (() =>
             {
                 NodeBase.WarnLeakedNodes();
                 NativeAddon.WarnLeakedAddons();
@@ -196,14 +194,10 @@ public static class KamiToolKitLibrary
         {
             var addons = await framework.Run(() => NativeAddon.CreatedAddons.ToArray()).ConfigureAwait(false);
 
-            await DisposeObjectsAsync
+            await Task.WhenAll
             (
-                addons,
-                static addon =>
-                {
-                    if (!addon.IsOverlayAddon)
-                        addon.Dispose();
-                }
+                addons.Where(static addon => !addon.IsOverlayAddon)
+                      .Select(static addon => addon.DisposeAsync().AsTask())
             ).ConfigureAwait(false);
 
             await DisposeObjectsAsync(addons, static addon => addon.RestoreVirtualTable()).ConfigureAwait(false);
@@ -232,8 +226,7 @@ public static class KamiToolKitLibrary
         while (index < objects.Count)
         {
             await framework.Run
-            (
-                () =>
+            (() =>
                 {
                     var startedAt = Stopwatch.GetTimestamp();
 

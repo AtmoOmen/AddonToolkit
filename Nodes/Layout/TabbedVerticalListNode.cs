@@ -1,3 +1,5 @@
+using System.Buffers;
+using System.Numerics;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using KamiToolKit.BaseTypes;
 using KamiToolKit.BaseTypes.ComponentNode;
@@ -9,7 +11,7 @@ namespace KamiToolKit.Nodes;
 /// <summary>
 ///     A specialized vertical list node with features for adding nodes with specified tab values.
 /// </summary>
-public class TabbedVerticalListNode : ResNode, ILayoutListNode
+public class TabbedVerticalListNode : LayoutNodeBase, ILayoutListNode
 {
     private readonly List<TabbedNodeEntry<NodeBase>> nodeList = [];
     private          bool                            suppressRecalculateLayout;
@@ -74,7 +76,7 @@ public class TabbedVerticalListNode : ResNode, ILayoutListNode
     /// <summary>
     ///     Gets a readonly list of the nodes managed by this node.
     /// </summary>
-    public IReadOnlyList<NodeBase> Nodes => nodeList.Select(node => node.Node).ToList();
+    public IReadOnlyList<NodeBase> Nodes => [.. nodeList.Select(node => node.Node)];
 
     /// <summary>
     ///     Gets or sets whether the contents of this list should be clipped out.
@@ -105,28 +107,35 @@ public class TabbedVerticalListNode : ResNode, ILayoutListNode
     public IEnumerable<T> GetNodes<T>() where T : NodeBase
         => Nodes.OfType<T>();
 
-    /// <summary>
-    ///     Trigger recalculating layout for this node and any sub contained layout list nodes.
-    /// </summary>
-    public void RecalculateLayout()
+    /// <inheritdoc />
+    protected override void RecalculateLayoutCore()
     {
         if (suppressRecalculateLayout) return;
 
-        foreach (var node in Nodes)
+        var oldSizes = ArrayPool<Vector2>.Shared.Rent(nodeList.Count);
+
+        try
         {
-            if (node is ILayoutListNode subNode)
-                subNode.RecalculateLayout();
+            for (var index = 0; index < nodeList.Count; index++)
+                oldSizes[index] = nodeList[index].Node.Size;
+
+            OnRecalculateLayout();
+
+            for (var index = 0; index < nodeList.Count; index++)
+            {
+                var node = nodeList[index].Node;
+
+                if (node.Size != oldSizes[index] &&
+                    node is ILayoutUpdatable childLayout)
+                    childLayout.RecalculateLayout();
+            }
+
+            if (NavIndex is not 0)
+                OnRecalculateNavigation();
         }
-
-        OnRecalculateLayout();
-
-        if (NavIndex is not 0)
-            OnRecalculateNavigation();
-
-        foreach (var node in Nodes)
+        finally
         {
-            if (node is ILayoutListNode subNode)
-                subNode.RecalculateLayout();
+            ArrayPool<Vector2>.Shared.Return(oldSizes);
         }
     }
 
@@ -257,6 +266,7 @@ public class TabbedVerticalListNode : ResNode, ILayoutListNode
         foreach (var node in nodes)
             AddNode(tabIndex, node);
         suppressRecalculateLayout = false;
+        RecalculateLayout();
     }
 
     /// <summary>

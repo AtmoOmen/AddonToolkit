@@ -1,4 +1,4 @@
-﻿using FFXIVClientStructs.FFXIV.Component.GUI;
+using FFXIVClientStructs.FFXIV.Component.GUI;
 using KamiToolKit.Enums;
 using KamiToolKit.Internal.Classes;
 
@@ -33,6 +33,20 @@ public abstract class ListItemNode<T> : SelectableNode
     ///     Gets a value indicating whether internations with this node should be allowed.
     /// </summary>
     public bool InteractionsDisabled { get; private set; }
+
+    /// <summary>
+    ///     获取或设置列表项渲染时使用的共享上下文。
+    /// </summary>
+    public object? ReferenceData { get; set; }
+
+    /// <summary>
+    ///     使用当前条目数据和共享上下文重新绘制列表项。
+    /// </summary>
+    public void Refresh()
+    {
+        if (ItemData is { } itemData)
+            SetNodeData(itemData);
+    }
 
     /// <summary>
     ///     Update function that is called each frame the list is called to be updated.

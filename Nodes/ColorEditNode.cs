@@ -1,4 +1,4 @@
-﻿using System.Numerics;
+using System.Numerics;
 using FFXIVClientStructs.FFXIV.Client.System.Input;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using KamiToolKit.Addons;
@@ -16,11 +16,8 @@ public class ColorEditNode : SimpleComponentNode
 
     private readonly ColorSquareNode squareNode;
 
-    private ColorPickerAddon? colorPicker = new()
-    {
-        InternalName = "ColorPicker",
-        Title        = "Color Picker"
-    };
+    private ColorPickerAddon? colorPicker;
+    private Vector4           committedColor = Vector4.One;
 
     /// <summary>
     ///     Constructs a <see cref="ColorEditNode" /> instance.
@@ -52,8 +49,12 @@ public class ColorEditNode : SimpleComponentNode
     /// </summary>
     public Vector4 CurrentColor
     {
-        get => squareNode.Color;
-        set => squareNode.Color = value;
+        get => committedColor;
+        set
+        {
+            committedColor   = value;
+            squareNode.Color = value;
+        }
     }
 
     /// <summary>
@@ -136,20 +137,30 @@ public class ColorEditNode : SimpleComponentNode
 
     private void OnClicked()
     {
-        var originalColor = CurrentColor;
-        colorPicker?.DefaultColor = DefaultColor;
-        colorPicker?.InitialColor = CurrentColor;
+        if (colorPicker is { IsOpen: true })
+        {
+            colorPicker.Close();
+            return;
+        }
+
+        colorPicker?.Dispose();
+        colorPicker = new ColorPickerAddon
+        {
+            InternalName = "ColorPicker",
+            Title        = String.ToString(),
+            DefaultColor = DefaultColor,
+            InitialColor = committedColor
+        };
 
         colorPicker?.OnColorPreviewed = color =>
         {
             squareNode.Color = color;
-            CurrentColor     = color;
             OnColorPreviewed?.Invoke(color);
         };
 
         colorPicker?.OnColorCancelled = () =>
         {
-            CurrentColor = originalColor;
+            squareNode.Color = committedColor;
             OnColorCancelled?.Invoke();
         };
 

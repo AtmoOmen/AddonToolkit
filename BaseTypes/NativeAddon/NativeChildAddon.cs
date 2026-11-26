@@ -327,24 +327,7 @@ public class NativeChildAddon : NativeAddon
         isDisposed = true;
         Controller.Forget(this);
         base.Dispose();
-    }
-
-    /// <summary>
-    ///     Unregisters the child on the game thread and waits for its addon to close.
-    /// </summary>
-    public override async ValueTask DisposeAsync()
-    {
-        await IFramework.Get().Run
-        (() =>
-            {
-                if (isDisposed)
-                    return;
-
-                isDisposed = true;
-                Controller.Forget(this);
-            }
-        );
-        await base.DisposeAsync();
+        GC.SuppressFinalize(this);
     }
 
     /// <summary>

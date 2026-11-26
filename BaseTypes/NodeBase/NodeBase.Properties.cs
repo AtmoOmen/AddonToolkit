@@ -83,6 +83,8 @@ public abstract unsafe partial class NodeBase
         get => ResNode->GetWidth();
         set
         {
+            if (value < 0) return;
+
             ResNode->SetWidth((ushort)value);
 
             if (value >= 0)
@@ -101,6 +103,8 @@ public abstract unsafe partial class NodeBase
         get => ResNode->GetHeight();
         set
         {
+            if (value < 0) return;
+
             ResNode->SetHeight((ushort)value);
 
             if (value >= 0)
@@ -119,6 +123,10 @@ public abstract unsafe partial class NodeBase
         get => ResNode->Size;
         set
         {
+            if (value.X < 0 ||
+                value.Y < 0)
+                return;
+
             ResNode->SetWidth((ushort)value.X);
             ResNode->SetHeight((ushort)value.Y);
 

@@ -134,8 +134,8 @@ public unsafe class SliderNode : ComponentNode<AtkComponentSlider, AtkUldCompone
     /// </summary>
     public int Min
     {
-        get => Data->Min;
-        set => Data->Min = value;
+        get => Component->MinValue;
+        set => Component->SetMinValue(value);
     }
 
     /// <summary>
@@ -143,8 +143,8 @@ public unsafe class SliderNode : ComponentNode<AtkComponentSlider, AtkUldCompone
     /// </summary>
     public int Max
     {
-        get => Data->Max;
-        set => Data->Max = value;
+        get => Component->MaxValue;
+        set => Component->SetMaxValue(value);
     }
 
     /// <summary>
@@ -164,6 +164,13 @@ public unsafe class SliderNode : ComponentNode<AtkComponentSlider, AtkUldCompone
         get => Component->Value;
         set => Component->SetValue(value);
     }
+
+    /// <summary>
+    ///     设置滑块数值并更新原生显示，不触发数值变化回调。
+    /// </summary>
+    /// <param name="value">由原生组件按当前范围钳制的目标数值。</param>
+    public void SetValueSilent(int value)
+        => Component->SetValue(value, false);
 
     /// <inheritdoc />
     protected override void OnSizeChanged()

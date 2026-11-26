@@ -1,4 +1,4 @@
-﻿using System.Numerics;
+using System.Numerics;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using KamiToolKit.Enums;
 using KamiToolKit.Nodes.Simplified;
@@ -116,8 +116,19 @@ public abstract class SelectableNode : ResNode
     public bool IsHovered
     {
         get => HoveredBackgroundNode.IsVisible;
-        set => HoveredBackgroundNode.IsVisible = value;
+        set
+        {
+            if (IsHovered == value) return;
+
+            HoveredBackgroundNode.IsVisible = value;
+            OnStateChanged?.Invoke();
+        }
     }
+
+    /// <summary>
+    ///     获取或设置悬停或选择状态改变后执行的回调。
+    /// </summary>
+    public Action? OnStateChanged { get; set; }
 
     /// <summary>
     ///     Gets or sets whether this node is currently selected.
@@ -127,10 +138,14 @@ public abstract class SelectableNode : ResNode
         get => SelectedBackgroundNode.IsVisible;
         set
         {
+            if (IsSelected == value) return;
+
             SelectedBackgroundNode.IsVisible = value;
 
             if (value)
                 HoveredBackgroundNode.IsVisible = false;
+
+            OnStateChanged?.Invoke();
         }
     }
 
