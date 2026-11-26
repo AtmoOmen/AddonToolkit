@@ -9,7 +9,7 @@ namespace AddonToolkit.Nodes;
 /// <summary>
 ///     使用游戏原生菱形分隔条纹理的列表分组标题，按节点宽度自动调整背景和文本区域。
 /// </summary>
-public sealed class ListGroupHeaderNode : OverlayLayoutNode
+public sealed class ListGroupHeaderNode : LayerLayoutNode
 {
     /// <summary>
     ///     创建与家具管理界面分组标题一致的节点，默认高度为 24 像素。

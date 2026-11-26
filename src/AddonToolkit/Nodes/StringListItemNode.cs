@@ -8,8 +8,8 @@ namespace AddonToolkit.Nodes;
 /// </summary>
 public class StringListItemNode : ListItemWithFocusNav<string>, IListItemNode
 {
-    private readonly OverlayLayoutNode layout;
-    private readonly TextNode          label;
+    private readonly LayerLayoutNode layout;
+    private readonly TextNode        label;
 
     /// <summary>
     ///     获取字符串列表项的高度。
@@ -28,7 +28,7 @@ public class StringListItemNode : ListItemWithFocusNav<string>, IListItemNode
             TextColorID   = 8
         };
 
-        layout = new OverlayLayoutNode
+        layout = new LayerLayoutNode
         {
             InitialNodes = [label]
         };

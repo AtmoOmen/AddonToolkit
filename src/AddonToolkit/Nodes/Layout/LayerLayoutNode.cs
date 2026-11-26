@@ -6,7 +6,7 @@ namespace AddonToolkit.Nodes;
 /// <summary>
 ///     在同一容器矩形内叠放并按对齐、拉伸、边距与偏移定位多个子节点的布局容器。
 /// </summary>
-public class OverlayLayoutNode : LayoutNode
+public class LayerLayoutNode : LayoutNode
 {
     /// <summary>
     ///     获取或设置子节点的默认水平对齐方式，默认为拉伸填满。

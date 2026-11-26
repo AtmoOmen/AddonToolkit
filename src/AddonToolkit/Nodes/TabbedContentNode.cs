@@ -11,10 +11,10 @@ namespace AddonToolkit.Nodes;
 /// </summary>
 public sealed class TabbedContentNode : ResNode, ILayoutUpdatable
 {
-    private readonly TabBarNode        tabBarNode;
-    private readonly List<NodeBase>    contentNodes = [];
-    private readonly OverlayLayoutNode contentContainer;
-    private readonly FlexLayoutNode    layoutNode;
+    private readonly TabBarNode      tabBarNode;
+    private readonly List<NodeBase>  contentNodes = [];
+    private readonly LayerLayoutNode contentContainer;
+    private readonly FlexLayoutNode  layoutNode;
 
     /// <summary>
     ///     创建页签内容容器。
@@ -26,7 +26,7 @@ public sealed class TabbedContentNode : ResNode, ILayoutUpdatable
             Height = TAB_HEIGHT
         };
 
-        contentContainer = new OverlayLayoutNode();
+        contentContainer = new LayerLayoutNode();
 
         layoutNode = new FlexLayoutNode
         {
