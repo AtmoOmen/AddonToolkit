@@ -211,7 +211,7 @@ public unsafe class CounterNode : NodeBase<AtkCounterNode>
     )
     {
         using var builder = new RentedSeStringBuilder();
-        return builder.Append(value.Data.Span).GetViewAsSpan();
+        return builder.Append(value).GetViewAsSpan();
     }
 
     private static ReadOnlySeString ParseNumber

@@ -260,7 +260,7 @@ public unsafe partial class TextNode : NodeBase<AtkTextNode>, ITextNode, ILayout
         ushort sizeX = 0;
         ushort sizeY = 0;
 
-        fixed (byte* ptr = builder.Append(text.Data.Span).GetViewAsSpan())
+        fixed (byte* ptr = builder.Append(text).GetViewAsSpan())
             Node->GetTextDrawSize(&sizeX, &sizeY, ptr, considerScale: considerScale);
 
         return new Vector2(sizeX, sizeY);
@@ -290,7 +290,7 @@ public unsafe partial class TextNode : NodeBase<AtkTextNode>, ITextNode, ILayout
             originalString = new ReadOnlySeString(currentText.ToArray());
 
         using var builder = new RentedSeStringBuilder();
-        Node->SetText(builder.Append(originalString.Data.Span).GetViewAsSpan());
+        Node->SetText(builder.Append(originalString).GetViewAsSpan());
 
         currentText = Node->GetText().AsSpan();
         if (!currentText.SequenceEqual(renderedText))

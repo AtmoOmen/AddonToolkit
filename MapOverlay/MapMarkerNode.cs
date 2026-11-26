@@ -376,7 +376,7 @@ public unsafe class MapMarkerNode : ResNode
 
         using var stringBuilder = new RentedSeStringBuilder();
         using var stringBuffer  = new RentedAtkValues(1);
-        stringBuffer[0].SetManagedString(stringBuilder.Builder.Append(CultureInfo.CurrentCulture, $"{textTooltip}").GetViewAsSpan());
+        stringBuffer[0].SetManagedString(stringBuilder.Builder.Append($"{textTooltip}").GetViewAsSpan());
 
         var tooltipArgs = new AtkTooltipManager.AtkTooltipArgs
         {
