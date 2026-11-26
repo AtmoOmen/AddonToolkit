@@ -1,7 +1,6 @@
 using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.Classes;
-using AddonToolkit.Enums;
 using AddonToolkit.Internal.Classes;
 
 namespace AddonToolkit.BaseTypes;
@@ -60,7 +59,7 @@ public abstract unsafe partial class NodeBase
 
         if (eventHandlers.TryAdd(eventType, new EventHandlerInfo { OnActionDelegate = callback }))
         {
-            IPluginLog.Instance().Verbose($"[{eventType}] Registered for {GetType()} [{(nint)ResNode:X}]");
+            DLog.Verbose($"[{eventType}] 为节点“{GetType()}”[{(nint)ResNode:X}] 注册事件。");
             ResNode->AtkEventManager.RegisterEvent(eventType, 0, this, this, nodeEventListener, false);
         }
         else
@@ -82,7 +81,7 @@ public abstract unsafe partial class NodeBase
 
         if (eventHandlers.TryAdd(eventType, new EventHandlerInfo { OnReceiveEventDelegate = callback }))
         {
-            IPluginLog.Instance().Verbose($"[{eventType}] Registered for {GetType()} [{(nint)ResNode:X}]");
+            DLog.Verbose($"[{eventType}] 为节点“{GetType()}”[{(nint)ResNode:X}] 注册事件。");
             ResNode->AtkEventManager.RegisterEvent(eventType, 0, this, this, nodeEventListener, false);
         }
         else
@@ -101,7 +100,7 @@ public abstract unsafe partial class NodeBase
 
         if (eventHandlers.Remove(eventType))
         {
-            IPluginLog.Instance().Verbose($"[{eventType}] Unregistered from {GetType()} [{(nint)ResNode:X}]");
+            DLog.Verbose($"[{eventType}] 注销节点“{GetType()}”[{(nint)ResNode:X}] 的事件。");
             ResNode->AtkEventManager.UnregisterEvent(eventType, 0, nodeEventListener, false);
         }
 
@@ -186,7 +185,7 @@ public abstract unsafe partial class NodeBase
                 }
                 catch (Exception e)
                 {
-                    IPluginLog.Instance().Exception(e);
+                    DLog.Error(e);
                 }
             }
 
@@ -198,7 +197,7 @@ public abstract unsafe partial class NodeBase
                 }
                 catch (Exception e)
                 {
-                    IPluginLog.Instance().Exception(e);
+                    DLog.Error(e);
                 }
             }
         }

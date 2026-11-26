@@ -42,5 +42,5 @@ public unsafe class IconImageNode : SimpleImageNode
     ///     Gets the currently loaded iconId
     /// </summary>
     public uint? LoadedIconId
-        => Node->IconId;
+        => Node->GetIconID();
 }

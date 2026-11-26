@@ -3,7 +3,6 @@ using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.System.Memory;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.Enums;
-using AddonToolkit.Internal.Classes;
 
 namespace AddonToolkit.BaseTypes;
 
@@ -57,12 +56,12 @@ public abstract unsafe partial class NodeBase : IDisposable
         try
         {
             logIndent++;
-            LogIndented($"Beginning Dispose for {GetType()}", true);
+            LogIndented($"开始释放节点“{GetType()}”。", true);
             logIndent++;
 
             if (IFramework.Instance().IsFrameworkUnloading)
             {
-                LogIndented("Game is shutting down, aborting manual dispose.", EnableFullLogging);
+                LogIndented("游戏正在关闭，中止了手动释放。", EnableFullLogging);
                 return;
             }
 
@@ -70,20 +69,20 @@ public abstract unsafe partial class NodeBase : IDisposable
 
             if (!IsNodeValid())
             {
-                IPluginLog.Instance().Warning("Invalid node, dispose aborted.");
+                DLog.Warning("节点无效，中止了释放。");
                 return;
             }
 
-            LogIndented("Disposing Tooltip Events", EnableFullLogging);
+            LogIndented("释放悬浮提示事件。", EnableFullLogging);
             UnregisterTooltipEvents();
 
-            LogIndented("Clearing Native Focus", EnableFullLogging);
+            LogIndented("清除原生焦点。", EnableFullLogging);
             AtkStage.Instance()->ClearNodeFocus(ResNode);
 
-            LogIndented("Detaching From UI", EnableFullLogging);
+            LogIndented("从界面分离节点。", EnableFullLogging);
             DetachNode();
 
-            LogIndented("Disposing Timeline", EnableFullLogging);
+            LogIndented("释放时间轴。", EnableFullLogging);
             var timeline = Timeline;
             Timeline          = null;
             ResNode->Timeline = null;
@@ -94,15 +93,15 @@ public abstract unsafe partial class NodeBase : IDisposable
             }
             catch (Exception e)
             {
-                IPluginLog.Instance().Exception(e);
+                DLog.Error(e);
             }
 
-            LogIndented("Invoking Native Dispose", EnableFullLogging);
+            LogIndented("调用原生释放方法。", EnableFullLogging);
             Dispose(true, false);
         }
         catch (Exception e)
         {
-            IPluginLog.Instance().Exception(e);
+            DLog.Error(e);
         }
         finally
         {
@@ -110,7 +109,7 @@ public abstract unsafe partial class NodeBase : IDisposable
                 disposeState = DisposeState.Disposed;
             GC.SuppressFinalize(this);
             logIndent--;
-            LogIndented("Dispose Complete", true);
+            LogIndented("释放完成。", true);
             logIndent--;
         }
     }
@@ -147,7 +146,7 @@ public abstract unsafe partial class NodeBase : IDisposable
     {
         if (!enableLogging) return;
 
-        IPluginLog.Instance().Verbose(new string(' ', logIndent * 2) + message);
+        DLog.Verbose(new string(' ', logIndent * 2) + message);
     }
 
     internal static void WarnLeakedNodes()
@@ -155,7 +154,7 @@ public abstract unsafe partial class NodeBase : IDisposable
         var leakedNodeCount = CreatedNodes.Count(node => !node.IsAddonRootNode && node.ResNode is not null && node.ResNode->ParentNode is null);
 
         if (leakedNodeCount is not 0)
-            IPluginLog.Instance().Warning($"There were {leakedNodeCount} node(s) that were not disposed safely.");
+            DLog.Warning($"有 {leakedNodeCount} 个节点未安全释放。");
 
         foreach (var node in CreatedNodes.ToArray())
         {
@@ -163,7 +162,7 @@ public abstract unsafe partial class NodeBase : IDisposable
             if (node.ResNode->ParentNode is not null) continue;
             if (node.IsAddonRootNode) continue;
 
-            IPluginLog.Instance().Warning($"Forcing disposal of: {node.GetType()}");
+            DLog.Warning($"强制释放节点“{node.GetType()}”。");
         }
     }
 
@@ -185,7 +184,7 @@ public abstract unsafe partial class NodeBase : IDisposable
             }
             catch (Exception e)
             {
-                IPluginLog.Instance().Exception(e);
+                DLog.Error(e);
             }
         }
     }
@@ -200,7 +199,7 @@ public abstract unsafe partial class NodeBase : IDisposable
             }
             catch (Exception e)
             {
-                IPluginLog.Instance().Exception(e);
+                DLog.Error(e);
             }
         }
     }
@@ -287,12 +286,12 @@ public abstract unsafe partial class NodeBase : IDisposable
         }
         catch (Exception e)
         {
-            IPluginLog.Instance().Exception(e);
+            DLog.Error(e);
         }
 
         ResNode->VirtualTable = originalVirtualTable;
 
-        NativeMemoryHelper.Free(modifiedVirtualTable, 0x8 * 4);
+        IMemorySpace.Free(modifiedVirtualTable, 0x8 * 4);
         modifiedVirtualTable = null;
     }
 
@@ -318,7 +317,7 @@ public abstract unsafe partial class NodeBase : IDisposable
         }
         catch (Exception e)
         {
-            IPluginLog.Instance().Exception(e);
+            DLog.Error(e);
         }
 
         try
@@ -327,7 +326,7 @@ public abstract unsafe partial class NodeBase : IDisposable
         }
         catch (Exception e)
         {
-            IPluginLog.Instance().Exception(e);
+            DLog.Error(e);
         }
         finally
         {
@@ -335,7 +334,7 @@ public abstract unsafe partial class NodeBase : IDisposable
             disposeState = DisposeState.Disposed;
         }
 
-        IPluginLog.Instance().Verbose($"Native has disposed node {GetType()}");
+        DLog.Verbose($"原生代码释放了节点“{GetType()}”。");
     }
 
     // To be invoked from NodeBase.Dispose(bool, bool).
@@ -357,7 +356,7 @@ public abstract unsafe partial class NodeBase : IDisposable
 
         if (modifiedVirtualTable is not null)
         {
-            NativeMemoryHelper.Free(modifiedVirtualTable, 0x8 * 4);
+            IMemorySpace.Free(modifiedVirtualTable, 0x8 * 4);
             modifiedVirtualTable = null;
         }
 

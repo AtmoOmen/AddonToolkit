@@ -3,7 +3,6 @@ using FFXIVClientStructs.FFXIV.Client.Graphics;
 using FFXIVClientStructs.FFXIV.Client.System.String;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.BaseTypes.ComponentNode;
-using AddonToolkit.Classes;
 using AddonToolkit.Nodes.Simplified;
 using AddonToolkit.Timelines;
 
@@ -102,7 +101,7 @@ public unsafe class NumericInputNode : ComponentNode<AtkComponentNumericInput, A
         Data->Nodes[4] = SubtractButton.NodeId;
 
         Data->Max        = int.MaxValue;
-        Data->FocusColor = ColorHelper.GetColor(67).ToByteColor();
+        Data->FocusColor = AtkUIColorHolder.Instance()->GetColorByte(67);
 
         InitializeComponentEvents();
         previousFocusColor   = Component->FocusColor;
@@ -224,12 +223,12 @@ public unsafe class NumericInputNode : ComponentNode<AtkComponentNumericInput, A
         base.OnColorThemeChanged();
 
         if (ValueTextNode.TextColorID is { } colorID)
-            ColorHelper.RefreshColor(ref Component->DefaultTextColor, colorID, ref previousDefaultColor);
+            AddonThemeManager.RefreshColor(ref Component->DefaultTextColor, colorID, ref previousDefaultColor);
 
         if (Component->IsActive)
-            ColorHelper.RefreshColor(ref ValueTextNode.Node->TextColor, 67, ref previousFocusColor);
+            AddonThemeManager.RefreshColor(ref ValueTextNode.Node->TextColor, 67, ref previousFocusColor);
 
-        var focusColor = ColorHelper.GetColor(67).ToByteColor();
+        var focusColor = AtkUIColorHolder.Instance()->GetColorByte(67);
         previousFocusColor                  = focusColor;
         Component->FocusColor               = focusColor;
         Component->InputDataBase.FocusColor = focusColor;

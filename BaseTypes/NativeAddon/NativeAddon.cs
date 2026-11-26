@@ -1,10 +1,10 @@
 using System.Numerics;
 using System.Runtime.InteropServices;
+using FFXIVClientStructs.FFXIV.Client.System.Memory;
 using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.System.String;
 using FFXIVClientStructs.FFXIV.Client.UI;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using AddonToolkit.Internal.Classes;
 using AddonToolkit.Nodes;
 
 namespace AddonToolkit.BaseTypes;
@@ -58,27 +58,27 @@ public unsafe partial class NativeAddon
     {
         if (InternalAddon is not null)
         {
-            IPluginLog.Instance().Warning("Tried to allocate addon that was already allocated.");
+            DLog.Warning("界面分配过内存了，不能重复分配。");
             return;
         }
 
         var currentAddonCount = RaptureAtkUnitManager.Instance()->AllLoadedUnitsList.Count;
         if (currentAddonCount >= 200)
-            IPluginLog.Instance().Warning
-                ($"WARNING: Current Addon Count is approaching hard limits ({currentAddonCount}/250). Please ensure custom Addons are not being used as overlays.");
+            DLog.Warning
+                ($"当前界面数量接近上限（{currentAddonCount}/250），请确保未将自定义界面用作覆盖层。");
 
         if (currentAddonCount >= 225)
         {
-            IPluginLog.Instance().Error($"ERROR: Current Addon Count is too high. Aborting allocation ({currentAddonCount}/250).");
+            DLog.Error($"当前 Addon 数量过多（{currentAddonCount}/250），放弃了界面创建。");
             return;
         }
 
         if (InternalName.Length is 0)
             throw new NullReferenceException("InternalName is empty, this is not allowed.");
 
-        IPluginLog.Instance().Verbose($"[{InternalName}] Allocating NativeAddon");
+        DLog.Verbose($"[{InternalName}] 为原生界面分配内存。");
 
-        InternalAddon = NativeMemoryHelper.Create<AtkUnitBase>();
+        InternalAddon = IMemorySpace.GetUISpace()->CreateChecked<AtkUnitBase>();
         isFinalized   = false;
 
         RegisterVirtualTable();

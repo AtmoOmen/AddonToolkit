@@ -45,8 +45,8 @@ public unsafe class ProgressBarCastNode : ProgressNode
             TexturePath        = "ui/uld/Parameter_Gauge.tex",
             TextureSize        = new Vector2(160.0f, 20.0f),
             TextureCoordinates = new Vector2(0.0f,   40.0f),
-            MultiplyColor      = new Vector3(90.0f, 75.0f, 75.0f)            / 255.0f,
-            AddColor           = KnownColor.Yellow.Vector().AsVector3Color() / 255.0f,
+            MultiplyColor      = new Vector3(90.0f, 75.0f, 75.0f)       / 255.0f,
+            AddColor           = KnownColor.Yellow.Vector().ToVector3() / 255.0f,
             LeftOffset         = 10,
             RightOffset        = 10
         };
@@ -77,7 +77,7 @@ public unsafe class ProgressBarCastNode : ProgressNode
         set
         {
             BackgroundImageNode.ResNode->Color = new Vector4(1.0f, 1.0f, 1.0f, value.W).ToByteColor();
-            BackgroundImageNode.AddColor       = value.AsVector3Color();
+            BackgroundImageNode.AddColor       = value.ToVector3();
         }
     }
 
@@ -88,7 +88,7 @@ public unsafe class ProgressBarCastNode : ProgressNode
         set
         {
             ProgressNode.ResNode->Color = new Vector4(1.0f, 1.0f, 1.0f, value.W).ToByteColor();
-            ProgressNode.AddColor       = value.AsVector3Color();
+            ProgressNode.AddColor       = value.ToVector3();
         }
     }
 
@@ -104,7 +104,7 @@ public unsafe class ProgressBarCastNode : ProgressNode
         set
         {
             BorderImageNode.ResNode->Color = new Vector4(1.0f, 1.0f, 1.0f, value.W).ToByteColor();
-            BorderImageNode.AddColor       = value.AsVector3Color();
+            BorderImageNode.AddColor       = value.ToVector3();
         }
     }
 

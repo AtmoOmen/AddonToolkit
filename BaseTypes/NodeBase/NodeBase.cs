@@ -1,7 +1,6 @@
 using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.System.Memory;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using AddonToolkit.Internal.Classes;
 
 namespace AddonToolkit.BaseTypes;
 
@@ -20,8 +19,8 @@ public abstract unsafe class NodeBase<T> : NodeBase where T : unmanaged, ICreata
     )
     {
 
-        IPluginLog.Instance().Verbose($"Creating new node {GetType()}");
-        Node = NativeMemoryHelper.Create<T>();
+        DLog.Verbose($"创建节点“{GetType()}”。");
+        Node = IMemorySpace.GetUISpace()->CreateChecked<T>();
 
         if (ResNode is null)
             throw new Exception($"Unable to allocate memory for {typeof(T)}");
@@ -67,7 +66,7 @@ public abstract unsafe class NodeBase<T> : NodeBase where T : unmanaged, ICreata
             }
             catch (Exception e)
             {
-                IPluginLog.Instance().Exception(e);
+                DLog.Error(e);
             }
             finally
             {

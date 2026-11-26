@@ -1,5 +1,5 @@
 using FFXIVClientStructs.FFXIV.Client.Graphics;
-using AddonToolkit.Classes;
+using FFXIVClientStructs.FFXIV.Component.GUI;
 
 namespace AddonToolkit.BaseTypes;
 
@@ -19,7 +19,7 @@ public abstract unsafe partial class NodeBase
             if (value is not { } colorID)
                 return;
 
-            ResNode->Color   = ColorHelper.GetColor(colorID).ToByteColor();
+            ResNode->Color   = AtkUIColorHolder.Instance()->GetColorByte(colorID);
             previousColor    = ResNode->Color;
             ResNode->IsDirty = true;
         }
@@ -45,7 +45,8 @@ public abstract unsafe partial class NodeBase
     /// </summary>
     protected virtual void OnColorThemeChanged()
     {
-        if (ColorID is { } colorID && ColorHelper.RefreshColor(ref ResNode->Color, colorID, ref previousColor))
+        if (ColorID is { } colorID &&
+            AddonThemeManager.RefreshColor(ref ResNode->Color, colorID, ref previousColor))
             ResNode->IsDirty = true;
     }
 }

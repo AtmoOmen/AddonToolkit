@@ -3,7 +3,6 @@ using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.Classes;
 using AddonToolkit.Enums;
 using AddonToolkit.Interfaces;
-using AddonToolkit.Internal.Classes;
 using AddonToolkit.Internal.Nodes;
 using Lumina.Data.Parsing.Uld;
 using Lumina.Text.ReadOnly;
@@ -410,12 +409,17 @@ public class NestableTreeListNode<T, TU> : ResNode where TU : TreeListItemNode<T
 
             if (scrollSkips is 0 || scrollSkips-- <= 0)
             {
+                if (row.Kind is NestableTreeListRowKind.Group &&
+                    headerIndex >= HeaderNodes.Count)
+                    break;
+
+                if (row.Kind is NestableTreeListRowKind.Entry &&
+                    entryIndex >= entryNodes.Count)
+                    break;
+
                 switch (row.Kind)
                 {
                     case NestableTreeListRowKind.Group:
-                        if (headerIndex >= HeaderNodes.Count)
-                            goto done;
-
                         var headerNode = HeaderNodes[headerIndex];
                         HeaderCollapsePaths[headerIndex] = row.Path;
                         headerIndex++;
@@ -428,16 +432,13 @@ public class NestableTreeListNode<T, TU> : ResNode where TU : TreeListItemNode<T
                         break;
 
                     case NestableTreeListRowKind.Entry:
-                        if (entryIndex >= entryNodes.Count)
-                            goto done;
-
                         var entryNode = entryNodes[entryIndex];
                         entryIndex++;
 
                         entryNode.Height     = itemHeight;
                         entryNode.ItemData   = row.Entry!;
                         entryNode.IsVisible  = true;
-                        entryNode.IsSelected = GenericUtil.AreEqual(entryNode.ItemData, SelectedItem);
+                        entryNode.IsSelected = entryNode.ItemData.AreEqual(SelectedItem);
                         entryNode.Y          = position;
                         break;
                 }
@@ -446,7 +447,6 @@ public class NestableTreeListNode<T, TU> : ResNode where TU : TreeListItemNode<T
             }
         }
 
-        done:
         ScrollBarNode.UpdateScrollParams((int)ScrollBarNode.Height, (int)GetTotalOffscreenHeight());
     }
 

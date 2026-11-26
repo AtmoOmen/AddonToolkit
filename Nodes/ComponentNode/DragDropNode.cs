@@ -1,5 +1,4 @@
 using System.Numerics;
-using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.BaseTypes.ComponentNode;
 using AddonToolkit.Classes;
@@ -285,7 +284,7 @@ public unsafe class DragDropNode : ComponentNode<AtkComponentDragDrop, AtkUldCom
         }
         catch (Exception e)
         {
-            IPluginLog.Instance().Exception(e);
+            DLog.Error(e);
         }
 
         base.OnReceiveEvent(thisPtr, eventType, eventParam, atkEvent, atkEventData);

@@ -1,5 +1,3 @@
-using AddonToolkit.Classes;
-
 namespace AddonToolkit.BaseTypes;
 
 public unsafe partial class NativeAddon
@@ -67,7 +65,7 @@ public unsafe partial class NativeAddon
 
             if (InternalAddon is not null)
             {
-                FlagHelper.UpdateFlag(ref InternalAddon->Flags1A3, 1 << 5, value);
+                InternalAddon->Flags1A3.UpdateFlag((byte)(1 << 5), value);
             }
         }
     } = true;
@@ -109,7 +107,7 @@ public unsafe partial class NativeAddon
         InternalAddon->EnableTitleBarContextMenu        = EnableContextMenu;
         InternalAddon->DisableUserScaling               = DisableScaleContextOption;
 
-        FlagHelper.UpdateFlag(ref InternalAddon->Flags1A3, 1 << 5, DisableClamping);
+        InternalAddon->Flags1A3.UpdateFlag((byte)(1 << 5), DisableClamping);
 
         if (IsOverlayAddon)
         {
@@ -122,10 +120,10 @@ public unsafe partial class NativeAddon
             InternalAddon->IgnoreUIDisplayMode         = true;
 
             // Disable Controller Nav
-            FlagHelper.UpdateFlag(ref InternalAddon->Flags1A2, 0x2, true);
+            InternalAddon->Flags1A2.SetFlag((byte)0x2);
 
             // Enable ClickThrough
-            FlagHelper.UpdateFlag(ref InternalAddon->Flags1A3, 0x40, true);
+            InternalAddon->Flags1A3.SetFlag((byte)0x40);
         }
     }
 }

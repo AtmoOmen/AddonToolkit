@@ -158,7 +158,7 @@ public abstract unsafe partial class NodeBase
     {
         if (this == targetNode)
         {
-            IPluginLog.Instance().Warning("Attempted to attach self to self, attach was aborted.");
+            DLog.Warning("尝试将节点附加到自身，中止了附加。");
             return;
         }
 
@@ -178,7 +178,7 @@ public abstract unsafe partial class NodeBase
 
         if (childNodeList?.Any(childNode => childNode == this) ?? false)
         {
-            IPluginLog.Instance().Warning("Attempted to double-attach node to parent, attach was aborted.");
+            DLog.Warning("尝试将节点重复附加到父节点，中止了附加。");
             return;
         }
 
@@ -198,7 +198,7 @@ public abstract unsafe partial class NodeBase
     {
         if (ResNode == targetNode)
         {
-            IPluginLog.Instance().Warning("Attempted to attach self to self, attach was aborted.");
+            DLog.Warning("尝试将节点附加到自身，中止了附加。");
             return;
         }
 
@@ -264,7 +264,7 @@ public abstract unsafe partial class NodeBase
     {
         if (ResNode == newTarget)
         {
-            IPluginLog.Instance().Warning("Attempted to attach self to self, attach was aborted.");
+            DLog.Warning("尝试将节点附加到自身，中止了附加。");
             return;
         }
 
@@ -286,7 +286,7 @@ public abstract unsafe partial class NodeBase
     {
         if (ParentUldManager is null) return;
 
-        ParentUldManager->RemoveNodeFromObjectList(this);
+        RemoveFromObjectList(ref *ParentUldManager);
         ParentUldManager = null;
     }
 
@@ -354,7 +354,7 @@ public abstract unsafe partial class NodeBase
 
         if (ParentUldManager is not null)
         {
-            ParentUldManager->AddNodeToObjectList(this);
+            AddToObjectList(ref *ParentUldManager);
 
             foreach (var child in GetLocalChildren(this))
                 child.ParentUldManager = ParentUldManager;
@@ -366,7 +366,7 @@ public abstract unsafe partial class NodeBase
         if (ParentAddon is not null)
         {
             if (ParentAddon->NameString is "NamePlate")
-                IPluginLog.Instance().Warning("Warning, attaching to AddonNamePlate is not supported. Use OverlayController instead.");
+                DLog.Warning("不支持附加到 AddonNamePlate，请使用 OverlayController。");
 
             ParentAddon->UldManager.UpdateDrawNodeList();
             ParentAddon->UpdateCollisionNodeList(false);

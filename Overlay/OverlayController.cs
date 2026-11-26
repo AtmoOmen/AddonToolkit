@@ -35,7 +35,7 @@ public unsafe class OverlayController : IDisposable
 
         foreach (var overlayLayer in Enum.GetValues<OverlayLayer>())
         {
-            var addonName = overlayLayer.Description;
+            var addonName = overlayLayer.GetDescription(AddonToolkitLibrary.ResourceManager, AddonToolkitLibrary.CurrentCulture);
 
             IAddonLifecycle.Instance().RegisterListener(AddonEvent.PreUpdate,   addonName, OnOverlayAddonUpdate);
             IAddonLifecycle.Instance().RegisterListener(AddonEvent.PreFinalize, addonName, OnOverlayAddonFinalize);
@@ -57,7 +57,7 @@ public unsafe class OverlayController : IDisposable
 
         foreach (var (overlayLayer, nodes) in overlayNodes)
         {
-            IPluginLog.Instance().Verbose($"Disposing overlay nodes for layer {overlayLayer}");
+            DLog.Verbose($"释放覆盖层“{overlayLayer}”的节点。");
 
             foreach (var node in nodes)
             {
@@ -93,7 +93,8 @@ public unsafe class OverlayController : IDisposable
 
         if (addonState[node.OverlayLayer] is not OverlayAddonState.Ready) return;
 
-        var overlayAddon = RaptureAtkUnitManager.Instance()->GetAddonByName(node.OverlayLayer.Description);
+        var overlayAddon = RaptureAtkUnitManager.Instance()->GetAddonByName
+            (node.OverlayLayer.GetDescription(AddonToolkitLibrary.ResourceManager, AddonToolkitLibrary.CurrentCulture));
         if (overlayAddon is not null)
             node.AttachNode(overlayAddon);
 
@@ -178,7 +179,8 @@ public unsafe class OverlayController : IDisposable
 
         foreach (var overlayLayer in Enum.GetValues<OverlayLayer>())
         {
-            var addon = RaptureAtkUnitManager.Instance()->GetAddonByName(overlayLayer.Description);
+            var addon = RaptureAtkUnitManager.Instance()->GetAddonByName
+                (overlayLayer.GetDescription(AddonToolkitLibrary.ResourceManager, AddonToolkitLibrary.CurrentCulture));
 
             if (addon is null)
             {
@@ -202,7 +204,8 @@ public unsafe class OverlayController : IDisposable
 
         foreach (var overlayLayer in Enum.GetValues<OverlayLayer>())
         {
-            var addon = RaptureAtkUnitManager.Instance()->GetAddonByName(overlayLayer.Description);
+            var addon = RaptureAtkUnitManager.Instance()->GetAddonByName
+                (overlayLayer.GetDescription(AddonToolkitLibrary.ResourceManager, AddonToolkitLibrary.CurrentCulture));
             if (addon is null) continue;
             if (!addon->IsReady) continue;
 
@@ -240,7 +243,8 @@ public unsafe class OverlayController : IDisposable
     {
         if (!overlayNodes.TryGetValue(layer, out var list)) return;
 
-        var overlayAddon = RaptureAtkUnitManager.Instance()->GetAddonByName(layer.Description);
+        var overlayAddon = RaptureAtkUnitManager.Instance()->GetAddonByName
+            (layer.GetDescription(AddonToolkitLibrary.ResourceManager, AddonToolkitLibrary.CurrentCulture));
 
         if (overlayAddon is not null)
         {
@@ -340,8 +344,8 @@ public unsafe class OverlayController : IDisposable
         OverlayLayer layer
     ) => new()
     {
-        Title          = layer.Description,
-        InternalName   = layer.Description,
+        Title          = layer.GetDescription(AddonToolkitLibrary.ResourceManager, AddonToolkitLibrary.CurrentCulture),
+        InternalName   = layer.GetDescription(AddonToolkitLibrary.ResourceManager, AddonToolkitLibrary.CurrentCulture),
         DepthLayer     = layer.DepthLayer,
         IsOverlayAddon = true
     };
@@ -351,7 +355,8 @@ public unsafe class OverlayController : IDisposable
         OverlayLayer layer
     )
     {
-        var overlayAddon = RaptureAtkUnitManager.Instance()->GetAddonByName(layer.Description);
+        var overlayAddon = RaptureAtkUnitManager.Instance()->GetAddonByName
+            (layer.GetDescription(AddonToolkitLibrary.ResourceManager, AddonToolkitLibrary.CurrentCulture));
 
         if (overlayAddon is not null)
         {

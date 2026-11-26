@@ -70,7 +70,7 @@ public class MultiStateButtonNode<T> : TextButtonNode where T : notnull
     )
     {
         if (state is Enum enumState)
-            return enumState.Description;
+            return enumState.GetDescription(AddonToolkitLibrary.ResourceManager, AddonToolkitLibrary.CurrentCulture);
 
         return state.ToString() ?? "Unable to Parse Type";
     }

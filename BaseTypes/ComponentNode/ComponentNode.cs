@@ -1,8 +1,6 @@
-using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.System.Memory;
 using FFXIVClientStructs.FFXIV.Client.UI;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using AddonToolkit.Internal.Classes;
 using AddonToolkit.Nodes;
 
 namespace AddonToolkit.BaseTypes.ComponentNode;
@@ -19,8 +17,8 @@ public abstract unsafe class ComponentNode<T, TU> : ComponentNode where T : unma
     /// </summary>
     protected ComponentNode() : base(NodeType.Component)
     {
-        Node->Component                           = (AtkComponentBase*)NativeMemoryHelper.Create<T>();
-        Node->Component->UldManager.ComponentData = (AtkUldComponentDataBase*)NativeMemoryHelper.UiAlloc<TU>();
+        Node->Component                           = (AtkComponentBase*)IMemorySpace.GetUISpace()->CreateChecked<T>();
+        Node->Component->UldManager.ComponentData = (AtkUldComponentDataBase*)IMemorySpace.GetUISpace()->MallocZeroed<TU>();
 
         RegisterVirtualTable();
 
@@ -51,13 +49,13 @@ public abstract unsafe class ComponentNode<T, TU> : ComponentNode where T : unma
 
         ref var uldManager = ref ComponentBase->UldManager;
 
-        uldManager.Objects = (AtkUldObjectInfo*)NativeMemoryHelper.UiAlloc<AtkUldComponentInfo>();
+        uldManager.Objects = (AtkUldObjectInfo*)IMemorySpace.GetUISpace()->MallocZeroed<AtkUldComponentInfo>();
         ref var objects = ref uldManager.Objects;
         uldManager.ObjectCount = 1;
 
         SetInternalComponentType(ComponentType.Base);
 
-        objects->NodeList    = (AtkResNode**)NativeMemoryHelper.Malloc(8);
+        objects->NodeList    = (AtkResNode**)IMemorySpace.GetUISpace()->MallocChecked(8);
         objects->NodeList[0] = CollisionNode;
         objects->NodeCount   = 1;
         objects->Id          = 1000;
@@ -205,7 +203,7 @@ public abstract unsafe class ComponentNode<T, TU> : ComponentNode where T : unma
             }
             catch (Exception e)
             {
-                IPluginLog.Instance().Exception(e);
+                DLog.Error(e);
             }
             finally
             {

@@ -1,6 +1,5 @@
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.Enums;
-using AddonToolkit.Internal.Classes;
 
 namespace AddonToolkit.Nodes;
 
@@ -19,7 +18,7 @@ public abstract class ListItemNode<T> : SelectableNode
         {
             if (value is not null)
             {
-                if (!GenericUtil.AreEqual(field, value))
+                if (!field.AreEqual(value))
                     SetNodeData(value);
             }
 

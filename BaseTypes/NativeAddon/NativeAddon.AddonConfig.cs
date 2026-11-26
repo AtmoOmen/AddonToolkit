@@ -11,7 +11,7 @@ public unsafe partial class NativeAddon
     {
         if (AddonToolkitLibrary.AddonConfigFile is null)
         {
-            IPluginLog.Instance().Error("Addon Config File failed to load. AddonToolkit.InitialzeAsync was not called or failed.");
+            DLog.Error("无法加载 AddonConfig 文件。可能是因为还没有调用 AddonToolkit.InitAsync 或调用失败了。");
             return new AddonConfig();
         }
 
@@ -22,7 +22,7 @@ public unsafe partial class NativeAddon
     {
         if (AddonToolkitLibrary.AddonConfigFile is null)
         {
-            IPluginLog.Instance().Error("Addon Config File failed to load. AddonToolkit.InitialzeAsync was not called or failed.");
+            DLog.Error("无法保存 AddonConfig 文件。可能是因为还没有调用 AddonToolkit.InitAsync 或调用失败了。");
             return;
         }
 

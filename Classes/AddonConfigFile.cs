@@ -85,9 +85,7 @@ internal class AddonConfigFile
         }
         catch (Exception e)
         {
-
-            // We had an error, make new, and save it.
-            IPluginLog.Instance().Error(e, "Exception while deserializing AddonConfig, creating new config.", "AddonToolkit");
+            DLog.Error("反序列化 AddonConfig 失败，创建了新的配置。", e);
 
             addonConfig = new AddonConfigFile();
             await addonConfig.SaveAsync();
@@ -122,11 +120,11 @@ internal class AddonConfigFile
                     anyMigrated = true;
                 }
                 else
-                    IPluginLog.Instance().Debug($"File already migrated to AddonConfigFile: {file.Name}");
+                    DLog.Debug($"文件“{file.Name}”迁移成了 AddonConfigFile。");
             }
             catch (Exception)
             {
-                IPluginLog.Instance().Warning($"Failed to migrate {file.Name}, created new AddonConfig instead.");
+                DLog.Warning($"迁移文件“{file.Name}”失败，创建了新的 AddonConfig。");
                 if (AddonConfigs.TryAdd(file.Name.Split(".").First(), new AddonConfig()))
                     anyMigrated = true;
             }

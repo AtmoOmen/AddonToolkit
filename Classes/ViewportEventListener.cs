@@ -30,7 +30,7 @@ public unsafe class ViewportEventListener
     )
     {
 
-        IPluginLog.Instance().Verbose($"Registering ViewportEvent: {eventType}");
+        DLog.Verbose($"注册视口事件“{eventType}”。");
         AtkStage.Instance()->ViewportEventManager.RegisterEvent(eventType, 0, node, &node->AtkEventTarget, this, false);
     }
 
@@ -47,7 +47,7 @@ public unsafe class ViewportEventListener
     )
     {
 
-        IPluginLog.Instance().Verbose($"Unregistering ViewportEvent: {eventType}");
+        DLog.Verbose($"注销视口事件“{eventType}”。");
         AtkStage.Instance()->ViewportEventManager.UnregisterEvent(eventType, 0, this, false);
     }
 
@@ -60,7 +60,7 @@ public unsafe class ViewportEventListener
     public override void Dispose()
     {
 
-        IPluginLog.Instance().Verbose("Disposing ViewportEventListener");
+        DLog.Verbose("释放视口事件监听器。");
 
         RemoveEvent(AtkEventType.UnregisterAll);
         base.Dispose();

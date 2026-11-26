@@ -86,7 +86,7 @@ public class CustomEventListener : IDisposable, IAsyncDisposable
         }
         catch (Exception e)
         {
-            IPluginLog.Instance().Exception(e);
+            DLog.Error(e);
         }
     }
 }

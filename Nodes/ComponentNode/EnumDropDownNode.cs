@@ -7,5 +7,5 @@ public class EnumDropDownNode<T> : DropDownNode<T> where T : Enum
 {
     /// <inheritdoc />
     public EnumDropDownNode()
-        => GetLabelFunction = entry => entry.Description;
+        => GetLabelFunction = entry => entry.GetDescription(AddonToolkitLibrary.ResourceManager, AddonToolkitLibrary.CurrentCulture);
 }

@@ -13,8 +13,6 @@ public unsafe class PartsList : IDisposable
     /// </summary>
     internal AtkUldPartsList* InternalPartsList;
 
-    private readonly List<nint> assetAddresses = [];
-
     private bool isDisposed;
     private uint partCapacity;
 
@@ -98,9 +96,10 @@ public unsafe class PartsList : IDisposable
 
         for (var i = 0; i < PartCount; i++)
         {
-            ref var part = ref InternalPartsList->Parts[i];
+            ref var part       = ref InternalPartsList->Parts[i];
+            var     sourcePath = part.ThemeTexturePath;
             if (part.UldAsset == null ||
-                !AtkUldPartExtensions.ThemeTexturePaths.TryGetValue((nint)part.UldAsset, out var sourcePath))
+                sourcePath    == null)
                 continue;
 
             var texture = &part.UldAsset->AtkTexture;
@@ -109,7 +108,7 @@ public unsafe class PartsList : IDisposable
                 texture->Resource->TexFileResourceHandle == null)
                 continue;
 
-            var path    = AtkUldPartExtensions.ResolveTexturePath(sourcePath, true);
+            var path    = ResolveTexturePath(sourcePath, true);
             var version = texture->Resource->Version;
             var targetPath = version == 1 ?
                                  path :
@@ -121,10 +120,11 @@ public unsafe class PartsList : IDisposable
 
     internal void ClearThemeBindings()
     {
-        foreach (var assetAddress in assetAddresses)
-            AtkUldPartExtensions.ThemeTexturePaths.Remove(assetAddress);
+        if (InternalPartsList == null)
+            return;
 
-        assetAddresses.Clear();
+        for (var index = 0; index < PartCount; index++)
+            InternalPartsList->Parts[index].ClearThemeBinding();
     }
 
     /// <summary>
@@ -204,8 +204,7 @@ public unsafe class PartsList : IDisposable
         newPart.U      = (ushort)item.U;
         newPart.V      = (ushort)item.V;
 
-        newPart.UldAsset = IMemorySpace.GetUISpace()->MallocZeroed<AtkUldAsset>();
-        assetAddresses.Add((nint)newPart.UldAsset);
+        newPart.UldAsset     = IMemorySpace.GetUISpace()->MallocZeroed<AtkUldAsset>();
         newPart.UldAsset->Id = item.Id;
         newPart.UldAsset->AtkTexture.Ctor();
         newPart.LoadTexture(item.TexturePath);

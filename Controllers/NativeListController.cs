@@ -116,7 +116,7 @@ public class NativeListController<T, TU> : IDisposable, IAsyncDisposable where T
         if (renderer is null) return;
 
         var count  = renderer->CollisionNodeListCount;
-        var buffer = (AtkResNode**)IMemorySpace.GetUISpace()->Realloc<nint>(renderer->CollisionNodeList, count + 1);
+        var buffer = (AtkResNode**)IMemorySpace.GetUISpace()->Reallocate<nint>(renderer->CollisionNodeList, count + 1);
 
         for (var index = (int)count; index > 0; index--)
             buffer[index] = buffer[index - 1];
@@ -197,7 +197,7 @@ public class NativeListController<T, TU> : IDisposable, IAsyncDisposable where T
 
         if (addon is not null)
         {
-            IPluginLog.Instance().Warning("Caution: ListController was loaded after list was initialized, data may be stale.");
+            DLog.Warning("列表控制器在列表初始化后才加载，数据可能过期了。");
             LoadPopulators(addon);
         }
     }
@@ -219,7 +219,7 @@ public class NativeListController<T, TU> : IDisposable, IAsyncDisposable where T
 
                     if (addon is not null)
                     {
-                        IPluginLog.Instance().Warning("Caution: ListController was loaded after list was initialized, data may be stale.");
+                        DLog.Warning("列表控制器在列表初始化后才加载，数据可能过期了。");
                         LoadPopulators(addon);
                     }
                 }
@@ -341,7 +341,7 @@ public class NativeListController<T, TU> : IDisposable, IAsyncDisposable where T
             }
             catch (Exception e)
             {
-                IPluginLog.Instance().Exception(e);
+                DLog.Error(e);
             }
 
             if (!shouldModifyElement)
@@ -354,7 +354,7 @@ public class NativeListController<T, TU> : IDisposable, IAsyncDisposable where T
                     }
                     catch (Exception e)
                     {
-                        IPluginLog.Instance().Exception(e);
+                        DLog.Error(e);
                     }
 
                     ModifiedIndexes.Remove(listItemData.NodeId);
@@ -371,7 +371,7 @@ public class NativeListController<T, TU> : IDisposable, IAsyncDisposable where T
                 }
                 catch (Exception e)
                 {
-                    IPluginLog.Instance().Exception(e);
+                    DLog.Error(e);
                 }
 
                 ModifiedIndexes.Add(listItemData.NodeId);
@@ -379,7 +379,7 @@ public class NativeListController<T, TU> : IDisposable, IAsyncDisposable where T
         }
         catch (Exception e)
         {
-            IPluginLog.Instance().Exception(e);
+            DLog.Error(e);
         }
     }
 
@@ -419,7 +419,7 @@ public class NativeListController<T, TU> : IDisposable, IAsyncDisposable where T
             }
             catch (Exception e)
             {
-                IPluginLog.Instance().Exception(e);
+                DLog.Error(e);
             }
 
             if (!shouldModifyElement)
@@ -432,7 +432,7 @@ public class NativeListController<T, TU> : IDisposable, IAsyncDisposable where T
                     }
                     catch (Exception e)
                     {
-                        IPluginLog.Instance().Exception(e);
+                        DLog.Error(e);
                     }
 
                     ModifiedIndexes.Remove(listItemData.NodeId);
@@ -449,7 +449,7 @@ public class NativeListController<T, TU> : IDisposable, IAsyncDisposable where T
                 }
                 catch (Exception e)
                 {
-                    IPluginLog.Instance().Exception(e);
+                    DLog.Error(e);
                 }
 
                 ModifiedIndexes.Add(listItemData.NodeId);
@@ -457,7 +457,7 @@ public class NativeListController<T, TU> : IDisposable, IAsyncDisposable where T
         }
         catch (Exception e)
         {
-            IPluginLog.Instance().Exception(e);
+            DLog.Error(e);
         }
     }
 

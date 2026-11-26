@@ -27,7 +27,7 @@ public unsafe class ColorImageNode : SimpleImageNode
         set
         {
             ResNode->Color = new Vector4(0.0f, 0.0f, 0.0f, value.W).ToByteColor();
-            AddColor       = value.AsVector3Color();
+            AddColor       = value.ToVector3();
         }
     }
 

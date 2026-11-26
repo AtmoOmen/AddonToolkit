@@ -1,7 +1,6 @@
 using System.Numerics;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.Interfaces;
-using AddonToolkit.Internal.Classes;
 using AddonToolkit.Internal.Nodes;
 using Lumina.Data.Parsing.Uld;
 using Lumina.Text.ReadOnly;
@@ -399,7 +398,7 @@ public class TreeListNode<T, TU> : ResNode where TU : TreeListItemNode<T>, ITree
                     entryNode.Height     = itemHeight;
                     entryNode.ItemData   = entry;
                     entryNode.IsVisible  = true;
-                    entryNode.IsSelected = GenericUtil.AreEqual(entryNode.ItemData, SelectedItem);
+                    entryNode.IsSelected = entryNode.ItemData.AreEqual(SelectedItem);
 
                     entryNode.Y =  position;
                     position    += entryNode.Height + ItemSpacing;

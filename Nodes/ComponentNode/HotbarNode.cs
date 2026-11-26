@@ -532,8 +532,8 @@ public partial class HotbarNode : DragDropNode
     {
         var hotbarSlotType = UIGlobals.GetHotbarSlotTypeFromDragDropType(payload.Type);
 
-        IPluginLog.Instance().Verbose
-            ($"HotbarSlot received payload:\nType: {payload.Type}\nInt1: {payload.Int1}\nInt2: {payload.Int2}\nReferenceIndex: {payload.ReferenceIndex}");
+        DLog.Verbose
+            ($"快捷栏槽位收到拖放数据。\n类型：{payload.Type}\n整数 1：{payload.Int1}\n整数 2：{payload.Int2}\n引用索引：{payload.ReferenceIndex}");
 
         switch (hotbarSlotType)
         {
@@ -541,7 +541,7 @@ public partial class HotbarNode : DragDropNode
 
                 if (payload.Int1 is not (48 or 49 or 50 or 51))
                 {
-                    IPluginLog.Instance().Verbose("Received item from invalid location, skipping setting hotbar.");
+                    DLog.Verbose("收到的物品来自无效位置，跳过快捷栏设置。");
                     return;
                 }
 
@@ -556,7 +556,7 @@ public partial class HotbarNode : DragDropNode
             case RaptureHotbarModule.HotbarSlotType.KeyItem:
                 if (payload.Int1 is not 7)
                 {
-                    IPluginLog.Instance().Verbose("Received key item from invalid location, skipping setting hotbar.");
+                    DLog.Verbose("收到的任务物品来自无效位置，跳过快捷栏设置。");
                     return;
                 }
 
@@ -568,7 +568,7 @@ public partial class HotbarNode : DragDropNode
             case RaptureHotbarModule.HotbarSlotType.Crystal:
                 if (payload.Int1 is not 9)
                 {
-                    IPluginLog.Instance().Verbose("Received crystal item from invalid location, skipping setting hotbar.");
+                    DLog.Verbose("收到的水晶来自无效位置，跳过快捷栏设置。");
                     return;
                 }
 

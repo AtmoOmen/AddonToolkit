@@ -1,5 +1,4 @@
 using System.Runtime.InteropServices;
-using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.System.Memory;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using static FFXIVClientStructs.FFXIV.Component.GUI.AtkModuleInterface;
@@ -89,7 +88,7 @@ public unsafe class CustomEventInterface : IDisposable
         }
         catch (Exception e)
         {
-            IPluginLog.Instance().Exception(e);
+            DLog.Error(e);
         }
 
         return returnValue;
@@ -111,7 +110,7 @@ public unsafe class CustomEventInterface : IDisposable
         }
         catch (Exception e)
         {
-            IPluginLog.Instance().Exception(e);
+            DLog.Error(e);
         }
 
         return returnValue;

@@ -1,7 +1,6 @@
 using System.Runtime.InteropServices;
-using Dalamud.Plugin.Services;
+using FFXIVClientStructs.FFXIV.Client.System.Memory;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using AddonToolkit.Internal.Classes;
 
 namespace AddonToolkit.BaseTypes.ComponentNode;
 
@@ -34,7 +33,7 @@ public abstract unsafe partial class ComponentNode
     {
         originalVirtualTable = ComponentBase->VirtualTable;
 
-        modifiedVirtualTable = (AtkComponentBase.AtkComponentBaseVirtualTable*)NativeMemoryHelper.Malloc(0x8 * VirtualTableEntryCount);
+        modifiedVirtualTable = (AtkComponentBase.AtkComponentBaseVirtualTable*)IMemorySpace.GetUISpace()->MallocChecked(0x8 * VirtualTableEntryCount);
         NativeMemory.Copy(ComponentBase->VirtualTable, modifiedVirtualTable, 0x8 * VirtualTableEntryCount);
         ComponentBase->VirtualTable = modifiedVirtualTable;
 
@@ -87,11 +86,11 @@ public abstract unsafe partial class ComponentNode
             }
             catch (Exception e)
             {
-                IPluginLog.Instance().Exception(e);
+                DLog.Error(e);
             }
         }
 
-        NativeMemoryHelper.Free(modifiedVirtualTable, 0x8 * VirtualTableEntryCount);
+        IMemorySpace.Free(modifiedVirtualTable, 0x8 * VirtualTableEntryCount);
         modifiedVirtualTable = null;
     }
 

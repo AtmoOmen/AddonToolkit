@@ -140,7 +140,7 @@ public class BackgroundTextNode : ResNode
         set
         {
             BackgroundTextureNode.Color    = new Vector4(0.0f, 0.0f, 0.0f, value.W);
-            BackgroundTextureNode.AddColor = value.AsVector3Color();
+            BackgroundTextureNode.AddColor = value.ToVector3();
         }
     }
 

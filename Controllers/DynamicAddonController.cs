@@ -130,7 +130,7 @@ public class DynamicAddonController : IAddonEventController<AtkUnitBase>, IDispo
     {
         if (name is "NamePlate")
         {
-            IPluginLog.Instance().Error("Attaching to NamePlate is not supported. Use OverlayController instead.");
+            DLog.Error("不支持附加到 NamePlate 界面上，请使用 OverlayController。");
             return;
         }
 

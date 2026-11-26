@@ -15,7 +15,7 @@ public partial class NativeAddon
     /// </remarks>
     public virtual unsafe void Open()
     {
-        IPluginLog.Instance().Verbose($"[{InternalName}] Open Called");
+        DLog.Verbose($"[{InternalName}] 调用打开方法。");
 
         if (InternalAddon is null)
         {
@@ -25,7 +25,7 @@ public partial class NativeAddon
                 InternalAddon->Open((uint)DepthLayer - 1);
         }
         else
-            IPluginLog.Instance().Verbose($"[{InternalName}] Already open, skipping call.");
+            DLog.Verbose($"[{InternalName}] 界面打开了，跳过调用。");
     }
 
     /// <summary>
@@ -53,11 +53,11 @@ public partial class NativeAddon
     {
         if (InternalAddon is null) return;
 
-        IPluginLog.Instance().Verbose($"[{InternalName}] Close");
+        DLog.Verbose($"[{InternalName}] 关闭。");
 
         if (InternalAddon is null)
         {
-            IPluginLog.Instance().Verbose($"[{InternalName}] Already closed, skipping call.");
+            DLog.Verbose($"[{InternalName}] 界面关闭了，跳过调用。");
             return;
         }
 
@@ -78,7 +78,7 @@ public partial class NativeAddon
         {
             if (InternalAddon is null)
             {
-                IPluginLog.Instance().Verbose($"[{InternalName}] Already closed, skipping call.");
+                DLog.Verbose($"[{InternalName}] 界面关闭了，跳过调用。");
                 return;
             }
         }

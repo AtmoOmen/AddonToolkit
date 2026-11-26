@@ -33,7 +33,7 @@ public class ImGuiImageNode : SimpleImageNode
                 (async () =>
                     {
                         var newTexture = await ITextureProvider.Instance().GetFromFile(value).RentAsync();
-                        IPluginLog.Instance().Verbose($"Loaded texture from file system: {value}");
+                        DLog.Verbose($"从文件系统加载了纹理“{value}”。");
 
                         // Once it's ready, load it into the node on the next frame.
                         await IFramework.Instance().Run
@@ -86,7 +86,7 @@ public class ImGuiImageNode : SimpleImageNode
         PartsList[0]->LoadTexture(texture);
 
         if (LoadedTexture is not null)
-            IPluginLog.Instance().Verbose($"Disposing texture: {LoadedTexture} to load {texture}");
+            DLog.Verbose($"释放纹理“{LoadedTexture}”，准备加载“{texture}”。");
 
         // Dispose any previously used texture
         LoadedTexture?.Dispose();
@@ -107,7 +107,7 @@ public class ImGuiImageNode : SimpleImageNode
             base.Dispose(disposing, isNativeDestructor);
 
             if (LoadedTexture is not null)
-                IPluginLog.Instance().Verbose($"Disposing texture: {LoadedTexture}");
+                DLog.Verbose($"释放纹理“{LoadedTexture}”。");
 
             LoadedTexture?.Dispose();
             LoadedTexture = null;

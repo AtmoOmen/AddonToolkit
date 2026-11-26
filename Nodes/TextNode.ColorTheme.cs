@@ -1,6 +1,5 @@
 using FFXIVClientStructs.FFXIV.Client.Graphics;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using AddonToolkit.Classes;
 
 namespace AddonToolkit.Nodes;
 
@@ -22,7 +21,7 @@ public unsafe partial class TextNode
             if (value is not { } colorID)
                 return;
 
-            Node->TextColor   = ColorHelper.GetColor(colorID).ToByteColor();
+            Node->TextColor   = AtkUIColorHolder.Instance()->GetColorByte(colorID);
             previousTextColor = Node->TextColor;
             Node->IsDirty     = true;
         }
@@ -40,7 +39,7 @@ public unsafe partial class TextNode
             if (value is not { } colorID)
                 return;
 
-            Node->EdgeColor      = ColorHelper.GetColor(colorID).ToByteColor();
+            Node->EdgeColor      = AtkUIColorHolder.Instance()->GetColorByte(colorID);
             previousOutlineColor = Node->EdgeColor;
             Node->IsDirty        = true;
         }
@@ -58,7 +57,7 @@ public unsafe partial class TextNode
             if (value is not { } colorID)
                 return;
 
-            Node->BackgroundColor   = ColorHelper.GetColor(colorID).ToByteColor();
+            Node->BackgroundColor   = AtkUIColorHolder.Instance()->GetColorByte(colorID);
             previousBackgroundColor = Node->BackgroundColor;
             Node->IsDirty           = true;
         }
@@ -91,13 +90,13 @@ public unsafe partial class TextNode
         base.OnColorThemeChanged();
 
         if (TextColorID is { } textColorID)
-            ColorHelper.RefreshColor(ref Node->TextColor, textColorID, ref previousTextColor);
+            AddonThemeManager.RefreshColor(ref Node->TextColor, textColorID, ref previousTextColor);
 
         if (TextOutlineColorID is { } outlineColorID)
-            ColorHelper.RefreshColor(ref Node->EdgeColor, outlineColorID, ref previousOutlineColor);
+            AddonThemeManager.RefreshColor(ref Node->EdgeColor, outlineColorID, ref previousOutlineColor);
 
         if (BackgroundColorID is { } backgroundColorID)
-            ColorHelper.RefreshColor(ref Node->BackgroundColor, backgroundColorID, ref previousBackgroundColor);
+            AddonThemeManager.RefreshColor(ref Node->BackgroundColor, backgroundColorID, ref previousBackgroundColor);
 
         if (UseThemeEmboss)
         {

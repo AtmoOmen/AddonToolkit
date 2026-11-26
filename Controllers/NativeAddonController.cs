@@ -3,9 +3,9 @@ using Dalamud.Game.Addon.Lifecycle;
 using Dalamud.Game.Addon.Lifecycle.AddonArgTypes;
 using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.System.Framework;
+using FFXIVClientStructs.FFXIV.Client.System.Memory;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.BaseTypes;
-using AddonToolkit.Internal.Classes;
 using AtkAddonControl = FFXIVClientStructs.Expansion.FFXIV.Component.GUI.AtkAddonControl;
 using ExpansionAtkResNode = FFXIVClientStructs.Expansion.FFXIV.Component.GUI.AtkResNode;
 using ExpansionAtkUnitBase = FFXIVClientStructs.Expansion.FFXIV.Component.GUI.AtkUnitBase;
@@ -601,7 +601,7 @@ public class NativeAddonController : IDisposable, IAsyncDisposable
         parentClosing             = false;
         originalParentGroupFlag   = (byte)(parent->Flags1A3 & 1);
         originalParentControlFlag = parent->Flags1C8 & 8;
-        NativeControl             = NativeMemoryHelper.Create<AtkAddonControl>();
+        NativeControl             = IMemorySpace.GetUISpace()->CreateChecked<AtkAddonControl>();
         NativeControl->Initialize((ExpansionAtkUnitBase*)parent);
         Dispatch(() => ParentReady?.Invoke());
     }
@@ -749,7 +749,7 @@ public class NativeAddonController : IDisposable, IAsyncDisposable
                 }
 
                 releasedControl->Destructor();
-                NativeMemoryHelper.UiFree(releasedControl);
+                IMemorySpace.Free(releasedControl);
             }
         );
     }

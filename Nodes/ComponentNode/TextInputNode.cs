@@ -7,7 +7,6 @@ using FFXIVClientStructs.FFXIV.Client.System.Input;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using InteropGenerator.Runtime;
 using AddonToolkit.BaseTypes.ComponentNode;
-using AddonToolkit.Classes;
 using AddonToolkit.Enums;
 using AddonToolkit.Nodes.Simplified;
 using AddonToolkit.Timelines;
@@ -131,7 +130,7 @@ public unsafe class TextInputNode : ComponentNode<AtkComponentTextInput, AtkUldC
 
         Data->CandidateColor = new ByteColor { R = 66 };
         Data->IMEColor       = new ByteColor { R = 67 };
-        Data->FocusColor     = ColorHelper.GetColor(67).ToByteColor();
+        Data->FocusColor     = AtkUIColorHolder.Instance()->GetColorByte(67);
 
         Data->Flags1  = TextInputFlags1.EnableIME        | TextInputFlags1.AllowUpperCase | TextInputFlags1.AllowLowerCase;
         Data->Flags2  = TextInputFlags2.AllowNumberInput | TextInputFlags2.AllowSymbolInput;
@@ -177,7 +176,7 @@ public unsafe class TextInputNode : ComponentNode<AtkComponentTextInput, AtkUldC
     {
         base.OnColorThemeChanged();
 
-        var focusColor = ColorHelper.GetColor(67).ToByteColor();
+        var focusColor = AtkUIColorHolder.Instance()->GetColorByte(67);
         Component->InputDataBase.FocusColor     = focusColor;
         Component->ComponentTextData.FocusColor = focusColor;
         Data->FocusColor                        = focusColor;
@@ -491,7 +490,7 @@ public unsafe class TextInputNode : ComponentNode<AtkComponentTextInput, AtkUldC
         }
         catch (Exception e)
         {
-            IPluginLog.Instance().Exception(e);
+            DLog.Error(e);
         }
     }
 
@@ -574,7 +573,7 @@ public unsafe class TextInputNode : ComponentNode<AtkComponentTextInput, AtkUldC
         }
         catch (Exception e)
         {
-            IPluginLog.Instance().Exception(e);
+            DLog.Error(e);
             return InputCallbackResult.None;
         }
     }

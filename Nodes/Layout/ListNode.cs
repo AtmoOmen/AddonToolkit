@@ -1,7 +1,6 @@
 using System.Numerics;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.Interfaces;
-using AddonToolkit.Internal.Classes;
 using Lumina.Data.Parsing.Uld;
 
 namespace AddonToolkit.Nodes;
@@ -369,7 +368,7 @@ public unsafe class ListNode<T, TU> : ResNode, IControllerNavigable where TU : L
                 node.ItemData            = item;
                 node.IsVisible           = true;
                 node.ShowClickableCursor = EnableSelection && !node.InteractionsDisabled;
-                node.IsSelected          = SelectedItems.Any(selectedItem => GenericUtil.AreEqual(node.ItemData, selectedItem));
+                node.IsSelected          = SelectedItems.Any(selectedItem => node.ItemData.AreEqual(selectedItem));
             }
             else
             {
@@ -400,7 +399,7 @@ public unsafe class ListNode<T, TU> : ResNode, IControllerNavigable where TU : L
             if (node.ItemData is null && !AllowMultipleSelection)
                 node.IsSelected = false;
             else
-                node.IsSelected = SelectedItems.Any(selectedItem => GenericUtil.AreEqual(node.ItemData, selectedItem));
+                node.IsSelected = SelectedItems.Any(selectedItem => node.ItemData.AreEqual(selectedItem));
         }
     }
 

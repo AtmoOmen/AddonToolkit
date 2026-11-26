@@ -55,7 +55,7 @@ public partial class NativeAddon : IDisposable, IAsyncDisposable
             return;
         }
 
-        IPluginLog.Instance().Verbose($"Disposing addon {GetType()}");
+        DLog.Verbose($"释放界面“{GetType()}”。");
 
         disposeState = AddonDisposeState.Disposing;
 
@@ -78,8 +78,8 @@ public partial class NativeAddon : IDisposable, IAsyncDisposable
         {
             if (addon.IsOverlayAddon) continue;
 
-            IPluginLog.Instance().Warning($"Addon {addon.GetType()} was not disposed properly please ensure you call dispose at an appropriate time.");
-            IPluginLog.Instance().Debug($"Automatically disposing addon {addon.GetType()} as a safety measure.");
+            DLog.Warning($"界面“{addon.GetType()}”未正确释放，请确保在适当时机调用释放方法。");
+            DLog.Debug($"自动释放界面“{addon.GetType()}”以防止资源泄漏。");
         }
     }
 
@@ -97,7 +97,7 @@ public partial class NativeAddon : IDisposable, IAsyncDisposable
             }
             catch (Exception e)
             {
-                IPluginLog.Instance().Exception(e);
+                DLog.Error(e);
             }
         }
 
@@ -109,7 +109,7 @@ public partial class NativeAddon : IDisposable, IAsyncDisposable
             }
             catch (Exception e)
             {
-                IPluginLog.Instance().Exception(e);
+                DLog.Error(e);
             }
         }
 

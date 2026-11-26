@@ -25,7 +25,7 @@ public unsafe partial class NativeAddon
     {
         try
         {
-            IPluginLog.Instance().Excessive($"[{thisPtr->NameString}] OnFireCallback");
+            DLog.Verbose($"[{thisPtr->NameString}] 触发界面回调。");
 
             foreach (var addon in CreatedAddons)
             {
@@ -45,7 +45,7 @@ public unsafe partial class NativeAddon
         }
         catch (Exception e)
         {
-            IPluginLog.Instance().Exception(e);
+            DLog.Error(e);
         }
 
         return fireCallbackHook!.Original(thisPtr, valueCount, values, close);

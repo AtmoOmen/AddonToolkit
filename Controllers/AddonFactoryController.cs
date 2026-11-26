@@ -128,7 +128,7 @@ public class AddonFactoryController : IDisposable, IAsyncDisposable
         }
         catch (Exception e)
         {
-            IPluginLog.Instance().Exception(e);
+            DLog.Error(e);
         }
 
         return null;
