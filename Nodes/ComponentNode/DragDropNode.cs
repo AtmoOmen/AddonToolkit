@@ -4,7 +4,6 @@ using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.BaseTypes.ComponentNode;
 using AddonToolkit.Classes;
 using AddonToolkit.Enums;
-using AddonToolkit.Internal.Classes;
 using AddonToolkit.Nodes.Simplified;
 using AddonToolkit.Timelines;
 using Lumina.Text.ReadOnly;
@@ -286,7 +285,7 @@ public unsafe class DragDropNode : ComponentNode<AtkComponentDragDrop, AtkUldCom
         }
         catch (Exception e)
         {
-            IPluginLog.Get().Exception(e);
+            IPluginLog.Instance().Exception(e);
         }
 
         base.OnReceiveEvent(thisPtr, eventType, eventParam, atkEvent, atkEventData);

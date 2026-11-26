@@ -5,6 +5,7 @@
         <RestorePackagesWithLockFile>false</RestorePackagesWithLockFile>
         <NoWarn>CS1591</NoWarn>
         <ImplicitUsings>enable</ImplicitUsings>
+        <UseWindowsForms>true</UseWindowsForms>
     </PropertyGroup>
 
     <!-- Dalamud.NET.Sdk settings -->
@@ -28,7 +29,7 @@
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\FFXIVClientStructs.Expansion\FFXIVClientStructs.Expansion\FFXIVClientStructs.Expansion.csproj"/>
+        <ProjectReference Include="..\OmenTools\OmenTools.csproj"/>
     </ItemGroup>
 
     <ItemGroup>

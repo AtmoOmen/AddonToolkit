@@ -9,7 +9,6 @@ using InteropGenerator.Runtime;
 using AddonToolkit.BaseTypes.ComponentNode;
 using AddonToolkit.Classes;
 using AddonToolkit.Enums;
-using AddonToolkit.Internal.Classes;
 using AddonToolkit.Nodes.Simplified;
 using AddonToolkit.Timelines;
 using Lumina.Data.Parsing.Uld;
@@ -492,7 +491,7 @@ public unsafe class TextInputNode : ComponentNode<AtkComponentTextInput, AtkUldC
         }
         catch (Exception e)
         {
-            IPluginLog.Get().Exception(e);
+            IPluginLog.Instance().Exception(e);
         }
     }
 
@@ -575,7 +574,7 @@ public unsafe class TextInputNode : ComponentNode<AtkComponentTextInput, AtkUldC
         }
         catch (Exception e)
         {
-            IPluginLog.Get().Exception(e);
+            IPluginLog.Instance().Exception(e);
             return InputCallbackResult.None;
         }
     }
@@ -587,7 +586,7 @@ public unsafe class TextInputNode : ComponentNode<AtkComponentTextInput, AtkUldC
 
         if (AutoSelectAll && Component->EvaluatedString.Length > 0)
         {
-            IFramework.Get().RunOnTick
+            IFramework.Instance().RunOnTick
             (
                 () =>
                 {

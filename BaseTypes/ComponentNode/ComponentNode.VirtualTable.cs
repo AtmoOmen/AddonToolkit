@@ -87,7 +87,7 @@ public abstract unsafe partial class ComponentNode
             }
             catch (Exception e)
             {
-                IPluginLog.Get().Exception(e);
+                IPluginLog.Instance().Exception(e);
             }
         }
 

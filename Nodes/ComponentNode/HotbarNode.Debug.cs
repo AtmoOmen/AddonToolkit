@@ -1,8 +1,10 @@
 using System.Diagnostics;
 using System.Numerics;
 using Dalamud.Bindings.ImGui;
+using Dalamud.Interface;
 using Dalamud.Interface.Utility.Raii;
 using Dalamud.Interface.Windowing;
+using Dalamud.Plugin;
 using Dalamud.Utility;
 
 namespace AddonToolkit.Nodes;
@@ -25,8 +27,8 @@ public partial class HotbarNode
 
         if (windowSystem is null)
         {
-            windowSystem                                       =  new WindowSystem("AddonToolkit-HotbarNodeDebug");
-            AddonToolkitLibrary.PluginInterface.UiBuilder.Draw += windowSystem.Draw;
+            windowSystem               =  new WindowSystem("AddonToolkit-HotbarNodeDebug");
+            IUiBuilder.Instance().Draw += windowSystem.Draw;
         }
 
         refCount++;
@@ -43,7 +45,7 @@ public partial class HotbarNode
 
         if (refCount is 0 && windowSystem is not null)
         {
-            AddonToolkitLibrary.PluginInterface.UiBuilder.Draw -= windowSystem.Draw;
+            IUiBuilder.Instance().Draw -= windowSystem.Draw;
             windowSystem.RemoveAllWindows();
             windowSystem = null;
         }

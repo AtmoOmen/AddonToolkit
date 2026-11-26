@@ -1,12 +1,13 @@
 using System.Numerics;
 using Dalamud.Interface.Utility.Raii;
 using Dalamud.Interface.Windowing;
+using Dalamud.Plugin;
 
 namespace AddonToolkit.Debug;
 
 internal class DebugWindow : Window
 {
-    public DebugWindow() : base($"AddonToolkit Debug Window - {AddonToolkitLibrary.PluginInterface.InternalName}") =>
+    public DebugWindow() : base($"AddonToolkit Debug Window - {IDalamudPluginInterface.Instance().InternalName}") =>
         SizeConstraints = new WindowSizeConstraints
         {
             MinimumSize = new Vector2(300.0f, 300.0f)

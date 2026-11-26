@@ -110,7 +110,7 @@ public unsafe partial class NativeAddon
             }
             catch (Exception e)
             {
-                IPluginLog.Get().Exception(e);
+                IPluginLog.Instance().Exception(e);
             }
         }
 
@@ -122,7 +122,7 @@ public unsafe partial class NativeAddon
         }
         catch (Exception e)
         {
-            IPluginLog.Get().Exception(e);
+            IPluginLog.Instance().Exception(e);
         }
 
         NativeMemory.Copy(originalVirtualTable, modifiedVirtualTable, 0x8 * VIRTUAL_TABLE_ENTRY_COUNT);
@@ -256,7 +256,7 @@ public unsafe partial class NativeAddon
         AtkUnitBase* thisPtr
     )
     {
-        IPluginLog.Get().Verbose($"[{InternalName}] Initialize");
+        IPluginLog.Instance().Verbose($"[{InternalName}] Initialize");
 
         originalVirtualTable->Initialize(thisPtr);
 
@@ -328,7 +328,7 @@ public unsafe partial class NativeAddon
         AtkValue*    values
     )
     {
-        IPluginLog.Get().Verbose($"[{InternalName}] Setup");
+        IPluginLog.Instance().Verbose($"[{InternalName}] Setup");
 
         if (!IsOverlayAddon)
             SetInitialState();
@@ -349,7 +349,7 @@ public unsafe partial class NativeAddon
         }
         catch (Exception e)
         {
-            IPluginLog.Get().Exception(e);
+            IPluginLog.Instance().Exception(e);
         }
 
         // Initialize all TextId fields that were attached in OnSetup
@@ -384,7 +384,7 @@ public unsafe partial class NativeAddon
         }
         catch (Exception e)
         {
-            IPluginLog.Get().Exception(e);
+            IPluginLog.Instance().Exception(e);
         }
     }
 
@@ -395,7 +395,7 @@ public unsafe partial class NativeAddon
         uint         unsetShowHideFlags
     )
     {
-        IPluginLog.Get().Verbose($"[{InternalName}] Show");
+        IPluginLog.Instance().Verbose($"[{InternalName}] Show");
 
         try
         {
@@ -403,7 +403,7 @@ public unsafe partial class NativeAddon
         }
         catch (Exception e)
         {
-            IPluginLog.Get().Exception(e);
+            IPluginLog.Instance().Exception(e);
         }
 
         originalVirtualTable->Show(addon, silenceOpenSoundEffect, unsetShowHideFlags);
@@ -415,7 +415,7 @@ public unsafe partial class NativeAddon
         float        delta
     )
     {
-        IPluginLog.Get().Excessive($"[{InternalName}] Update");
+        IPluginLog.Instance().Excessive($"[{InternalName}] Update");
 
         try
         {
@@ -424,7 +424,7 @@ public unsafe partial class NativeAddon
         }
         catch (Exception e)
         {
-            IPluginLog.Get().Exception(e);
+            IPluginLog.Instance().Exception(e);
         }
 
         originalVirtualTable->Update(addon, delta);
@@ -435,7 +435,7 @@ public unsafe partial class NativeAddon
         AtkUnitBase* addon
     )
     {
-        IPluginLog.Get().Excessive($"[{InternalName}] Draw");
+        IPluginLog.Instance().Excessive($"[{InternalName}] Draw");
 
         try
         {
@@ -443,7 +443,7 @@ public unsafe partial class NativeAddon
         }
         catch (Exception e)
         {
-            IPluginLog.Get().Exception(e);
+            IPluginLog.Instance().Exception(e);
         }
 
         originalVirtualTable->Draw(addon);
@@ -457,7 +457,7 @@ public unsafe partial class NativeAddon
         uint         setShowHideFlags
     )
     {
-        IPluginLog.Get().Verbose($"[{InternalName}] Hide");
+        IPluginLog.Instance().Verbose($"[{InternalName}] Hide");
 
         try
         {
@@ -467,7 +467,7 @@ public unsafe partial class NativeAddon
         }
         catch (Exception e)
         {
-            IPluginLog.Get().Exception(e);
+            IPluginLog.Instance().Exception(e);
         }
 
         originalVirtualTable->Hide(addon, unkBool, callHideCallback, setShowHideFlags);
@@ -480,7 +480,7 @@ public unsafe partial class NativeAddon
         AtkUnitBase* addon
     )
     {
-        IPluginLog.Get().Verbose($"[{InternalName}] Hide2");
+        IPluginLog.Instance().Verbose($"[{InternalName}] Hide2");
 
         originalVirtualTable->Hide2(addon);
     }
@@ -496,7 +496,7 @@ public unsafe partial class NativeAddon
         if (this is NativeChildAddon childAddon)
             childAddon.Controller.ChildFinalizing(childAddon);
 
-        IPluginLog.Get().Verbose($"[{InternalName}] Finalize");
+        IPluginLog.Instance().Verbose($"[{InternalName}] Finalize");
 
         try
         {
@@ -504,7 +504,7 @@ public unsafe partial class NativeAddon
         }
         catch (Exception e)
         {
-            IPluginLog.Get().Exception(e);
+            IPluginLog.Instance().Exception(e);
         }
 
         if (RememberClosePosition && InternalAddon is not null)
@@ -522,7 +522,7 @@ public unsafe partial class NativeAddon
             }
             catch (Exception e)
             {
-                IPluginLog.Get().Exception(e);
+                IPluginLog.Instance().Exception(e);
             }
         }
 
@@ -538,7 +538,7 @@ public unsafe partial class NativeAddon
         byte         flags
     )
     {
-        IPluginLog.Get().Verbose($"[{InternalName}] Destructor");
+        IPluginLog.Instance().Verbose($"[{InternalName}] Destructor");
 
         addon->VirtualTable = originalVirtualTable;
         var result = originalVirtualTable->Dtor(addon, flags);
@@ -573,7 +573,7 @@ public unsafe partial class NativeAddon
         StringArrayData** stringArrayData
     )
     {
-        IPluginLog.Get().Verbose($"[{InternalName}] RequestedUpdate");
+        IPluginLog.Instance().Verbose($"[{InternalName}] RequestedUpdate");
 
         // Prevent calls to OnRequestedUpdate before Setup is completed. The game will try to call this after Show but before Setup
         if (isSetup)
@@ -585,7 +585,7 @@ public unsafe partial class NativeAddon
             }
             catch (Exception e)
             {
-                IPluginLog.Get().Exception(e);
+                IPluginLog.Instance().Exception(e);
             }
         }
 
@@ -599,7 +599,7 @@ public unsafe partial class NativeAddon
         AtkValue*    values
     )
     {
-        IPluginLog.Get().Verbose($"[{InternalName}] Refresh");
+        IPluginLog.Instance().Verbose($"[{InternalName}] Refresh");
 
         try
         {
@@ -607,7 +607,7 @@ public unsafe partial class NativeAddon
         }
         catch (Exception e)
         {
-            IPluginLog.Get().Exception(e);
+            IPluginLog.Instance().Exception(e);
         }
 
         return originalVirtualTable->OnRefresh(thisPtr, valueCount, values);
@@ -620,7 +620,7 @@ public unsafe partial class NativeAddon
         int          height
     )
     {
-        IPluginLog.Get().Verbose($"[{InternalName}] ScreenSizeChange");
+        IPluginLog.Instance().Verbose($"[{InternalName}] ScreenSizeChange");
 
         originalVirtualTable->OnScreenSizeChange(thisPtr, width, height);
 

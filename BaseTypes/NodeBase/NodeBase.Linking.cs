@@ -158,7 +158,7 @@ public abstract unsafe partial class NodeBase
     {
         if (this == targetNode)
         {
-            IPluginLog.Get().Warning("Attempted to attach self to self, attach was aborted.");
+            IPluginLog.Instance().Warning("Attempted to attach self to self, attach was aborted.");
             return;
         }
 
@@ -178,7 +178,7 @@ public abstract unsafe partial class NodeBase
 
         if (childNodeList?.Any(childNode => childNode == this) ?? false)
         {
-            IPluginLog.Get().Warning("Attempted to double-attach node to parent, attach was aborted.");
+            IPluginLog.Instance().Warning("Attempted to double-attach node to parent, attach was aborted.");
             return;
         }
 
@@ -198,7 +198,7 @@ public abstract unsafe partial class NodeBase
     {
         if (ResNode == targetNode)
         {
-            IPluginLog.Get().Warning("Attempted to attach self to self, attach was aborted.");
+            IPluginLog.Instance().Warning("Attempted to attach self to self, attach was aborted.");
             return;
         }
 
@@ -264,7 +264,7 @@ public abstract unsafe partial class NodeBase
     {
         if (ResNode == newTarget)
         {
-            IPluginLog.Get().Warning("Attempted to attach self to self, attach was aborted.");
+            IPluginLog.Instance().Warning("Attempted to attach self to self, attach was aborted.");
             return;
         }
 
@@ -366,7 +366,7 @@ public abstract unsafe partial class NodeBase
         if (ParentAddon is not null)
         {
             if (ParentAddon->NameString is "NamePlate")
-                IPluginLog.Get().Warning("Warning, attaching to AddonNamePlate is not supported. Use OverlayController instead.");
+                IPluginLog.Instance().Warning("Warning, attaching to AddonNamePlate is not supported. Use OverlayController instead.");
 
             ParentAddon->UldManager.UpdateDrawNodeList();
             ParentAddon->UpdateCollisionNodeList(false);

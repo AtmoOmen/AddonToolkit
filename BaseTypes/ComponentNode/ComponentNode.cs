@@ -205,7 +205,7 @@ public abstract unsafe class ComponentNode<T, TU> : ComponentNode where T : unma
             }
             catch (Exception e)
             {
-                IPluginLog.Get().Exception(e);
+                IPluginLog.Instance().Exception(e);
             }
             finally
             {

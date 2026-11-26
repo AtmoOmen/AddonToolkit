@@ -1,7 +1,6 @@
 using Dalamud.Hooking;
 using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using AddonToolkit.Internal.Classes;
 
 namespace AddonToolkit.BaseTypes;
 
@@ -11,7 +10,8 @@ public unsafe partial class NativeAddon
 
     internal static void InitializeCloseCallback()
     {
-        fireCallbackHook = IGameInteropProvider.Get().HookFromAddress<AtkUnitBase.Delegates.FireCallback>(AtkUnitBase.Addresses.FireCallback.Value, OnFireCallback);
+        fireCallbackHook = IGameInteropProvider.Instance().HookFromAddress<AtkUnitBase.Delegates.FireCallback>
+            (AtkUnitBase.Addresses.FireCallback.Value, OnFireCallback);
         fireCallbackHook.Enable();
     }
 
@@ -25,7 +25,7 @@ public unsafe partial class NativeAddon
     {
         try
         {
-            IPluginLog.Get().Excessive($"[{thisPtr->NameString}] OnFireCallback");
+            IPluginLog.Instance().Excessive($"[{thisPtr->NameString}] OnFireCallback");
 
             foreach (var addon in CreatedAddons)
             {
@@ -45,7 +45,7 @@ public unsafe partial class NativeAddon
         }
         catch (Exception e)
         {
-            IPluginLog.Get().Exception(e);
+            IPluginLog.Instance().Exception(e);
         }
 
         return fireCallbackHook!.Original(thisPtr, valueCount, values, close);

@@ -5,7 +5,6 @@ using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.BaseTypes;
 using AddonToolkit.Classes;
 using AddonToolkit.Enums;
-using AddonToolkit.Internal.Classes;
 using Lumina.Text.Payloads;
 using Lumina.Text.ReadOnly;
 
@@ -223,7 +222,7 @@ public unsafe class CounterNode : NodeBase<AtkCounterNode>
         using var rentedBuilder = new RentedSeStringBuilder();
 
         // <kilo(lnum1,\,)>
-        var evaluatedString = ISeStringEvaluator.Get().EvaluateFromAddon(18, [value]);
+        var evaluatedString = ISeStringEvaluator.Instance().EvaluateFromAddon(18, [value]);
 
         foreach (var payload in evaluatedString)
         {

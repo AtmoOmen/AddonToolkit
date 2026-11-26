@@ -168,11 +168,17 @@ public class NativeListController<T, TU> : IDisposable, IAsyncDisposable where T
 
     /// <inheritdoc />
     public async ValueTask DisposeAsync()
-        => await DisableAsync();
+    {
+        await DisableAsync();
+        GC.SuppressFinalize(this);
+    }
 
     /// <inheritdoc />
     public void Dispose()
-        => Disable();
+    {
+        Disable();
+        GC.SuppressFinalize(this);
+    }
 
     /// <summary>
     ///     Enables this native list controller.
@@ -184,14 +190,14 @@ public class NativeListController<T, TU> : IDisposable, IAsyncDisposable where T
     public unsafe void Enable()
     {
 
-        IAddonLifecycle.Get().RegisterListener(AddonEvent.PostSetup,   AddonName, OnAddonSetup);
-        IAddonLifecycle.Get().RegisterListener(AddonEvent.PreFinalize, AddonName, OnAddonFinalize);
+        IAddonLifecycle.Instance().RegisterListener(AddonEvent.PostSetup,   AddonName, OnAddonSetup);
+        IAddonLifecycle.Instance().RegisterListener(AddonEvent.PreFinalize, AddonName, OnAddonFinalize);
 
         var addon = (T*)RaptureAtkUnitManager.Instance()->GetAddonByName(AddonName);
 
         if (addon is not null)
         {
-            IPluginLog.Get().Warning("Caution: ListController was loaded after list was initialized, data may be stale.");
+            IPluginLog.Instance().Warning("Caution: ListController was loaded after list was initialized, data may be stale.");
             LoadPopulators(addon);
         }
     }
@@ -201,10 +207,10 @@ public class NativeListController<T, TU> : IDisposable, IAsyncDisposable where T
     /// </summary>
     public async Task EnableAsync()
     {
-        IAddonLifecycle.Get().RegisterListener(AddonEvent.PostSetup,   AddonName, OnAddonSetup);
-        IAddonLifecycle.Get().RegisterListener(AddonEvent.PreFinalize, AddonName, OnAddonFinalize);
+        IAddonLifecycle.Instance().RegisterListener(AddonEvent.PostSetup,   AddonName, OnAddonSetup);
+        IAddonLifecycle.Instance().RegisterListener(AddonEvent.PreFinalize, AddonName, OnAddonFinalize);
 
-        await IFramework.Get().Run
+        await IFramework.Instance().Run
         (() =>
             {
                 unsafe
@@ -213,7 +219,7 @@ public class NativeListController<T, TU> : IDisposable, IAsyncDisposable where T
 
                     if (addon is not null)
                     {
-                        IPluginLog.Get().Warning("Caution: ListController was loaded after list was initialized, data may be stale.");
+                        IPluginLog.Instance().Warning("Caution: ListController was loaded after list was initialized, data may be stale.");
                         LoadPopulators(addon);
                     }
                 }
@@ -230,7 +236,7 @@ public class NativeListController<T, TU> : IDisposable, IAsyncDisposable where T
     public void Disable()
     {
 
-        IAddonLifecycle.Get().UnregisterListener(OnAddonSetup, OnAddonFinalize);
+        IAddonLifecycle.Instance().UnregisterListener(OnAddonSetup, OnAddonFinalize);
 
         RemoveNodes();
 
@@ -246,9 +252,9 @@ public class NativeListController<T, TU> : IDisposable, IAsyncDisposable where T
     /// </summary>
     public async Task DisableAsync()
     {
-        IAddonLifecycle.Get().UnregisterListener(OnAddonSetup, OnAddonFinalize);
+        IAddonLifecycle.Instance().UnregisterListener(OnAddonSetup, OnAddonFinalize);
 
-        await IFramework.Get().Run(RemoveNodes);
+        await IFramework.Instance().Run(RemoveNodes);
 
         await onListPopulate.DisposeAsync();
         onListPopulate = null;
@@ -287,13 +293,14 @@ public class NativeListController<T, TU> : IDisposable, IAsyncDisposable where T
 
         if (populateMethod.Populate is not null)
         {
-            onListPopulate ??= IGameInteropProvider.Get().HookFromAddress<AtkComponentListItemPopulator.PopulateDelegate>(populateMethod.Populate, OnPopulateDetour);
+            onListPopulate ??= IGameInteropProvider.Instance().HookFromAddress<AtkComponentListItemPopulator.PopulateDelegate>
+                (populateMethod.Populate, OnPopulateDetour);
             onListPopulate?.Enable();
         }
 
         if (populateMethod.PopulateWithRenderer is not null)
         {
-            onRendererPopulate ??= IGameInteropProvider.Get().HookFromAddress<AtkComponentListItemPopulator.PopulateWithRendererDelegate>
+            onRendererPopulate ??= IGameInteropProvider.Instance().HookFromAddress<AtkComponentListItemPopulator.PopulateWithRendererDelegate>
                 (populateMethod.PopulateWithRenderer, OnRendererPopulateDetour);
             onRendererPopulate?.Enable();
         }
@@ -334,7 +341,7 @@ public class NativeListController<T, TU> : IDisposable, IAsyncDisposable where T
             }
             catch (Exception e)
             {
-                IPluginLog.Get().Exception(e);
+                IPluginLog.Instance().Exception(e);
             }
 
             if (!shouldModifyElement)
@@ -347,7 +354,7 @@ public class NativeListController<T, TU> : IDisposable, IAsyncDisposable where T
                     }
                     catch (Exception e)
                     {
-                        IPluginLog.Get().Exception(e);
+                        IPluginLog.Instance().Exception(e);
                     }
 
                     ModifiedIndexes.Remove(listItemData.NodeId);
@@ -364,7 +371,7 @@ public class NativeListController<T, TU> : IDisposable, IAsyncDisposable where T
                 }
                 catch (Exception e)
                 {
-                    IPluginLog.Get().Exception(e);
+                    IPluginLog.Instance().Exception(e);
                 }
 
                 ModifiedIndexes.Add(listItemData.NodeId);
@@ -372,7 +379,7 @@ public class NativeListController<T, TU> : IDisposable, IAsyncDisposable where T
         }
         catch (Exception e)
         {
-            IPluginLog.Get().Exception(e);
+            IPluginLog.Instance().Exception(e);
         }
     }
 
@@ -412,7 +419,7 @@ public class NativeListController<T, TU> : IDisposable, IAsyncDisposable where T
             }
             catch (Exception e)
             {
-                IPluginLog.Get().Exception(e);
+                IPluginLog.Instance().Exception(e);
             }
 
             if (!shouldModifyElement)
@@ -425,7 +432,7 @@ public class NativeListController<T, TU> : IDisposable, IAsyncDisposable where T
                     }
                     catch (Exception e)
                     {
-                        IPluginLog.Get().Exception(e);
+                        IPluginLog.Instance().Exception(e);
                     }
 
                     ModifiedIndexes.Remove(listItemData.NodeId);
@@ -442,7 +449,7 @@ public class NativeListController<T, TU> : IDisposable, IAsyncDisposable where T
                 }
                 catch (Exception e)
                 {
-                    IPluginLog.Get().Exception(e);
+                    IPluginLog.Instance().Exception(e);
                 }
 
                 ModifiedIndexes.Add(listItemData.NodeId);
@@ -450,7 +457,7 @@ public class NativeListController<T, TU> : IDisposable, IAsyncDisposable where T
         }
         catch (Exception e)
         {
-            IPluginLog.Get().Exception(e);
+            IPluginLog.Instance().Exception(e);
         }
     }
 

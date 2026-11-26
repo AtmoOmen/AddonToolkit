@@ -1,6 +1,5 @@
 using System.Diagnostics;
 using Dalamud.Plugin.Services;
-using AddonToolkit.Internal.Classes;
 
 namespace AddonToolkit.Extensions;
 
@@ -23,7 +22,7 @@ public static class StopwatchExtensions
             string logMessage
         )
         {
-            IPluginLog.Get().Debug($"{logMessage,-15}: {stopwatch,15} :: {stopwatch.ElapsedMilliseconds} ms");
+            IPluginLog.Instance().Debug($"{logMessage,-15}: {stopwatch,15} :: {stopwatch.ElapsedMilliseconds} ms");
             stopwatch.Restart();
         }
     }

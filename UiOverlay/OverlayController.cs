@@ -7,7 +7,6 @@ using FFXIVClientStructs.FFXIV.Client.UI;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.BaseTypes;
 using AddonToolkit.Enums;
-using AddonToolkit.Internal.Classes;
 using AddonToolkit.Internal.Enums;
 
 namespace AddonToolkit.UiOverlay;
@@ -32,14 +31,14 @@ public unsafe class OverlayController : IDisposable
     {
         ClearState();
 
-        IAddonLifecycle.Get().RegisterListener(AddonEvent.PreFinalize, "NamePlate", OnNamePlatePreFinalize);
+        IAddonLifecycle.Instance().RegisterListener(AddonEvent.PreFinalize, "NamePlate", OnNamePlatePreFinalize);
 
         foreach (var overlayLayer in Enum.GetValues<OverlayLayer>())
         {
             var addonName = overlayLayer.Description;
 
-            IAddonLifecycle.Get().RegisterListener(AddonEvent.PreUpdate,   addonName, OnOverlayAddonUpdate);
-            IAddonLifecycle.Get().RegisterListener(AddonEvent.PreFinalize, addonName, OnOverlayAddonFinalize);
+            IAddonLifecycle.Instance().RegisterListener(AddonEvent.PreUpdate,   addonName, OnOverlayAddonUpdate);
+            IAddonLifecycle.Instance().RegisterListener(AddonEvent.PreFinalize, addonName, OnOverlayAddonFinalize);
         }
 
         BeginStateCheck();
@@ -48,17 +47,17 @@ public unsafe class OverlayController : IDisposable
     /// <inheritdoc />
     public void Dispose()
     {
-        IAddonLifecycle.Get().UnregisterListener(AddonEvent.PreFinalize, "NamePlate");
-        IAddonLifecycle.Get().UnregisterListener(OnOverlayAddonFinalize, OnOverlayAddonUpdate);
+        IAddonLifecycle.Instance().UnregisterListener(AddonEvent.PreFinalize, "NamePlate");
+        IAddonLifecycle.Instance().UnregisterListener(OnOverlayAddonFinalize, OnOverlayAddonUpdate);
 
         foreach (var handle in scaleEventHandles.Values)
-            IAddonEventManager.Get().RemoveEvent(handle);
+            IAddonEventManager.Instance().RemoveEvent(handle);
 
         scaleEventHandles.Clear();
 
         foreach (var (overlayLayer, nodes) in overlayNodes)
         {
-            IPluginLog.Get().Verbose($"Disposing overlay nodes for layer {overlayLayer}");
+            IPluginLog.Instance().Verbose($"Disposing overlay nodes for layer {overlayLayer}");
 
             foreach (var node in nodes)
             {
@@ -70,6 +69,7 @@ public unsafe class OverlayController : IDisposable
         }
 
         overlayNodes.Clear();
+        GC.SuppressFinalize(this);
     }
 
     /// <summary>
@@ -145,8 +145,8 @@ public unsafe class OverlayController : IDisposable
 
     private void BeginStateCheck()
     {
-        IFramework.Get().Update -= CheckOverlayState;
-        IFramework.Get().Update += CheckOverlayState;
+        IFramework.Instance().Update -= CheckOverlayState;
+        IFramework.Instance().Update += CheckOverlayState;
     }
 
     private void CheckOverlayState
@@ -165,7 +165,7 @@ public unsafe class OverlayController : IDisposable
                 break;
 
             case ControllerState.Ready:
-                IFramework.Get().Update -= CheckOverlayState;
+                IFramework.Instance().Update -= CheckOverlayState;
                 break;
         }
     }
@@ -210,7 +210,7 @@ public unsafe class OverlayController : IDisposable
             {
                 if (!scaleEventHandles.ContainsKey(overlayLayer))
                 {
-                    var handle = IAddonEventManager.Get().AddEvent
+                    var handle = IAddonEventManager.Instance().AddEvent
                     (
                         (nint)addon,
                         (nint)addon->RootNode,
@@ -289,7 +289,7 @@ public unsafe class OverlayController : IDisposable
         var overlayLayer = addon->DepthLayer.GetOverlayLayer();
 
         if (scaleEventHandles.Remove(overlayLayer, out var handle))
-            IAddonEventManager.Get().RemoveEvent(handle);
+            IAddonEventManager.Instance().RemoveEvent(handle);
 
         if (overlayNodes.TryGetValue(overlayLayer, out var list))
         {

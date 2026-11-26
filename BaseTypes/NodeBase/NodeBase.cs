@@ -20,7 +20,7 @@ public abstract unsafe class NodeBase<T> : NodeBase where T : unmanaged, ICreata
     )
     {
 
-        IPluginLog.Get().Verbose($"Creating new node {GetType()}");
+        IPluginLog.Instance().Verbose($"Creating new node {GetType()}");
         Node = NativeMemoryHelper.Create<T>();
 
         if (ResNode is null)
@@ -67,7 +67,7 @@ public abstract unsafe class NodeBase<T> : NodeBase where T : unmanaged, ICreata
             }
             catch (Exception e)
             {
-                IPluginLog.Get().Exception(e);
+                IPluginLog.Instance().Exception(e);
             }
             finally
             {

@@ -1,7 +1,6 @@
 using Dalamud.Interface.Textures.TextureWraps;
 using Dalamud.Plugin.Services;
 using AddonToolkit.Classes;
-using AddonToolkit.Internal.Classes;
 using AddonToolkit.Nodes.Simplified;
 
 namespace AddonToolkit.Nodes;
@@ -33,11 +32,11 @@ public class ImGuiImageNode : SimpleImageNode
                 Task.Run
                 (async () =>
                     {
-                        var newTexture = await ITextureProvider.Get().GetFromFile(value).RentAsync();
-                        IPluginLog.Get().Verbose($"Loaded texture from file system: {value}");
+                        var newTexture = await ITextureProvider.Instance().GetFromFile(value).RentAsync();
+                        IPluginLog.Instance().Verbose($"Loaded texture from file system: {value}");
 
                         // Once it's ready, load it into the node on the next frame.
-                        await IFramework.Get().Run
+                        await IFramework.Instance().Run
                         (() =>
                             {
                                 unsafe
@@ -57,7 +56,7 @@ public class ImGuiImageNode : SimpleImageNode
             }
 
             // else, the path is a game file, and the game itself can do its loading magic.
-            else if (IDataManager.Get().FileExists(value))
+            else if (IDataManager.Instance().FileExists(value))
             {
                 unsafe
                 {
@@ -87,7 +86,7 @@ public class ImGuiImageNode : SimpleImageNode
         PartsList[0]->LoadTexture(texture);
 
         if (LoadedTexture is not null)
-            IPluginLog.Get().Verbose($"Disposing texture: {LoadedTexture} to load {texture}");
+            IPluginLog.Instance().Verbose($"Disposing texture: {LoadedTexture} to load {texture}");
 
         // Dispose any previously used texture
         LoadedTexture?.Dispose();
@@ -108,7 +107,7 @@ public class ImGuiImageNode : SimpleImageNode
             base.Dispose(disposing, isNativeDestructor);
 
             if (LoadedTexture is not null)
-                IPluginLog.Get().Verbose($"Disposing texture: {LoadedTexture}");
+                IPluginLog.Instance().Verbose($"Disposing texture: {LoadedTexture}");
 
             LoadedTexture?.Dispose();
             LoadedTexture = null;

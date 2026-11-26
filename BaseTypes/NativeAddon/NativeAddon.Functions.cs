@@ -2,7 +2,6 @@ using System.Diagnostics;
 using System.Numerics;
 using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using AddonToolkit.Internal.Classes;
 
 namespace AddonToolkit.BaseTypes;
 
@@ -16,7 +15,7 @@ public partial class NativeAddon
     /// </remarks>
     public virtual unsafe void Open()
     {
-        IPluginLog.Get().Verbose($"[{InternalName}] Open Called");
+        IPluginLog.Instance().Verbose($"[{InternalName}] Open Called");
 
         if (InternalAddon is null)
         {
@@ -26,7 +25,7 @@ public partial class NativeAddon
                 InternalAddon->Open((uint)DepthLayer - 1);
         }
         else
-            IPluginLog.Get().Verbose($"[{InternalName}] Already open, skipping call.");
+            IPluginLog.Instance().Verbose($"[{InternalName}] Already open, skipping call.");
     }
 
     /// <summary>
@@ -37,9 +36,9 @@ public partial class NativeAddon
     /// </remarks>
     public virtual async Task OpenAsync()
     {
-        await IFramework.Get().Run(Open);
+        await IFramework.Instance().Run(Open);
 
-        while (IGameGui.Get().GetAddonByName(InternalName).IsNull)
+        while (IGameGui.Instance().GetAddonByName(InternalName).IsNull)
             await Task.Delay(16);
     }
 
@@ -54,11 +53,11 @@ public partial class NativeAddon
     {
         if (InternalAddon is null) return;
 
-        IPluginLog.Get().Verbose($"[{InternalName}] Close");
+        IPluginLog.Instance().Verbose($"[{InternalName}] Close");
 
         if (InternalAddon is null)
         {
-            IPluginLog.Get().Verbose($"[{InternalName}] Already closed, skipping call.");
+            IPluginLog.Instance().Verbose($"[{InternalName}] Already closed, skipping call.");
             return;
         }
 
@@ -73,20 +72,20 @@ public partial class NativeAddon
     /// </remarks>
     public async Task CloseAsync()
     {
-        if (IFramework.Get().IsFrameworkUnloading) return;
+        if (IFramework.Instance().IsFrameworkUnloading) return;
 
         unsafe
         {
             if (InternalAddon is null)
             {
-                IPluginLog.Get().Verbose($"[{InternalName}] Already closed, skipping call.");
+                IPluginLog.Instance().Verbose($"[{InternalName}] Already closed, skipping call.");
                 return;
             }
         }
 
-        await IFramework.Get().Run(Close);
+        await IFramework.Instance().Run(Close);
 
-        while (!IGameGui.Get().GetAddonByName(InternalName).IsNull)
+        while (!IGameGui.Instance().GetAddonByName(InternalName).IsNull)
             await Task.Delay(16);
     }
 

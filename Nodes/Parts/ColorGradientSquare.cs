@@ -1,7 +1,6 @@
 using System.Numerics;
 using Dalamud.Interface;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using AddonToolkit.Internal.Classes;
 
 namespace AddonToolkit.Nodes;
 
@@ -18,14 +17,14 @@ public class ColorGradientSquare : ResNode
     {
         WhiteGradientNode = new ImGuiImageNode
         {
-            TexturePath = Services.GetAssetPath("HorizontalGradient_WhiteToAlpha.webp"),
+            TexturePath = AddonToolkitLibrary.GetAssetPath("HorizontalGradient_WhiteToAlpha.webp"),
             FitTexture  = true
         };
         WhiteGradientNode.AttachNode(this);
 
         ColorGradientNode = new ImGuiImageNode
         {
-            TexturePath    = Services.GetAssetPath("HorizontalGradient_WhiteToAlpha.webp"),
+            TexturePath    = AddonToolkitLibrary.GetAssetPath("HorizontalGradient_WhiteToAlpha.webp"),
             FitTexture     = true,
             ImageNodeFlags = ImageNodeFlags.FlipH
         };
@@ -33,14 +32,14 @@ public class ColorGradientSquare : ResNode
 
         BlackGradientNode = new ImGuiImageNode
         {
-            TexturePath = Services.GetAssetPath("VerticalGradient_AlphaToBlack.webp"),
+            TexturePath = AddonToolkitLibrary.GetAssetPath("VerticalGradient_AlphaToBlack.webp"),
             FitTexture  = true
         };
         BlackGradientNode.AttachNode(this);
 
         ColorDotNode = new ImGuiImageNode
         {
-            TexturePath = Services.GetAssetPath("color_select_dot.webp"),
+            TexturePath = AddonToolkitLibrary.GetAssetPath("color_select_dot.webp"),
             FitTexture  = true
         };
         ColorDotNode.AttachNode(this);

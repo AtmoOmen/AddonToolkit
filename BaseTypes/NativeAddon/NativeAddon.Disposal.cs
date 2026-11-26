@@ -1,5 +1,4 @@
 using Dalamud.Plugin.Services;
-using AddonToolkit.Internal.Classes;
 
 namespace AddonToolkit.BaseTypes;
 
@@ -18,7 +17,7 @@ public partial class NativeAddon : IDisposable, IAsyncDisposable
     /// </remarks>
     public virtual async ValueTask DisposeAsync()
     {
-        var completion = await IFramework.Get().Run<Task>
+        var completion = await IFramework.Instance().Run<Task>
                          (() =>
                              {
                                  disposeCompletion ??= new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -56,7 +55,7 @@ public partial class NativeAddon : IDisposable, IAsyncDisposable
             return;
         }
 
-        IPluginLog.Get().Verbose($"Disposing addon {GetType()}");
+        IPluginLog.Instance().Verbose($"Disposing addon {GetType()}");
 
         disposeState = AddonDisposeState.Disposing;
 
@@ -79,8 +78,8 @@ public partial class NativeAddon : IDisposable, IAsyncDisposable
         {
             if (addon.IsOverlayAddon) continue;
 
-            IPluginLog.Get().Warning($"Addon {addon.GetType()} was not disposed properly please ensure you call dispose at an appropriate time.");
-            IPluginLog.Get().Debug($"Automatically disposing addon {addon.GetType()} as a safety measure.");
+            IPluginLog.Instance().Warning($"Addon {addon.GetType()} was not disposed properly please ensure you call dispose at an appropriate time.");
+            IPluginLog.Instance().Debug($"Automatically disposing addon {addon.GetType()} as a safety measure.");
         }
     }
 
@@ -98,7 +97,7 @@ public partial class NativeAddon : IDisposable, IAsyncDisposable
             }
             catch (Exception e)
             {
-                IPluginLog.Get().Exception(e);
+                IPluginLog.Instance().Exception(e);
             }
         }
 
@@ -110,7 +109,7 @@ public partial class NativeAddon : IDisposable, IAsyncDisposable
             }
             catch (Exception e)
             {
-                IPluginLog.Get().Exception(e);
+                IPluginLog.Instance().Exception(e);
             }
         }
 

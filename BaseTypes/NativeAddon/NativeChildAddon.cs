@@ -3,7 +3,6 @@ using System.Numerics;
 using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.Controllers;
-using AddonToolkit.Internal.Classes;
 using AddonToolkit.Nodes;
 using AtkAddonControl = FFXIVClientStructs.Expansion.FFXIV.Component.GUI.AtkAddonControl;
 
@@ -251,7 +250,7 @@ public class NativeChildAddon : NativeAddon
     /// </remarks>
     public override async Task OpenAsync()
     {
-        await IFramework.Get().Run(Open);
+        await IFramework.Instance().Run(Open);
         await openCompletion.Task;
     }
 

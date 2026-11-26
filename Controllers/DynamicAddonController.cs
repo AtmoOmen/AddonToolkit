@@ -4,7 +4,6 @@ using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.UI;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.Interfaces;
-using AddonToolkit.Internal.Classes;
 using AddonToolkit.UiOverlay;
 
 namespace AddonToolkit.Controllers;
@@ -107,16 +106,18 @@ public class DynamicAddonController : IAddonEventController<AtkUnitBase>, IDispo
     /// >
     public async ValueTask DisposeAsync()
     {
-        IAddonLifecycle.Get().UnregisterListener(OnAddonEvent);
+        IAddonLifecycle.Instance().UnregisterListener(OnAddonEvent);
 
         await DisableAsync();
+        GC.SuppressFinalize(this);
     }
 
     /// <inheritdoc />
     public void Dispose()
     {
-        IAddonLifecycle.Get().UnregisterListener(OnAddonEvent);
+        IAddonLifecycle.Instance().UnregisterListener(OnAddonEvent);
         Disable();
+        GC.SuppressFinalize(this);
     }
 
     /// <summary>
@@ -129,7 +130,7 @@ public class DynamicAddonController : IAddonEventController<AtkUnitBase>, IDispo
     {
         if (name is "NamePlate")
         {
-            IPluginLog.Get().Error("Attaching to NamePlate is not supported. Use OverlayController instead.");
+            IPluginLog.Instance().Error("Attaching to NamePlate is not supported. Use OverlayController instead.");
             return;
         }
 
@@ -213,7 +214,7 @@ public class DynamicAddonController : IAddonEventController<AtkUnitBase>, IDispo
     {
         RegisterListeners(name);
 
-        await IFramework.Get().Run
+        await IFramework.Instance().Run
         (() =>
             {
                 unsafe
@@ -245,7 +246,7 @@ public class DynamicAddonController : IAddonEventController<AtkUnitBase>, IDispo
     {
         UnregisterListeners(name);
 
-        await IFramework.Get().Run
+        await IFramework.Instance().Run
         (() =>
             {
                 unsafe
@@ -263,15 +264,15 @@ public class DynamicAddonController : IAddonEventController<AtkUnitBase>, IDispo
         string name
     )
     {
-        IAddonLifecycle.Get().RegisterListener(AddonEvent.PostSetup,           name, OnAddonEvent);
-        IAddonLifecycle.Get().RegisterListener(AddonEvent.PreFinalize,         name, OnAddonEvent);
-        IAddonLifecycle.Get().RegisterListener(AddonEvent.PreRefresh,          name, OnAddonEvent);
-        IAddonLifecycle.Get().RegisterListener(AddonEvent.PreRequestedUpdate,  name, OnAddonEvent);
-        IAddonLifecycle.Get().RegisterListener(AddonEvent.PreUpdate,           name, OnAddonEvent);
-        IAddonLifecycle.Get().RegisterListener(AddonEvent.PostRefresh,         name, OnAddonEvent);
-        IAddonLifecycle.Get().RegisterListener(AddonEvent.PostRequestedUpdate, name, OnAddonEvent);
-        IAddonLifecycle.Get().RegisterListener(AddonEvent.PostUpdate,          name, OnAddonEvent);
-        IAddonLifecycle.Get().RegisterListener(AddonEvent.PreDraw,             name, OnAddonEvent);
+        IAddonLifecycle.Instance().RegisterListener(AddonEvent.PostSetup,           name, OnAddonEvent);
+        IAddonLifecycle.Instance().RegisterListener(AddonEvent.PreFinalize,         name, OnAddonEvent);
+        IAddonLifecycle.Instance().RegisterListener(AddonEvent.PreRefresh,          name, OnAddonEvent);
+        IAddonLifecycle.Instance().RegisterListener(AddonEvent.PreRequestedUpdate,  name, OnAddonEvent);
+        IAddonLifecycle.Instance().RegisterListener(AddonEvent.PreUpdate,           name, OnAddonEvent);
+        IAddonLifecycle.Instance().RegisterListener(AddonEvent.PostRefresh,         name, OnAddonEvent);
+        IAddonLifecycle.Instance().RegisterListener(AddonEvent.PostRequestedUpdate, name, OnAddonEvent);
+        IAddonLifecycle.Instance().RegisterListener(AddonEvent.PostUpdate,          name, OnAddonEvent);
+        IAddonLifecycle.Instance().RegisterListener(AddonEvent.PreDraw,             name, OnAddonEvent);
     }
 
     private void UnregisterListeners
@@ -279,14 +280,14 @@ public class DynamicAddonController : IAddonEventController<AtkUnitBase>, IDispo
         string name
     )
     {
-        IAddonLifecycle.Get().UnregisterListener(AddonEvent.PostSetup,           name, OnAddonEvent);
-        IAddonLifecycle.Get().UnregisterListener(AddonEvent.PreFinalize,         name, OnAddonEvent);
-        IAddonLifecycle.Get().UnregisterListener(AddonEvent.PreRefresh,          name, OnAddonEvent);
-        IAddonLifecycle.Get().UnregisterListener(AddonEvent.PreRequestedUpdate,  name, OnAddonEvent);
-        IAddonLifecycle.Get().UnregisterListener(AddonEvent.PreUpdate,           name, OnAddonEvent);
-        IAddonLifecycle.Get().UnregisterListener(AddonEvent.PostRefresh,         name, OnAddonEvent);
-        IAddonLifecycle.Get().UnregisterListener(AddonEvent.PostRequestedUpdate, name, OnAddonEvent);
-        IAddonLifecycle.Get().UnregisterListener(AddonEvent.PostUpdate,          name, OnAddonEvent);
-        IAddonLifecycle.Get().UnregisterListener(AddonEvent.PreDraw,             name, OnAddonEvent);
+        IAddonLifecycle.Instance().UnregisterListener(AddonEvent.PostSetup,           name, OnAddonEvent);
+        IAddonLifecycle.Instance().UnregisterListener(AddonEvent.PreFinalize,         name, OnAddonEvent);
+        IAddonLifecycle.Instance().UnregisterListener(AddonEvent.PreRefresh,          name, OnAddonEvent);
+        IAddonLifecycle.Instance().UnregisterListener(AddonEvent.PreRequestedUpdate,  name, OnAddonEvent);
+        IAddonLifecycle.Instance().UnregisterListener(AddonEvent.PreUpdate,           name, OnAddonEvent);
+        IAddonLifecycle.Instance().UnregisterListener(AddonEvent.PostRefresh,         name, OnAddonEvent);
+        IAddonLifecycle.Instance().UnregisterListener(AddonEvent.PostRequestedUpdate, name, OnAddonEvent);
+        IAddonLifecycle.Instance().UnregisterListener(AddonEvent.PostUpdate,          name, OnAddonEvent);
+        IAddonLifecycle.Instance().UnregisterListener(AddonEvent.PreDraw,             name, OnAddonEvent);
     }
 }

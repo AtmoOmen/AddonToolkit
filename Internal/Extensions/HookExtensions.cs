@@ -1,6 +1,5 @@
 using Dalamud.Hooking;
 using Dalamud.Plugin.Services;
-using AddonToolkit.Internal.Classes;
 
 namespace AddonToolkit.Internal.Extensions;
 
@@ -24,7 +23,7 @@ internal static class HookExtensions
         {
             if (hook is null) return;
 
-            await IFramework.Get().Run(hook.Enable);
+            await IFramework.Instance().Run(hook.Enable);
         }
 
         /// <summary>
@@ -37,7 +36,7 @@ internal static class HookExtensions
         {
             if (hook is null) return;
 
-            await IFramework.Get().Run(hook.Disable);
+            await IFramework.Instance().Run(hook.Disable);
         }
 
         /// <summary>
@@ -50,7 +49,7 @@ internal static class HookExtensions
         {
             if (hook is null) return;
 
-            await IFramework.Get().Run(hook.Dispose);
+            await IFramework.Instance().Run(hook.Dispose);
         }
     }
 }

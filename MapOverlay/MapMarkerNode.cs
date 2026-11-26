@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Numerics;
 using Dalamud.Interface.Textures.TextureWraps;
 using Dalamud.Plugin.Services;
@@ -5,7 +6,6 @@ using Dalamud.Utility;
 using FFXIVClientStructs.FFXIV.Client.UI.Agent;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using FFXIVClientStructs.Interop;
-using AddonToolkit.Internal.Classes;
 using AddonToolkit.Nodes;
 using Lumina.Excel.Sheets;
 using Lumina.Text.ReadOnly;
@@ -209,7 +209,7 @@ public unsafe class MapMarkerNode : ResNode
 
         var centerOffset = new Vector2(1024.0f, 1024.0f);
 
-        if (!IDataManager.Get().GetExcelSheet<Map>().TryGetRow(MapId, out var mapRow))
+        if (!IDataManager.Instance().GetExcelSheet<Map>().TryGetRow(MapId, out var mapRow))
         {
             IsVisible = false;
             return;
@@ -248,10 +248,15 @@ public unsafe class MapMarkerNode : ResNode
 
         var isInteractive = !textTooltip.IsEmpty || onClick is not null || onRightClick is not null;
 
-        if (isInteractive && !interactionRegistered)
-            RegisterInteractionEvents();
-        else if (!isInteractive && interactionRegistered)
-            UnregisterInteractionEvents();
+        switch (isInteractive, interactionRegistered)
+        {
+            case (true, false):
+                RegisterInteractionEvents();
+                break;
+            case (false, true):
+                UnregisterInteractionEvents();
+                break;
+        }
 
         // Keep the collision flags in sync so hidden markers never block native input.
         var hasCollisionState   = (ResNode->NodeFlags & InteractiveNodeFlags) == InteractiveNodeFlags;
@@ -270,19 +275,19 @@ public unsafe class MapMarkerNode : ResNode
 
     private void RegisterInteractionEvents()
     {
-        AddEvent(AtkEventType.MouseOver, (AtkEventListener.Delegates.ReceiveEvent)OnMouseOverEvent);
-        AddEvent(AtkEventType.MouseMove, (AtkEventListener.Delegates.ReceiveEvent)OnMouseMoveEvent);
-        AddEvent(AtkEventType.MouseOut,  (AtkEventListener.Delegates.ReceiveEvent)OnMouseOutEvent);
-        AddEvent(AtkEventType.MouseDown, (AtkEventListener.Delegates.ReceiveEvent)OnMouseDownEvent);
+        AddEvent(AtkEventType.MouseOver, OnMouseOverEvent);
+        AddEvent(AtkEventType.MouseMove, OnMouseMoveEvent);
+        AddEvent(AtkEventType.MouseOut,  OnMouseOutEvent);
+        AddEvent(AtkEventType.MouseDown, OnMouseDownEvent);
         interactionRegistered = true;
     }
 
     private void UnregisterInteractionEvents()
     {
-        RemoveEvent(AtkEventType.MouseOver, (AtkEventListener.Delegates.ReceiveEvent)OnMouseOverEvent);
-        RemoveEvent(AtkEventType.MouseMove, (AtkEventListener.Delegates.ReceiveEvent)OnMouseMoveEvent);
-        RemoveEvent(AtkEventType.MouseOut,  (AtkEventListener.Delegates.ReceiveEvent)OnMouseOutEvent);
-        RemoveEvent(AtkEventType.MouseDown, (AtkEventListener.Delegates.ReceiveEvent)OnMouseDownEvent);
+        RemoveEvent(AtkEventType.MouseOver, OnMouseOverEvent);
+        RemoveEvent(AtkEventType.MouseMove, OnMouseMoveEvent);
+        RemoveEvent(AtkEventType.MouseOut,  OnMouseOutEvent);
+        RemoveEvent(AtkEventType.MouseDown, OnMouseDownEvent);
         interactionRegistered = false;
     }
 
@@ -302,7 +307,7 @@ public unsafe class MapMarkerNode : ResNode
         atkEvent->SetEventIsHandled(true);
     }
 
-    private void OnMouseMoveEvent
+    private static void OnMouseMoveEvent
     (
         AtkEventListener* thisPtr,
         AtkEventType      eventType,
@@ -338,10 +343,15 @@ public unsafe class MapMarkerNode : ResNode
         AtkEventData*     atkEventData
     )
     {
-        if (atkEventData->MouseData.ButtonId is 0)
-            onClick?.Invoke();
-        else if (atkEventData->MouseData.ButtonId is 1)
-            onRightClick?.Invoke();
+        switch (atkEventData->MouseData.ButtonId)
+        {
+            case 0:
+                onClick?.Invoke();
+                break;
+            case 1:
+                onRightClick?.Invoke();
+                break;
+        }
 
         atkEvent->SetEventIsHandled(true);
     }
@@ -366,7 +376,7 @@ public unsafe class MapMarkerNode : ResNode
 
         using var stringBuilder = new RentedSeStringBuilder();
         using var stringBuffer  = new RentedAtkValues(1);
-        stringBuffer[0].SetManagedString(stringBuilder.Builder.Append(textTooltip).GetViewAsSpan());
+        stringBuffer[0].SetManagedString(stringBuilder.Builder.Append(CultureInfo.CurrentCulture, $"{textTooltip}").GetViewAsSpan());
 
         var tooltipArgs = new AtkTooltipManager.AtkTooltipArgs
         {

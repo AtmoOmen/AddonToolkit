@@ -58,25 +58,25 @@ public unsafe partial class NativeAddon
     {
         if (InternalAddon is not null)
         {
-            IPluginLog.Get().Warning("Tried to allocate addon that was already allocated.");
+            IPluginLog.Instance().Warning("Tried to allocate addon that was already allocated.");
             return;
         }
 
         var currentAddonCount = RaptureAtkUnitManager.Instance()->AllLoadedUnitsList.Count;
         if (currentAddonCount >= 200)
-            IPluginLog.Get().Warning
+            IPluginLog.Instance().Warning
                 ($"WARNING: Current Addon Count is approaching hard limits ({currentAddonCount}/250). Please ensure custom Addons are not being used as overlays.");
 
         if (currentAddonCount >= 225)
         {
-            IPluginLog.Get().Error($"ERROR: Current Addon Count is too high. Aborting allocation ({currentAddonCount}/250).");
+            IPluginLog.Instance().Error($"ERROR: Current Addon Count is too high. Aborting allocation ({currentAddonCount}/250).");
             return;
         }
 
         if (InternalName.Length is 0)
             throw new NullReferenceException("InternalName is empty, this is not allowed.");
 
-        IPluginLog.Get().Verbose($"[{InternalName}] Allocating NativeAddon");
+        IPluginLog.Instance().Verbose($"[{InternalName}] Allocating NativeAddon");
 
         InternalAddon = NativeMemoryHelper.Create<AtkUnitBase>();
         isFinalized   = false;

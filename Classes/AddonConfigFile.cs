@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Dalamud.Plugin.Services;
 using AddonToolkit.Internal.Classes;
+using Dalamud.Plugin;
 
 namespace AddonToolkit.Classes;
 
@@ -39,12 +40,12 @@ internal class AddonConfigFile
     /// </summary>
     public async Task SaveAsync()
     {
-        var directory = AddonToolkitLibrary.PluginInterface.ConfigDirectory;
+        var directory = IDalamudPluginInterface.Instance().ConfigDirectory;
         var fileInfo  = new FileInfo(Path.Combine(directory.FullName, "addonconfig.json"));
 
         var data = JsonSerializer.Serialize(this, SerializerOptions);
 
-        await IReliableFileStorage.Get().WriteAllTextAsync(fileInfo.FullName, data);
+        await IReliableFileStorage.Instance().WriteAllTextAsync(fileInfo.FullName, data);
     }
 
     /// <summary>
@@ -53,7 +54,7 @@ internal class AddonConfigFile
     /// <returns></returns>
     public static async Task<AddonConfigFile> LoadAsync()
     {
-        var directory = AddonToolkitLibrary.PluginInterface.ConfigDirectory;
+        var directory = IDalamudPluginInterface.Instance().ConfigDirectory;
         var fileInfo  = new FileInfo(Path.Combine(directory.FullName, "addonconfig.json"));
 
         // If file doesn't exist yet, make it, and save it.
@@ -72,7 +73,7 @@ internal class AddonConfigFile
 
         try
         {
-            var data = await IReliableFileStorage.Get().ReadAllTextAsync(fileInfo.FullName);
+            var data = await IReliableFileStorage.Instance().ReadAllTextAsync(fileInfo.FullName);
             addonConfig = JsonSerializer.Deserialize<AddonConfigFile>(data, SerializerOptions);
 
             // Somehow didn't throw an error, but file is still null, make new, and save it.
@@ -86,7 +87,7 @@ internal class AddonConfigFile
         {
 
             // We had an error, make new, and save it.
-            IPluginLog.Get().Error(e, "Exception while deserializing AddonConfig, creating new config.", "AddonToolkit");
+            IPluginLog.Instance().Error(e, "Exception while deserializing AddonConfig, creating new config.", "AddonToolkit");
 
             addonConfig = new AddonConfigFile();
             await addonConfig.SaveAsync();
@@ -101,7 +102,7 @@ internal class AddonConfigFile
     /// </summary>
     public async Task TryMigrateOldConfigs()
     {
-        var configDirectory = AddonToolkitLibrary.PluginInterface.ConfigDirectory;
+        var configDirectory = IDalamudPluginInterface.Instance().ConfigDirectory;
         var anyMigrated     = false;
 
         foreach (var file in configDirectory.EnumerateFiles())
@@ -110,7 +111,7 @@ internal class AddonConfigFile
 
             try
             {
-                var fileData    = await IReliableFileStorage.Get().ReadAllTextAsync(file.FullName);
+                var fileData    = await IReliableFileStorage.Instance().ReadAllTextAsync(file.FullName);
                 var addonConfig = JsonSerializer.Deserialize<AddonConfig>(fileData, SerializerOptions);
 
                 if (addonConfig is null) continue;
@@ -121,11 +122,11 @@ internal class AddonConfigFile
                     anyMigrated = true;
                 }
                 else
-                    IPluginLog.Get().Debug($"File already migrated to AddonConfigFile: {file.Name}");
+                    IPluginLog.Instance().Debug($"File already migrated to AddonConfigFile: {file.Name}");
             }
             catch (Exception)
             {
-                IPluginLog.Get().Warning($"Failed to migrate {file.Name}, created new AddonConfig instead.");
+                IPluginLog.Instance().Warning($"Failed to migrate {file.Name}, created new AddonConfig instead.");
                 if (AddonConfigs.TryAdd(file.Name.Split(".").First(), new AddonConfig()))
                     anyMigrated = true;
             }

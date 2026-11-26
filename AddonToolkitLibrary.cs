@@ -3,25 +3,24 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Resources;
 using Dalamud.Game.Command;
-using Dalamud.Interface.Windowing;
 using Dalamud.Plugin;
 using Dalamud.Plugin.Services;
 using AddonToolkit.BaseTypes;
 using AddonToolkit.Classes;
 using AddonToolkit.Controllers;
 using AddonToolkit.Debug;
-using AddonToolkit.Internal.Classes;
-using Serilog.Events;
+using OmenTools;
+using OmenTools.Dalamud;
+using OmenTools.OmenService;
+using OmenTools.Threading;
 
 namespace AddonToolkit;
 
 /// <summary>
-///     Primary entry point for AddonToolkit, contains initialization and disposal code.
+///     管理 AddonToolkit 的初始化、原生界面资源及异步卸载。
 /// </summary>
 public static class AddonToolkitLibrary
 {
-    private const string NodeDataShareKey = "TypeMappedCustomNodes";
-
     internal static ConcurrentDictionary<nint, Type>? AllocatedNodes;
 
     internal static readonly List<NativeAddonController> AddonControllers = [];
@@ -31,148 +30,53 @@ public static class AddonToolkitLibrary
 
     internal static AddonConfigFile? AddonConfigFile;
 
-    private static bool          debugMode;
-    private static WindowSystem? debugWindowSystem;
-    private static DebugWindow?  debugWindow;
+    private static DebugWindow? debugWindow;
 
     /// <summary>
-    ///     Gets the <see cref="IDalamudPluginInterface" /> used for AddonToolkit.
-    ///     This can be accessed anytime after <see cref="InitializeAsync" /> has been called.
+    ///     在 OmenTools 完成初始化后加载界面配置，并在游戏线程初始化原生界面回调与调试功能。
     /// </summary>
-    public static IDalamudPluginInterface PluginInterface { get; private set; } = null!;
-
-    /// <summary>
-    ///     Main initialization method for AddonToolkit. This method is required to be invoked before any AddonToolkit features
-    ///     are used.
-    ///     Failure to do so will not result in any direct warnings, but will result in undefined behavior.
-    /// </summary>
-    public static async Task InitializeAsync
+    /// <param name="cancellationToken">取消尚未执行的初始化操作。</param>
+    public static async Task InitAsync
     (
-        IDalamudPluginInterface pluginInterface
+        CancellationToken cancellationToken = default
     )
     {
-        PluginInterface = pluginInterface;
+        if (!DService.IsInitialized)
+            throw new InvalidOperationException("初始化 AddonToolkit 前必须先初始化 OmenTools。");
 
-        PluginInterface.Create<Services>();
+        cancellationToken.ThrowIfCancellationRequested();
 
-        // Create node data share
-        AllocatedNodes = PluginInterface.GetOrCreateData(NodeDataShareKey, () => new ConcurrentDictionary<nint, Type>());
+        AllocatedNodes  = IDalamudPluginInterface.Instance().GetOrCreateData(NODE_DATA_SHARE_KEY, () => new ConcurrentDictionary<nint, Type>());
+        AddonConfigFile = await LoadAddonConfigFileAsync().ConfigureAwait(false);
 
-        // Force enable Verbose so that users are able to get advanced logging information on request.
-        IPluginLog.Get().MinimumLogLevel = LogEventLevel.Verbose;
-
-        IPluginLog.Get().Info($"[AddonToolkit] 为插件“{PluginInterface.InternalName}”初始化成功。");
-
-        AddonConfigFile = await LoadAddonConfigFileAsync();
-
-        await IFramework.Get().Run(NativeAddon.InitializeCloseCallback);
-
-        RegisterDebugHelpers();
-    }
-
-    /// <summary>
-    ///     设置 AddonToolkit 解析枚举时使用的资源管理器。
-    /// </summary>
-    public static void SetResourceManager
-    (
-        ResourceManager resourceManager
-    ) =>
-        ResourceManager = resourceManager;
-
-    /// <summary>
-    ///     设置 AddonToolkit 解析枚举时使用的区域性。
-    /// </summary>
-    public static void SetCurrentCulture
-    (
-        CultureInfo culture
-    ) =>
-        CurrentCulture = culture;
-
-    /// <summary>
-    ///     Loads or creates AddonConfigFile, and then tries to migrate any {internalName}.addon.json files to new version.
-    /// </summary>
-    private static async Task<AddonConfigFile> LoadAddonConfigFileAsync()
-    {
-        var configFile = await AddonConfigFile.LoadAsync();
-        await configFile.TryMigrateOldConfigs();
-
-        return configFile;
-    }
-
-    [Conditional("DEBUG")]
-    private static void RegisterDebugHelpers()
-    {
-        debugMode = true;
-
-        debugWindowSystem = new WindowSystem($"AddonToolkit - {PluginInterface.InternalName}");
-
-        ICommandManager.Get().AddHandler
+        await IFramework.Instance().Run
         (
-            $"/atkdebug_{PluginInterface.InternalName}",
-            new CommandInfo(CommandHandler)
+            () =>
             {
-                HelpMessage = "开启或关闭 AddonToolkit 调试界面。"
-            }
-        );
+                NativeAddon.InitializeCloseCallback();
+                RegisterDebugHelpers();
+            },
+            cancellationToken
+        ).ConfigureAwait(false);
 
-        PluginInterface.UiBuilder.Draw += debugWindowSystem.Draw;
-
-        debugWindow = new DebugWindow();
-        debugWindowSystem.AddWindow(debugWindow);
-    }
-
-    private static void CommandHandler
-    (
-        string command,
-        string arguments
-    )
-    {
-        if (command != $"/atkdebug_{PluginInterface.InternalName}") return;
-
-        debugWindow?.IsOpen = !debugWindow.IsOpen;
+        DLog.Debug($"[AddonToolkit] 为插件“{IDalamudPluginInterface.Instance().InternalName}”初始化成功。");
     }
 
     /// <summary>
-    ///     Disposes AddonToolkit resources.
-    /// </summary>
-    public static void Dispose()
-    {
-        if (debugMode)
-        {
-            PluginInterface.UiBuilder.Draw -= debugWindowSystem!.Draw;
-            ICommandManager.Get().RemoveHandler($"/atkdebug_{PluginInterface.InternalName}");
-            debugWindowSystem.RemoveAllWindows();
-        }
-
-        NativeAddon.DisposeCloseCallback();
-
-        foreach (var controller in AddonControllers.ToArray())
-            controller.Dispose();
-
-        NodeBase.WarnLeakedNodes();
-        NativeAddon.WarnLeakedAddons();
-
-        NativeAddon.DisposeAddons();
-        NodeBase.DisposeNodes();
-
-        PluginInterface.RelinquishData(NodeDataShareKey);
-    }
-
-    /// <summary>
-    ///     Disposes AddonToolkit resources async.
+    ///     在 OmenTools 卸载前释放调试入口、控制器、原生界面和节点，并归还共享数据。
     /// </summary>
     public static async Task DisposeAsync()
     {
-        var framework = IFramework.Get();
+        var framework = IFramework.Instance();
 
         await framework.Run
         (() =>
             {
-                if (debugMode)
+                if (debugWindow is not null)
                 {
-                    PluginInterface.UiBuilder.Draw -= debugWindowSystem!.Draw;
-                    ICommandManager.Get().RemoveHandler($"/atkdebug_{PluginInterface.InternalName}");
-                    debugWindowSystem.RemoveAllWindows();
+                    CommandManager.Instance().RemoveCommand($"/atkdebug_{IDalamudPluginInterface.Instance().InternalName}");
+                    WindowManager.Instance().RemoveWindow(debugWindow);
+                    debugWindow = null;
                 }
 
                 NativeAddon.DisposeCloseCallback();
@@ -210,42 +114,107 @@ public static class AddonToolkitLibrary
         {
             var nodes = await framework.Run(() => NodeBase.CreatedNodes.ToArray()).ConfigureAwait(false);
             await DisposeObjectsAsync(nodes, static node => node.RestoreNodeVirtualTable()).ConfigureAwait(false);
-            await framework.Run(() => PluginInterface.RelinquishData(NodeDataShareKey)).ConfigureAwait(false);
-        }
-    }
-
-    private static async Task DisposeObjectsAsync<T>
-    (
-        IReadOnlyList<T> objects,
-        Action<T>        dispose
-    )
-    {
-        var framework = IFramework.Get();
-        var index     = 0;
-
-        while (index < objects.Count)
-        {
             await framework.Run
             (() =>
                 {
-                    var startedAt = Stopwatch.GetTimestamp();
-
-                    do
-                    {
-                        try
-                        {
-                            dispose(objects[index++]);
-                        }
-                        catch (Exception ex)
-                        {
-                            IPluginLog.Get().Exception(ex);
-                        }
-                    }
-                    while (index < objects.Count && Stopwatch.GetElapsedTime(startedAt).TotalMilliseconds < 1);
+                    IDalamudPluginInterface.Instance().RelinquishData(NODE_DATA_SHARE_KEY);
+                    AllocatedNodes  = null;
+                    AddonConfigFile = null;
+                    ResourceManager = null;
+                    CurrentCulture  = null;
                 }
             ).ConfigureAwait(false);
         }
     }
+
+    /// <summary>
+    ///     设置 AddonToolkit 解析枚举时使用的资源管理器。
+    /// </summary>
+    public static void SetResourceManager
+    (
+        ResourceManager resourceManager
+    ) =>
+        ResourceManager = resourceManager;
+
+    /// <summary>
+    ///     设置 AddonToolkit 解析枚举时使用的区域性。
+    /// </summary>
+    public static void SetCurrentCulture
+    (
+        CultureInfo culture
+    ) =>
+        CurrentCulture = culture;
+
+    internal static string GetAssetPath
+    (
+        string assetName
+    ) =>
+        Path.Combine
+        (
+            IDalamudPluginInterface.Instance().AssemblyLocation.DirectoryName ?? throw new InvalidOperationException("无法获取插件程序集所在目录。"),
+            "Assets",
+            assetName
+        );
+
+    /// <summary>
+    ///     加载界面配置，并迁移原有的独立窗口配置。
+    /// </summary>
+    private static async Task<AddonConfigFile> LoadAddonConfigFileAsync()
+    {
+        var configFile = await AddonConfigFile.LoadAsync();
+        await configFile.TryMigrateOldConfigs();
+
+        return configFile;
+    }
+
+    [Conditional("DEBUG")]
+    private static void RegisterDebugHelpers()
+    {
+        CommandManager.Instance().AddCommand
+        (
+            $"/atkdebug_{IDalamudPluginInterface.Instance().InternalName}",
+            new CommandInfo(CommandHandler)
+            {
+                HelpMessage = "开启或关闭 AddonToolkit 调试界面。"
+            }
+        );
+
+        debugWindow = new DebugWindow();
+        WindowManager.Instance().AddWindow(debugWindow);
+    }
+
+    private static void CommandHandler
+    (
+        string command,
+        string arguments
+    )
+    {
+        if (command != $"/atkdebug_{IDalamudPluginInterface.Instance().InternalName}") return;
+
+        debugWindow?.IsOpen = !debugWindow.IsOpen;
+    }
+
+
+    private static Task DisposeObjectsAsync<T>
+    (
+        IReadOnlyList<T> objects,
+        Action<T>        dispose
+    ) =>
+        FrameworkWorkScheduler.RunAsync
+        (
+            objects,
+            item =>
+            {
+                try
+                {
+                    dispose(item);
+                }
+                catch (Exception ex)
+                {
+                    DLog.Error(ex);
+                }
+            }
+        );
 
     private static unsafe void DisposeDetachedNode
     (
@@ -259,4 +228,10 @@ public static class AddonToolkitLibrary
 
         node.Dispose();
     }
+
+    #region 常量
+
+    private const string NODE_DATA_SHARE_KEY = "TypeMappedCustomNodes";
+
+    #endregion
 }

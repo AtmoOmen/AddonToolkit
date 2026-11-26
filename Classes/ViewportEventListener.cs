@@ -1,6 +1,5 @@
 using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using AddonToolkit.Internal.Classes;
 
 namespace AddonToolkit.Classes;
 
@@ -31,7 +30,7 @@ public unsafe class ViewportEventListener
     )
     {
 
-        IPluginLog.Get().Verbose($"Registering ViewportEvent: {eventType}");
+        IPluginLog.Instance().Verbose($"Registering ViewportEvent: {eventType}");
         AtkStage.Instance()->ViewportEventManager.RegisterEvent(eventType, 0, node, &node->AtkEventTarget, this, false);
     }
 
@@ -48,7 +47,7 @@ public unsafe class ViewportEventListener
     )
     {
 
-        IPluginLog.Get().Verbose($"Unregistering ViewportEvent: {eventType}");
+        IPluginLog.Instance().Verbose($"Unregistering ViewportEvent: {eventType}");
         AtkStage.Instance()->ViewportEventManager.UnregisterEvent(eventType, 0, this, false);
     }
 
@@ -61,9 +60,10 @@ public unsafe class ViewportEventListener
     public override void Dispose()
     {
 
-        IPluginLog.Get().Verbose("Disposing ViewportEventListener");
+        IPluginLog.Instance().Verbose("Disposing ViewportEventListener");
 
         RemoveEvent(AtkEventType.UnregisterAll);
         base.Dispose();
+        GC.SuppressFinalize(this);
     }
 }

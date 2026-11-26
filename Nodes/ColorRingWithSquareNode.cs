@@ -3,7 +3,6 @@ using Dalamud.Interface;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.Classes;
 using AddonToolkit.Enums;
-using AddonToolkit.Internal.Classes;
 using AddonToolkit.Nodes.Simplified;
 
 namespace AddonToolkit.Nodes;
@@ -33,7 +32,7 @@ public unsafe class ColorRingWithSquareNode : SimpleComponentNode
 
         ColorRingNode = new ImGuiImageNode
         {
-            TexturePath    = Services.GetAssetPath("color_ring.webp"),
+            TexturePath    = AddonToolkitLibrary.GetAssetPath("color_ring.webp"),
             FitTexture     = true,
             ImageNodeFlags = ImageNodeFlags.FlipV
         };
@@ -41,7 +40,7 @@ public unsafe class ColorRingWithSquareNode : SimpleComponentNode
 
         ColorRingSelectorNode = new ImGuiImageNode
         {
-            TexturePath   = Services.GetAssetPath("color_ring_selector.webp"),
+            TexturePath   = AddonToolkitLibrary.GetAssetPath("color_ring_selector.webp"),
             FitTexture    = true,
             MultiplyColor = new Vector3(1.0f, 0.0f, 0.0f)
         };

@@ -2,7 +2,6 @@ using System.Runtime.InteropServices;
 using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.System.Memory;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using AddonToolkit.Internal.Classes;
 using static FFXIVClientStructs.FFXIV.Component.GUI.AtkModuleInterface;
 
 namespace AddonToolkit.Classes;
@@ -60,6 +59,7 @@ public unsafe class CustomEventInterface : IDisposable
 
         receiveWrapper           = null;
         receiveWithResultWrapper = null;
+        GC.SuppressFinalize(this);
     }
 
     /// <summary>
@@ -89,7 +89,7 @@ public unsafe class CustomEventInterface : IDisposable
         }
         catch (Exception e)
         {
-            IPluginLog.Get().Exception(e);
+            IPluginLog.Instance().Exception(e);
         }
 
         return returnValue;
@@ -111,7 +111,7 @@ public unsafe class CustomEventInterface : IDisposable
         }
         catch (Exception e)
         {
-            IPluginLog.Get().Exception(e);
+            IPluginLog.Instance().Exception(e);
         }
 
         return returnValue;

@@ -5,7 +5,6 @@ using Dalamud.Interface.Textures.TextureWraps;
 using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.Graphics.Kernel;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using AddonToolkit.Internal.Classes;
 
 namespace AddonToolkit.Extensions;
 
@@ -89,7 +88,7 @@ public static unsafe class AtkUldPartExtensions
             }
             catch (Exception e)
             {
-                IPluginLog.Get().Error(e, "Error in AtkUldPartExtensions LoadTexture");
+                IPluginLog.Instance().Error(e, "Error in AtkUldPartExtensions LoadTexture");
             }
         }
 
@@ -143,7 +142,7 @@ public static unsafe class AtkUldPartExtensions
             IDalamudTextureWrap textureWrap
         )
         {
-            var texturePointer = (Texture*)ITextureProvider.Get().ConvertToKernelTexture(textureWrap, true);
+            var texturePointer = (Texture*)ITextureProvider.Instance().ConvertToKernelTexture(textureWrap, true);
             if (texturePointer is null) return;
 
             part.LoadTexture(texturePointer);
@@ -229,7 +228,7 @@ public static unsafe class AtkUldPartExtensions
     {
         if (FileExistsCache.TryGetValue(path, out var result)) return result;
 
-        var fileExists = IDataManager.Get().FileExists(path);
+        var fileExists = IDataManager.Instance().FileExists(path);
         FileExistsCache.TryAdd(path, fileExists);
 
         return fileExists;

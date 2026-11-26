@@ -4,7 +4,6 @@ using FFXIVClientStructs.FFXIV.Client.UI;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using InteropGenerator.Runtime;
 using AddonToolkit.BaseTypes;
-using AddonToolkit.Internal.Classes;
 
 namespace AddonToolkit.Controllers;
 
@@ -33,12 +32,18 @@ public class AddonFactoryController : IDisposable, IAsyncDisposable
     public required Func<NativeAddon> CreateNativeAddonFunction { get; init; }
 
     /// <inheritdoc />
-    public async ValueTask DisposeAsync() =>
+    public async ValueTask DisposeAsync()
+    {
         await DisableAsync();
+        GC.SuppressFinalize(this);
+    }
 
     /// <inheritdoc />
     public void Dispose()
-        => Disable();
+    {
+        Disable();
+        GC.SuppressFinalize(this);
+    }
 
     /// <summary>
     ///     Enables the addon factory replacement.
@@ -65,7 +70,7 @@ public class AddonFactoryController : IDisposable, IAsyncDisposable
     /// </remarks>
     public async Task EnableAsync() =>
         // Just run enable, there's not really any optimizing that we can do here.
-        await IFramework.Get().Run(Enable);
+        await IFramework.Instance().Run(Enable);
 
     /// <summary>
     ///     Disables addon factory replacement and disposes any open replaced addons.
@@ -100,7 +105,7 @@ public class AddonFactoryController : IDisposable, IAsyncDisposable
     /// </remarks>
     public async Task DisableAsync() =>
         // Just run disable, there's not really any optimizing that we can do here.
-        await IFramework.Get().Run(Disable);
+        await IFramework.Instance().Run(Disable);
 
     private unsafe AtkUnitBase* CreateCustomAddon
     (
@@ -123,7 +128,7 @@ public class AddonFactoryController : IDisposable, IAsyncDisposable
         }
         catch (Exception e)
         {
-            IPluginLog.Get().Exception(e);
+            IPluginLog.Instance().Exception(e);
         }
 
         return null;

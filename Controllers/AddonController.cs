@@ -4,7 +4,6 @@ using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.UI;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.Interfaces;
-using AddonToolkit.Internal.Classes;
 using AddonToolkit.UiOverlay;
 
 namespace AddonToolkit.Controllers;
@@ -66,25 +65,25 @@ public class AddonController<T> : IAddonEventController<T>, IAsyncDisposable, ID
     {
         if (IsEnabled) return;
 
-        IAddonLifecycle.Get().RegisterListener(AddonEvent.PostSetup,   AddonName, OnAddonEvent);
-        IAddonLifecycle.Get().RegisterListener(AddonEvent.PreFinalize, AddonName, OnAddonEvent);
+        IAddonLifecycle.Instance().RegisterListener(AddonEvent.PostSetup,   AddonName, OnAddonEvent);
+        IAddonLifecycle.Instance().RegisterListener(AddonEvent.PreFinalize, AddonName, OnAddonEvent);
 
         if (OnRefresh is not null || OnPreRefresh is not null)
         {
-            IAddonLifecycle.Get().RegisterListener(AddonEvent.PreRefresh,          AddonName, OnAddonEvent);
-            IAddonLifecycle.Get().RegisterListener(AddonEvent.PreRequestedUpdate,  AddonName, OnAddonEvent);
-            IAddonLifecycle.Get().RegisterListener(AddonEvent.PostRefresh,         AddonName, OnAddonEvent);
-            IAddonLifecycle.Get().RegisterListener(AddonEvent.PostRequestedUpdate, AddonName, OnAddonEvent);
+            IAddonLifecycle.Instance().RegisterListener(AddonEvent.PreRefresh,          AddonName, OnAddonEvent);
+            IAddonLifecycle.Instance().RegisterListener(AddonEvent.PreRequestedUpdate,  AddonName, OnAddonEvent);
+            IAddonLifecycle.Instance().RegisterListener(AddonEvent.PostRefresh,         AddonName, OnAddonEvent);
+            IAddonLifecycle.Instance().RegisterListener(AddonEvent.PostRequestedUpdate, AddonName, OnAddonEvent);
         }
 
         if (OnUpdate is not null)
-            IAddonLifecycle.Get().RegisterListener(AddonEvent.PostUpdate, AddonName, OnAddonEvent);
+            IAddonLifecycle.Instance().RegisterListener(AddonEvent.PostUpdate, AddonName, OnAddonEvent);
 
         if (OnPreUpdate is not null)
-            IAddonLifecycle.Get().RegisterListener(AddonEvent.PreUpdate, AddonName, OnAddonEvent);
+            IAddonLifecycle.Instance().RegisterListener(AddonEvent.PreUpdate, AddonName, OnAddonEvent);
 
         if (OnDraw is not null)
-            IAddonLifecycle.Get().RegisterListener(AddonEvent.PreDraw, AddonName, OnAddonEvent);
+            IAddonLifecycle.Instance().RegisterListener(AddonEvent.PreDraw, AddonName, OnAddonEvent);
 
         if (AddonPointer is not null)
         {
@@ -100,27 +99,27 @@ public class AddonController<T> : IAddonEventController<T>, IAsyncDisposable, ID
     {
         if (IsEnabled) return;
 
-        IAddonLifecycle.Get().RegisterListener(AddonEvent.PostSetup,   AddonName, OnAddonEvent);
-        IAddonLifecycle.Get().RegisterListener(AddonEvent.PreFinalize, AddonName, OnAddonEvent);
+        IAddonLifecycle.Instance().RegisterListener(AddonEvent.PostSetup,   AddonName, OnAddonEvent);
+        IAddonLifecycle.Instance().RegisterListener(AddonEvent.PreFinalize, AddonName, OnAddonEvent);
 
         if (OnRefresh is not null || OnPreRefresh is not null)
         {
-            IAddonLifecycle.Get().RegisterListener(AddonEvent.PreRefresh,          AddonName, OnAddonEvent);
-            IAddonLifecycle.Get().RegisterListener(AddonEvent.PreRequestedUpdate,  AddonName, OnAddonEvent);
-            IAddonLifecycle.Get().RegisterListener(AddonEvent.PostRefresh,         AddonName, OnAddonEvent);
-            IAddonLifecycle.Get().RegisterListener(AddonEvent.PostRequestedUpdate, AddonName, OnAddonEvent);
+            IAddonLifecycle.Instance().RegisterListener(AddonEvent.PreRefresh,          AddonName, OnAddonEvent);
+            IAddonLifecycle.Instance().RegisterListener(AddonEvent.PreRequestedUpdate,  AddonName, OnAddonEvent);
+            IAddonLifecycle.Instance().RegisterListener(AddonEvent.PostRefresh,         AddonName, OnAddonEvent);
+            IAddonLifecycle.Instance().RegisterListener(AddonEvent.PostRequestedUpdate, AddonName, OnAddonEvent);
         }
 
         if (OnUpdate is not null)
-            IAddonLifecycle.Get().RegisterListener(AddonEvent.PostUpdate, AddonName, OnAddonEvent);
+            IAddonLifecycle.Instance().RegisterListener(AddonEvent.PostUpdate, AddonName, OnAddonEvent);
 
         if (OnPreUpdate is not null)
-            IAddonLifecycle.Get().RegisterListener(AddonEvent.PreUpdate, AddonName, OnAddonEvent);
+            IAddonLifecycle.Instance().RegisterListener(AddonEvent.PreUpdate, AddonName, OnAddonEvent);
 
         if (OnDraw is not null)
-            IAddonLifecycle.Get().RegisterListener(AddonEvent.PreDraw, AddonName, OnAddonEvent);
+            IAddonLifecycle.Instance().RegisterListener(AddonEvent.PreDraw, AddonName, OnAddonEvent);
 
-        await IFramework.Get().Run
+        await IFramework.Instance().Run
         (() =>
             {
                 unsafe
@@ -140,7 +139,7 @@ public class AddonController<T> : IAddonEventController<T>, IAsyncDisposable, ID
         if (!IsEnabled) return;
         IsEnabled = false;
 
-        IAddonLifecycle.Get().UnregisterListener(OnAddonEvent);
+        IAddonLifecycle.Instance().UnregisterListener(OnAddonEvent);
 
         if (AddonPointer is not null)
             OnFinalize?.Invoke(AddonPointer);
@@ -152,9 +151,9 @@ public class AddonController<T> : IAddonEventController<T>, IAsyncDisposable, ID
         if (!IsEnabled) return;
         IsEnabled = false;
 
-        IAddonLifecycle.Get().UnregisterListener(OnAddonEvent);
+        IAddonLifecycle.Instance().UnregisterListener(OnAddonEvent);
 
-        await IFramework.Get().Run
+        await IFramework.Instance().Run
         (() =>
             {
                 unsafe
@@ -168,11 +167,17 @@ public class AddonController<T> : IAddonEventController<T>, IAsyncDisposable, ID
 
     /// <inheritdoc />
     public async ValueTask DisposeAsync()
-        => await DisableAsync();
+    {
+        await DisableAsync();
+        GC.SuppressFinalize(this);
+    }
 
     /// <inheritdoc />
     public virtual void Dispose()
-        => Disable();
+    {
+        Disable();
+        GC.SuppressFinalize(this);
+    }
 
     private unsafe void OnAddonEvent
     (

@@ -3,7 +3,6 @@ using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.Classes;
 using AddonToolkit.Enums;
-using AddonToolkit.Internal.Classes;
 using AddonToolkit.Nodes.Simplified;
 using AddonToolkit.Timelines;
 using Lumina.Excel.Sheets;
@@ -78,7 +77,7 @@ public unsafe class DropDownNode<T> : SimpleComponentNode
         };
         LabelNode.AttachNode(this);
 
-        defaultPlaceholder = IDataManager.Get().GetExcelSheet<Addon>().GetRow(1818).Text;
+        defaultPlaceholder = IDataManager.Instance().GetExcelSheet<Addon>().GetRow(1818).Text;
         LabelNode.String   = defaultPlaceholder;
 
         PopupContainerNode = new SimpleComponentNode

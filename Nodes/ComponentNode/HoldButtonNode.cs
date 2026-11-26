@@ -2,7 +2,6 @@ using System.Numerics;
 using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.BaseTypes.ComponentNode;
-using AddonToolkit.Internal.Classes;
 using AddonToolkit.Nodes.Simplified;
 using AddonToolkit.Timelines;
 using Lumina.Excel.Sheets;
@@ -57,7 +56,7 @@ public unsafe class HoldButtonNode : ComponentNode<AtkComponentHoldButton, AtkUl
             Position      = new Vector2(16.0f, 8.0f),
             Size          = new Vector2(68.0f, 20.0f),
             AlignmentType = AlignmentType.Center,
-            String        = IDataManager.Get().GetExcelSheet<Addon>().GetRow(1).Text,
+            String        = IDataManager.Instance().GetExcelSheet<Addon>().GetRow(1).Text,
             TextColorID   = 50
         };
         TextNode.AttachNode(this);

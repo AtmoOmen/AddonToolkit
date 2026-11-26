@@ -4,7 +4,6 @@ using FFXIVClientStructs.FFXIV.Client.System.Memory;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using FFXIVClientStructs.Interop;
 using AddonToolkit.BaseTypes;
-using AddonToolkit.Internal.Classes;
 
 namespace AddonToolkit.Extensions;
 
@@ -147,12 +146,12 @@ public static unsafe class AtkUldManagerExtensions
         {
             if (!manager.HasObjectList) return;
 
-            IPluginLog.Get().Debug("Beginning NodeList");
+            IPluginLog.Instance().Debug("Beginning NodeList");
 
             foreach (var index in Enumerable.Range(0, manager.Objects->NodeCount))
             {
                 var nodePointer = manager.Objects->NodeList[index];
-                IPluginLog.Get().Debug($"[{index}]: {(nint)nodePointer:X}");
+                IPluginLog.Instance().Debug($"[{index}]: {(nint)nodePointer:X}");
             }
         }
 

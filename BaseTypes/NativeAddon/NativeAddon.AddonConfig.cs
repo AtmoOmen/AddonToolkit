@@ -11,7 +11,7 @@ public unsafe partial class NativeAddon
     {
         if (AddonToolkitLibrary.AddonConfigFile is null)
         {
-            IPluginLog.Get().Error("Addon Config File failed to load. AddonToolkit.InitialzeAsync was not called or failed.");
+            IPluginLog.Instance().Error("Addon Config File failed to load. AddonToolkit.InitialzeAsync was not called or failed.");
             return new AddonConfig();
         }
 
@@ -22,7 +22,7 @@ public unsafe partial class NativeAddon
     {
         if (AddonToolkitLibrary.AddonConfigFile is null)
         {
-            IPluginLog.Get().Error("Addon Config File failed to load. AddonToolkit.InitialzeAsync was not called or failed.");
+            IPluginLog.Instance().Error("Addon Config File failed to load. AddonToolkit.InitialzeAsync was not called or failed.");
             return;
         }
 

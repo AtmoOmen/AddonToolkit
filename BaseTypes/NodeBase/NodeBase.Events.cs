@@ -60,7 +60,7 @@ public abstract unsafe partial class NodeBase
 
         if (eventHandlers.TryAdd(eventType, new EventHandlerInfo { OnActionDelegate = callback }))
         {
-            IPluginLog.Get().Verbose($"[{eventType}] Registered for {GetType()} [{(nint)ResNode:X}]");
+            IPluginLog.Instance().Verbose($"[{eventType}] Registered for {GetType()} [{(nint)ResNode:X}]");
             ResNode->AtkEventManager.RegisterEvent(eventType, 0, this, this, nodeEventListener, false);
         }
         else
@@ -82,7 +82,7 @@ public abstract unsafe partial class NodeBase
 
         if (eventHandlers.TryAdd(eventType, new EventHandlerInfo { OnReceiveEventDelegate = callback }))
         {
-            IPluginLog.Get().Verbose($"[{eventType}] Registered for {GetType()} [{(nint)ResNode:X}]");
+            IPluginLog.Instance().Verbose($"[{eventType}] Registered for {GetType()} [{(nint)ResNode:X}]");
             ResNode->AtkEventManager.RegisterEvent(eventType, 0, this, this, nodeEventListener, false);
         }
         else
@@ -101,7 +101,7 @@ public abstract unsafe partial class NodeBase
 
         if (eventHandlers.Remove(eventType))
         {
-            IPluginLog.Get().Verbose($"[{eventType}] Unregistered from {GetType()} [{(nint)ResNode:X}]");
+            IPluginLog.Instance().Verbose($"[{eventType}] Unregistered from {GetType()} [{(nint)ResNode:X}]");
             ResNode->AtkEventManager.UnregisterEvent(eventType, 0, nodeEventListener, false);
         }
 
@@ -186,7 +186,7 @@ public abstract unsafe partial class NodeBase
                 }
                 catch (Exception e)
                 {
-                    IPluginLog.Get().Exception(e);
+                    IPluginLog.Instance().Exception(e);
                 }
             }
 
@@ -198,7 +198,7 @@ public abstract unsafe partial class NodeBase
                 }
                 catch (Exception e)
                 {
-                    IPluginLog.Get().Exception(e);
+                    IPluginLog.Instance().Exception(e);
                 }
             }
         }

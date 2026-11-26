@@ -1,8 +1,6 @@
-using System.Drawing;
 using System.Numerics;
 using Dalamud.Interface;
 using AddonToolkit.Enums;
-using AddonToolkit.Internal.Classes;
 
 namespace AddonToolkit.Nodes;
 
@@ -24,7 +22,7 @@ public class ColorSquareNode : ResNode
 
         AlphaLayerPreviewNode = new ImGuiImageNode
         {
-            TexturePath = Services.GetAssetPath("alpha_background.webp"),
+            TexturePath = AddonToolkitLibrary.GetAssetPath("alpha_background.webp"),
             WrapMode    = WrapMode.Tile
         };
         AlphaLayerPreviewNode.AttachNode(this);

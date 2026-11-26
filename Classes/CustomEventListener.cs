@@ -2,7 +2,6 @@ using System.Runtime.InteropServices;
 using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.System.Memory;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using AddonToolkit.Internal.Classes;
 
 namespace AddonToolkit.Classes;
 
@@ -43,7 +42,10 @@ public class CustomEventListener : IDisposable, IAsyncDisposable
 
     /// <inheritdoc />
     public async ValueTask DisposeAsync()
-        => await IFramework.Get().Run(Dispose);
+    {
+        await IFramework.Instance().Run(Dispose);
+        GC.SuppressFinalize(this);
+    }
 
     /// <inheritdoc />
     public virtual unsafe void Dispose()
@@ -55,6 +57,7 @@ public class CustomEventListener : IDisposable, IAsyncDisposable
 
         receiveEventDelegate = null;
         receiveEventWrapper  = null;
+        GC.SuppressFinalize(this);
     }
 
     /// <summary>
@@ -83,7 +86,7 @@ public class CustomEventListener : IDisposable, IAsyncDisposable
         }
         catch (Exception e)
         {
-            IPluginLog.Get().Exception(e);
+            IPluginLog.Instance().Exception(e);
         }
     }
 }

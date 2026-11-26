@@ -60,7 +60,7 @@ public abstract unsafe partial class NodeBase : IDisposable
             LogIndented($"Beginning Dispose for {GetType()}", true);
             logIndent++;
 
-            if (IFramework.Get().IsFrameworkUnloading)
+            if (IFramework.Instance().IsFrameworkUnloading)
             {
                 LogIndented("Game is shutting down, aborting manual dispose.", EnableFullLogging);
                 return;
@@ -70,7 +70,7 @@ public abstract unsafe partial class NodeBase : IDisposable
 
             if (!IsNodeValid())
             {
-                IPluginLog.Get().Warning("Invalid node, dispose aborted.");
+                IPluginLog.Instance().Warning("Invalid node, dispose aborted.");
                 return;
             }
 
@@ -94,7 +94,7 @@ public abstract unsafe partial class NodeBase : IDisposable
             }
             catch (Exception e)
             {
-                IPluginLog.Get().Exception(e);
+                IPluginLog.Instance().Exception(e);
             }
 
             LogIndented("Invoking Native Dispose", EnableFullLogging);
@@ -102,7 +102,7 @@ public abstract unsafe partial class NodeBase : IDisposable
         }
         catch (Exception e)
         {
-            IPluginLog.Get().Exception(e);
+            IPluginLog.Instance().Exception(e);
         }
         finally
         {
@@ -147,7 +147,7 @@ public abstract unsafe partial class NodeBase : IDisposable
     {
         if (!enableLogging) return;
 
-        IPluginLog.Get().Verbose(new string(' ', logIndent * 2) + message);
+        IPluginLog.Instance().Verbose(new string(' ', logIndent * 2) + message);
     }
 
     internal static void WarnLeakedNodes()
@@ -155,7 +155,7 @@ public abstract unsafe partial class NodeBase : IDisposable
         var leakedNodeCount = CreatedNodes.Count(node => !node.IsAddonRootNode && node.ResNode is not null && node.ResNode->ParentNode is null);
 
         if (leakedNodeCount is not 0)
-            IPluginLog.Get().Warning($"There were {leakedNodeCount} node(s) that were not disposed safely.");
+            IPluginLog.Instance().Warning($"There were {leakedNodeCount} node(s) that were not disposed safely.");
 
         foreach (var node in CreatedNodes.ToArray())
         {
@@ -163,7 +163,7 @@ public abstract unsafe partial class NodeBase : IDisposable
             if (node.ResNode->ParentNode is not null) continue;
             if (node.IsAddonRootNode) continue;
 
-            IPluginLog.Get().Warning($"Forcing disposal of: {node.GetType()}");
+            IPluginLog.Instance().Warning($"Forcing disposal of: {node.GetType()}");
         }
     }
 
@@ -185,7 +185,7 @@ public abstract unsafe partial class NodeBase : IDisposable
             }
             catch (Exception e)
             {
-                IPluginLog.Get().Exception(e);
+                IPluginLog.Instance().Exception(e);
             }
         }
     }
@@ -200,7 +200,7 @@ public abstract unsafe partial class NodeBase : IDisposable
             }
             catch (Exception e)
             {
-                IPluginLog.Get().Exception(e);
+                IPluginLog.Instance().Exception(e);
             }
         }
     }
@@ -287,7 +287,7 @@ public abstract unsafe partial class NodeBase : IDisposable
         }
         catch (Exception e)
         {
-            IPluginLog.Get().Exception(e);
+            IPluginLog.Instance().Exception(e);
         }
 
         ResNode->VirtualTable = originalVirtualTable;
@@ -318,7 +318,7 @@ public abstract unsafe partial class NodeBase : IDisposable
         }
         catch (Exception e)
         {
-            IPluginLog.Get().Exception(e);
+            IPluginLog.Instance().Exception(e);
         }
 
         try
@@ -327,7 +327,7 @@ public abstract unsafe partial class NodeBase : IDisposable
         }
         catch (Exception e)
         {
-            IPluginLog.Get().Exception(e);
+            IPluginLog.Instance().Exception(e);
         }
         finally
         {
@@ -335,7 +335,7 @@ public abstract unsafe partial class NodeBase : IDisposable
             disposeState = DisposeState.Disposed;
         }
 
-        IPluginLog.Get().Verbose($"Native has disposed node {GetType()}");
+        IPluginLog.Instance().Verbose($"Native has disposed node {GetType()}");
     }
 
     // To be invoked from NodeBase.Dispose(bool, bool).

@@ -2,7 +2,6 @@ using System.Numerics;
 using Dalamud.Game.Addon.Events;
 using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using AddonToolkit.Internal.Classes;
 using AddonToolkit.Internal.Enums;
 using AddonToolkit.Nodes;
 using AddonToolkit.Nodes.Simplified;
@@ -104,13 +103,17 @@ internal unsafe class NodeEditOverlayNode : SimpleComponentNode
     )
     {
         if (leftEditNode.IsHovered) return new Vector2(-mouseDelta.X, 0.0f);
-        if (rightEditNode.IsHovered) return new Vector2(mouseDelta.X, 0.0f);
-        if (topEditNode.IsHovered) return new Vector2(0.0f,           -mouseDelta.Y);
-        if (bottomEditNode.IsHovered) return new Vector2(0.0f,        mouseDelta.Y);
-        if (rightCornerEditNode.IsHovered) return mouseDelta;
-        if (leftCornerEditNode.IsHovered) return new Vector2(-mouseDelta.X, mouseDelta.Y);
+        if (rightEditNode.IsHovered)
+            return mouseDelta with { Y = 0.0f };
+        if (topEditNode.IsHovered) return new Vector2(0.0f, -mouseDelta.Y);
+        if (bottomEditNode.IsHovered)
+            return mouseDelta with { X = 0.0f };
+        if (rightCornerEditNode.IsHovered)
+            return mouseDelta;
 
-        return Vector2.Zero;
+        return leftCornerEditNode.IsHovered ?
+                   mouseDelta with { X = -mouseDelta.X } :
+                   Vector2.Zero;
     }
 
     public Vector2 GetPositionDelta
@@ -118,11 +121,14 @@ internal unsafe class NodeEditOverlayNode : SimpleComponentNode
         Vector2 mouseDelta
     )
     {
-        if (leftEditNode.IsHovered) return new Vector2(mouseDelta.X,       0.0f);
-        if (topEditNode.IsHovered) return new Vector2(0.0f,                mouseDelta.Y);
-        if (leftCornerEditNode.IsHovered) return new Vector2(mouseDelta.X, 0.0f);
+        if (leftEditNode.IsHovered)
+            return mouseDelta with { Y = 0.0f };
+        if (topEditNode.IsHovered)
+            return mouseDelta with { X = 0.0f };
 
-        return Vector2.Zero;
+        return leftCornerEditNode.IsHovered ?
+                   mouseDelta with { Y = 0.0f } :
+                   Vector2.Zero;
     }
 
     public void UpdateHover
@@ -150,17 +156,13 @@ internal unsafe class NodeEditOverlayNode : SimpleComponentNode
         }
     }
 
-    public bool AnyHovered()
-    {
-        if (rightEditNode.IsHovered) return true;
-        if (bottomEditNode.IsHovered) return true;
-        if (leftEditNode.IsHovered) return true;
-        if (topEditNode.IsHovered) return true;
-        if (rightCornerEditNode.IsHovered) return true;
-        if (leftCornerEditNode.IsHovered) return true;
-
-        return false;
-    }
+    public bool AnyHovered() =>
+        rightEditNode.IsHovered       ||
+        bottomEditNode.IsHovered      ||
+        leftEditNode.IsHovered        ||
+        topEditNode.IsHovered         ||
+        rightCornerEditNode.IsHovered ||
+        leftCornerEditNode.IsHovered;
 
     public void SetCursor()
     {
@@ -176,5 +178,5 @@ internal unsafe class NodeEditOverlayNode : SimpleComponentNode
     (
         AddonCursorType cursor
     )
-        => IAddonEventManager.Get().SetCursor(cursor);
+        => IAddonEventManager.Instance().SetCursor(cursor);
 }

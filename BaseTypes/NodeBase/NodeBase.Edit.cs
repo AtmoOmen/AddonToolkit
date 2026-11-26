@@ -4,7 +4,6 @@ using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.Classes;
 using AddonToolkit.Enums;
-using AddonToolkit.Internal.Classes;
 using AddonToolkit.Internal.Nodes;
 
 namespace AddonToolkit.BaseTypes;
@@ -259,8 +258,8 @@ public abstract unsafe partial class NodeBase
     (
         AddonCursorType cursor
     )
-        => IAddonEventManager.Get().SetCursor(cursor);
+        => IAddonEventManager.Instance().SetCursor(cursor);
 
     private static void ResetCursor()
-        => IAddonEventManager.Get().ResetCursor();
+        => IAddonEventManager.Instance().ResetCursor();
 }

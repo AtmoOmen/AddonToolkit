@@ -1,4 +1,3 @@
-using System.Drawing;
 using System.Numerics;
 using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Game.ClientState.Keys;
@@ -13,7 +12,6 @@ using FFXIVClientStructs.FFXIV.Client.UI.Misc;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.Classes;
 using AddonToolkit.Enums;
-using AddonToolkit.Internal.Classes;
 using Lumina.Text.ReadOnly;
 
 namespace AddonToolkit.Nodes;
@@ -78,7 +76,7 @@ public partial class HotbarNode : DragDropNode
             hotbarState->Ctor();
         }
 
-        IGameGui.Get().AgentUpdate += OnAgentUpdate;
+        IGameGui.Instance().AgentUpdate += OnAgentUpdate;
         RegisterDebugWindow();
     }
 
@@ -146,7 +144,7 @@ public partial class HotbarNode : DragDropNode
 
         base.Dispose(disposing, isNativeDestructor);
 
-        IGameGui.Get().AgentUpdate -= OnAgentUpdate;
+        IGameGui.Instance().AgentUpdate -= OnAgentUpdate;
         UnregisterDebugWindow();
 
         hotbarData->PopUpHelp.Dtor();
@@ -371,11 +369,11 @@ public partial class HotbarNode : DragDropNode
 
     private unsafe void TryProcessKeybind()
     {
-        if (ICondition.Get().Any(ConditionFlag.OccupiedInQuestEvent)) return;
+        if (ICondition.Instance().Any(ConditionFlag.OccupiedInQuestEvent)) return;
         if (KeyBind is not { Key: not SeVirtualKey.NO_KEY } keyBind) return;
         if (RaptureAtkModule.Instance()->IsTextInputActive()) return;
 
-        var keyStateService = IKeyState.Get();
+        var keyStateService = IKeyState.Instance();
         if (!keyStateService.IsVirtualKeyValid((int)keyBind.Key)) return;
 
         // Main key isn't pressed
@@ -534,7 +532,7 @@ public partial class HotbarNode : DragDropNode
     {
         var hotbarSlotType = UIGlobals.GetHotbarSlotTypeFromDragDropType(payload.Type);
 
-        IPluginLog.Get().Verbose
+        IPluginLog.Instance().Verbose
             ($"HotbarSlot received payload:\nType: {payload.Type}\nInt1: {payload.Int1}\nInt2: {payload.Int2}\nReferenceIndex: {payload.ReferenceIndex}");
 
         switch (hotbarSlotType)
@@ -543,7 +541,7 @@ public partial class HotbarNode : DragDropNode
 
                 if (payload.Int1 is not (48 or 49 or 50 or 51))
                 {
-                    IPluginLog.Get().Verbose("Received item from invalid location, skipping setting hotbar.");
+                    IPluginLog.Instance().Verbose("Received item from invalid location, skipping setting hotbar.");
                     return;
                 }
 
@@ -558,7 +556,7 @@ public partial class HotbarNode : DragDropNode
             case RaptureHotbarModule.HotbarSlotType.KeyItem:
                 if (payload.Int1 is not 7)
                 {
-                    IPluginLog.Get().Verbose("Received key item from invalid location, skipping setting hotbar.");
+                    IPluginLog.Instance().Verbose("Received key item from invalid location, skipping setting hotbar.");
                     return;
                 }
 
@@ -570,7 +568,7 @@ public partial class HotbarNode : DragDropNode
             case RaptureHotbarModule.HotbarSlotType.Crystal:
                 if (payload.Int1 is not 9)
                 {
-                    IPluginLog.Get().Verbose("Received crystal item from invalid location, skipping setting hotbar.");
+                    IPluginLog.Instance().Verbose("Received crystal item from invalid location, skipping setting hotbar.");
                     return;
                 }
 

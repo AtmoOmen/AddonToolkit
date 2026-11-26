@@ -2,7 +2,6 @@ using System.Numerics;
 using Dalamud.Interface;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.Classes;
-using AddonToolkit.Internal.Classes;
 
 namespace AddonToolkit.Nodes;
 
@@ -26,7 +25,7 @@ public unsafe class AlphaBarNode : ResNode
 
         AlphaBarGradientNode = new ImGuiImageNode
         {
-            TexturePath = Services.GetAssetPath("VerticalGradient_WhiteToAlpha.webp"),
+            TexturePath = AddonToolkitLibrary.GetAssetPath("VerticalGradient_WhiteToAlpha.webp"),
             FitTexture  = true
         };
         AlphaBarGradientNode.AttachNode(this);
@@ -34,7 +33,7 @@ public unsafe class AlphaBarNode : ResNode
 
         AlphaBarSelectorNode = new ImGuiImageNode
         {
-            TexturePath = Services.GetAssetPath("alpha_selector.webp"),
+            TexturePath = AddonToolkitLibrary.GetAssetPath("alpha_selector.webp"),
             FitTexture  = true
         };
         AlphaBarSelectorNode.AttachNode(this);

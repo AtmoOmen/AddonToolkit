@@ -118,7 +118,7 @@ public class NativeAddonController : IDisposable, IAsyncDisposable
             throw new InvalidOperationException("This parent addon already has a NativeAddonController.");
 
         foreach (var addonEvent in parentEvents)
-            IAddonLifecycle.Get().RegisterListener(addonEvent, ParentAddonName, OnParentEvent);
+            IAddonLifecycle.Instance().RegisterListener(addonEvent, ParentAddonName, OnParentEvent);
 
         controllers.Add(this);
 
@@ -136,7 +136,7 @@ public class NativeAddonController : IDisposable, IAsyncDisposable
 
         EnsureAccess();
         isDisposed = true;
-        IAddonLifecycle.Get().UnregisterListener(OnParentEvent);
+        IAddonLifecycle.Instance().UnregisterListener(OnParentEvent);
         AddonToolkitLibrary.AddonControllers.Remove(this);
 
         if (dispatchDepth != 0)
@@ -155,7 +155,7 @@ public class NativeAddonController : IDisposable, IAsyncDisposable
     public async ValueTask DisposeAsync()
     {
         NativeChildAddon[] ownedAddons = [];
-        await IFramework.Get().Run
+        await IFramework.Instance().Run
         (() =>
             {
                 ownedAddons = [.. children];
@@ -164,6 +164,7 @@ public class NativeAddonController : IDisposable, IAsyncDisposable
         );
         foreach (var child in ownedAddons)
             await child.CloseAsync();
+        GC.SuppressFinalize(this);
     }
 
     /// <summary>
@@ -760,7 +761,6 @@ public class NativeAddonController : IDisposable, IAsyncDisposable
             child.Dispose();
 
         children.Clear();
-        GC.SuppressFinalize(this);
     }
 
     #region 常量

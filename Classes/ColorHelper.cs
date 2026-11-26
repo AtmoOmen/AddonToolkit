@@ -3,7 +3,6 @@ using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.Graphics;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.BaseTypes;
-using AddonToolkit.Internal.Classes;
 using AddonToolkit.Nodes;
 
 namespace AddonToolkit.Classes;
@@ -40,7 +39,7 @@ public static unsafe class ColorHelper
             }
             catch (Exception ex)
             {
-                IPluginLog.Get().Error(ex, $"刷新 {node.GetType().Name} 的颜色主题失败。");
+                IPluginLog.Instance().Error(ex, $"刷新 {node.GetType().Name} 的颜色主题失败。");
             }
         }
 
@@ -52,7 +51,7 @@ public static unsafe class ColorHelper
             }
             catch (Exception ex)
             {
-                IPluginLog.Get().Error(ex, $"刷新 {addon.GetType().Name} 的颜色主题失败。");
+                IPluginLog.Instance().Error(ex, $"刷新 {addon.GetType().Name} 的颜色主题失败。");
             }
         }
 
@@ -67,7 +66,7 @@ public static unsafe class ColorHelper
             }
             catch (Exception ex)
             {
-                IPluginLog.Get().Error(ex, "颜色主题变化回调失败。");
+                IPluginLog.Instance().Error(ex, "颜色主题变化回调失败。");
             }
         }
     }

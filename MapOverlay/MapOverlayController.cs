@@ -7,7 +7,6 @@ using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.Classes;
 using AddonToolkit.Controllers;
 using AddonToolkit.Enums;
-using AddonToolkit.Internal.Classes;
 using AddonToolkit.Nodes;
 using MapMarkerInfo = AddonToolkit.Classes.MapMarkerInfo;
 
@@ -79,6 +78,7 @@ public unsafe class MapOverlayController : IDisposable
 
         clippingContainerNode?.Dispose();
         clippingContainerNode = null;
+        GC.SuppressFinalize(this);
     }
 
     /// <summary>
@@ -373,7 +373,7 @@ public unsafe class MapOverlayController : IDisposable
 
                 if (node.OnClick is not null || node.OnRightClick is not null)
                 {
-                    IAddonEventManager.Get().SetCursor(AddonCursorType.Clickable);
+                    IAddonEventManager.Instance().SetCursor(AddonCursorType.Clickable);
                     showingInteractCursor = true;
                     anyInteractions       = true;
                 }
@@ -382,7 +382,7 @@ public unsafe class MapOverlayController : IDisposable
 
         if (!anyInteractions && showingInteractCursor)
         {
-            IAddonEventManager.Get().ResetCursor();
+            IAddonEventManager.Instance().ResetCursor();
             showingInteractCursor = false;
         }
     }
@@ -400,16 +400,15 @@ public unsafe class MapOverlayController : IDisposable
 
         // Marker clicks are handled by the marker nodes themselves, but any click
         // over an interactive marker must not fall through to the empty map click.
-        if (!isRightClick)
-        {
-            foreach (var node in markerNodes)
-            {
-                if (node.IsActuallyVisible && node.CheckCollision(atkEventData))
-                    return;
-            }
-        }
+        if (isRightClick)
+            return;
 
-        if (isRightClick) return;
+        foreach (var node in markerNodes)
+        {
+            if (node.IsActuallyVisible &&
+                node.CheckCollision(atkEventData))
+                return;
+        }
 
         if (TryGetMapPosition(atkEventData, out var mapId, out var mapPosition))
             OnMapClick?.Invoke(mapId, mapPosition);

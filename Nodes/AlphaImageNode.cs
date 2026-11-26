@@ -1,5 +1,4 @@
 using AddonToolkit.Enums;
-using AddonToolkit.Internal.Classes;
 
 namespace AddonToolkit.Nodes;
 
@@ -13,7 +12,7 @@ public sealed class AlphaImageNode : ImGuiImageNode
     /// </summary>
     public AlphaImageNode()
     {
-        TexturePath = Services.GetAssetPath("alpha_background.webp");
+        TexturePath = AddonToolkitLibrary.GetAssetPath("alpha_background.webp");
         WrapMode    = WrapMode.Tile;
     }
 }
