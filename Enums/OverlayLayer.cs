@@ -1,5 +1,5 @@
 using System.ComponentModel;
-using AddonToolkit.UiOverlay;
+using AddonToolkit.Overlay;
 
 namespace AddonToolkit.Enums;
 

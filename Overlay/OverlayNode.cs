@@ -1,10 +1,10 @@
 using System.Numerics;
-using FFXIVClientStructs.FFXIV.Client.UI;
-using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.Enums;
 using AddonToolkit.Nodes;
+using FFXIVClientStructs.FFXIV.Client.UI;
+using FFXIVClientStructs.FFXIV.Component.GUI;
 
-namespace AddonToolkit.UiOverlay;
+namespace AddonToolkit.Overlay;
 
 /// <summary>
 ///     Node used in <see cref="OverlayController" /> to display ui elements in the HUD.

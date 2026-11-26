@@ -4,7 +4,7 @@ using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.UI;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.Interfaces;
-using AddonToolkit.UiOverlay;
+using AddonToolkit.Overlay;
 
 namespace AddonToolkit.Controllers;
 

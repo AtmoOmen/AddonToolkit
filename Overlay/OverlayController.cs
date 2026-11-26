@@ -1,3 +1,6 @@
+using AddonToolkit.BaseTypes;
+using AddonToolkit.Enums;
+using AddonToolkit.Internal.Enums;
 using Dalamud.Game.Addon.Events;
 using Dalamud.Game.Addon.Events.EventDataTypes;
 using Dalamud.Game.Addon.Lifecycle;
@@ -5,11 +8,8 @@ using Dalamud.Game.Addon.Lifecycle.AddonArgTypes;
 using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.UI;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using AddonToolkit.BaseTypes;
-using AddonToolkit.Enums;
-using AddonToolkit.Internal.Enums;
 
-namespace AddonToolkit.UiOverlay;
+namespace AddonToolkit.Overlay;
 
 /// <summary>
 ///     Overlay controller for interacting with various overlay addons for displaying ui elements as part of the HUD.
