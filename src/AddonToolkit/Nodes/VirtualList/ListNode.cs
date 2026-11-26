@@ -1,28 +1,23 @@
 using System.Numerics;
-using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.Interfaces;
+using FFXIVClientStructs.FFXIV.Component.GUI;
 using Lumina.Data.Parsing.Uld;
 
 namespace AddonToolkit.Nodes;
 
 /// <summary>
-///     A virtual list that only allocates one node per <see cref="IListItemNode.ItemHeight" />,
-///     as the list is scrolled the same nodes are recycled to show the new values.
-///     This is far more efficient than creating new nodes in runtime, and more efficient when showing large lists.
-///     Please avoid using <see cref="VerticalListNode" /> with more than 30 items, and use this node instead.
+///     基于固定项高与节点池复用的虚拟化滚动列表控件。
 /// </summary>
-/// <typeparam name="T">The data model to use.</typeparam>
-/// <typeparam name="TU">The view to render the data models data.</typeparam>
-public unsafe class ListNode<T, TU> : ResNode, IControllerNavigable where TU : ListItemNode<T>, IListItemNode, new()
+public unsafe class ListNode<T, TU> : ResNode, IControllerNavigable, ILayoutUpdatable where TU : ListItemNode<T>, IListItemNode, new()
 {
-    private readonly float itemHeight;
-
+    private readonly float    itemHeight;
     private readonly List<TU> nodeList = [];
-    private          int      nodeCount;
-    private          int      scrollPosition;
+
+    private int nodeCount;
+    private int scrollPosition;
 
     /// <summary>
-    ///     Constructs a new <see cref="ListNode{T, TU}" />
+    ///     创建虚拟化滚动列表。
     /// </summary>
     public ListNode()
     {
@@ -45,7 +40,7 @@ public unsafe class ListNode<T, TU> : ResNode, IControllerNavigable where TU : L
         NoResultsTextNode = new TextNode
         {
             AlignmentType = AlignmentType.Center,
-            TextId        = 5494, // "No results found."
+            TextId        = NO_RESULTS_TEXT_ID,
             SheetType     = NodeData.SheetType.Addon
         };
         NoResultsTextNode.AttachNode(NoResultsTextNodeContainer);
@@ -55,47 +50,47 @@ public unsafe class ListNode<T, TU> : ResNode, IControllerNavigable where TU : L
     }
 
     /// <summary>
-    ///     Not intended for public use, but it's here if you absolutely need it.
+    ///     向上翻页的手柄导航哨兵节点。
     /// </summary>
     public ListNavNode? UpwardsNavNode { get; private set; }
 
     /// <summary>
-    ///     Not intended for public use, but it's here if you absolutely need it.
+    ///     向下翻页的手柄导航哨兵节点。
     /// </summary>
     public ListNavNode? DownwardsNavNode { get; private set; }
 
     /// <summary>
-    ///     Not intended for public use, but it's here if you absolutely need it.
+    ///     内部滚动条节点。
     /// </summary>
     public ScrollBarNode ScrollBarNode { get; }
 
     /// <summary>
-    ///     Not intended for public use, but it's here if you absolutely need it.
+    ///     无结果提示文本容器。
     /// </summary>
     public ResNode NoResultsTextNodeContainer { get; }
 
     /// <summary>
-    ///     Not intended for public use, but it's here if you absolutely need it.
+    ///     无结果提示文本节点。
     /// </summary>
     public TextNode NoResultsTextNode { get; }
 
     /// <summary>
-    ///     Gets or sets whether the "No results found." placeholder text should show when there are no elements.
+    ///     列表为空时是否显示占位提示文本。
     /// </summary>
     public bool ShowNoResultsPlaceholder { get; set; } = true;
 
     /// <summary>
-    ///     Gets or sets the action to be invoked when an item is selected.
+    ///     选中列表项时触发的回调。
     /// </summary>
     public Action<T?>? OnItemSelected { get; set; }
 
     /// <summary>
-    ///     获取或设置列表项交互状态发生变化时执行的回调，参数为列表项及其当前数据。
+    ///     列表项交互状态发生变化时执行的回调。
     /// </summary>
     public Action<TU, T>? OnItemStateChanged { get; set; }
 
     /// <summary>
-    ///     获取或设置所有列表项使用的共享上下文；赋值后立即刷新已有列表项。
+    ///     所有列表项使用的共享上下文，赋值后立即刷新已有列表项。
     /// </summary>
     public object? NodeReferenceData
     {
@@ -113,7 +108,7 @@ public unsafe class ListNode<T, TU> : ResNode, IControllerNavigable where TU : L
     }
 
     /// <summary>
-    ///     获取或设置是否允许选择列表项，并立即更新已有列表项的交互状态。
+    ///     是否允许选择列表项，赋值后立即更新已有列表项交互状态。
     /// </summary>
     public bool EnableSelection
     {
@@ -128,36 +123,35 @@ public unsafe class ListNode<T, TU> : ResNode, IControllerNavigable where TU : L
     } = true;
 
     /// <summary>
-    ///     Gets the list of currently selected items.
+    ///     当前已选中的数据项集合。
     /// </summary>
     public List<T> SelectedItems { get; private set; } = [];
 
     /// <summary>
-    ///     Gets or sets the item spacing.
+    ///     列表项之间的垂直间距。
     /// </summary>
     public float ItemSpacing
     {
         get;
         set
         {
-            if (field.Equals(value)) return;
+            if (field.Equals(value))
+                return;
 
             field = value;
-            if (Height > 0.0f)
+
+            if (Height > 0)
                 FullRebuild();
         }
     }
 
     /// <summary>
-    ///     When updating <see cref="OptionsList" />, automatically resets scroll to the top.
+    ///     更新 <see cref="OptionsList" /> 时是否自动重置滚动位置到顶部。
     /// </summary>
-    /// <remarks>
-    ///     This may be undesirable if the list is being constantly updated.
-    /// </remarks>
     public bool AutoResetScroll { get; set; } = true;
 
     /// <summary>
-    ///     Gets or sets the options list that is used for rendering.
+    ///     用于渲染的数据源列表。
     /// </summary>
     public required List<T> OptionsList
     {
@@ -184,16 +178,13 @@ public unsafe class ListNode<T, TU> : ResNode, IControllerNavigable where TU : L
     } = [];
 
     /// <summary>
-    ///     Gets a read-only enumerable for the available option nodes.
+    ///     当前池化列表项节点的只读集合。
     /// </summary>
     public IReadOnlyList<TU> OptionNodes => nodeList;
 
     /// <summary>
-    ///     Gets or sets whether multiselect will be allowed.
+    ///     是否允许多选。
     /// </summary>
-    /// <remarks>
-    ///     When enabled, the list will not clear the
-    /// </remarks>
     public bool AllowMultipleSelection { get; set; }
 
     /// <inheritdoc />
@@ -212,11 +203,8 @@ public unsafe class ListNode<T, TU> : ResNode, IControllerNavigable where TU : L
     public int NavDown { get; set; }
 
     /// <summary>
-    ///     Resets scroll position back to the top.
+    ///     重置滚动位置至顶部。
     /// </summary>
-    /// <remarks>
-    ///     When changing the list data, you will likely need to invoke this manually.
-    /// </remarks>
     public void ResetScroll()
     {
         scrollPosition               = 0;
@@ -225,7 +213,7 @@ public unsafe class ListNode<T, TU> : ResNode, IControllerNavigable where TU : L
     }
 
     /// <summary>
-    ///     Clears the currently selected item.
+    ///     清空当前选中项。
     /// </summary>
     public void ClearSelection()
     {
@@ -234,11 +222,13 @@ public unsafe class ListNode<T, TU> : ResNode, IControllerNavigable where TU : L
     }
 
     /// <summary>
-    ///     Updates the data being displayed.
+    ///     刷新当前可见列表项的展示数据。
     /// </summary>
     public void Update()
     {
-        NoResultsTextNodeContainer.IsVisible = !NoResultsTextNode.String.IsEmpty && OptionsList.Count is 0 && ShowNoResultsPlaceholder;
+        NoResultsTextNodeContainer.IsVisible = !NoResultsTextNode.String.IsEmpty &&
+                                               OptionsList.Count is 0            &&
+                                               ShowNoResultsPlaceholder;
 
         PopulateNodes();
 
@@ -250,11 +240,8 @@ public unsafe class ListNode<T, TU> : ResNode, IControllerNavigable where TU : L
     }
 
     /// <summary>
-    ///     Resets and rebuilds list
+    ///     重建池化列表项节点与导航节点。
     /// </summary>
-    /// <remarks>
-    ///     Use sparingly, this is an expensive operation.
-    /// </remarks>
     public void FullRebuild()
     {
         UpwardsNavNode?.Dispose();
@@ -272,8 +259,8 @@ public unsafe class ListNode<T, TU> : ResNode, IControllerNavigable where TU : L
 
         UpwardsNavNode = new ListNavNode
         {
-            Position        = new Vector2(0.0f,  0.0f),
-            Size            = new Vector2(Width, 4.0f),
+            Position        = Vector2.Zero,
+            Size            = new Vector2(Width, NAV_SENTINEL_HEIGHT),
             OnUpNavReceived = OnUpNavReceived,
             IsVisible       = NavIndex is not 0
         };
@@ -283,8 +270,8 @@ public unsafe class ListNode<T, TU> : ResNode, IControllerNavigable where TU : L
 
         DownwardsNavNode = new ListNavNode
         {
-            Position          = new Vector2(0.0f,  Height - 4.0f),
-            Size              = new Vector2(Width, 4.0f),
+            Position          = new Vector2(0,     Height - NAV_SENTINEL_HEIGHT),
+            Size              = new Vector2(Width, NAV_SENTINEL_HEIGHT),
             OnDownNavReceived = OnDownNavReceived,
             IsVisible         = NavIndex is not 0
         };
@@ -295,25 +282,26 @@ public unsafe class ListNode<T, TU> : ResNode, IControllerNavigable where TU : L
     }
 
     /// <inheritdoc />
-    protected override void OnSizeChanged()
+    public void RecalculateLayout()
     {
-        base.OnSizeChanged();
+        ScrollBarNode.Size     = new Vector2(SCROLL_BAR_WIDTH,         Height);
+        ScrollBarNode.Position = new Vector2(Width - SCROLL_BAR_WIDTH, 0);
 
-        ScrollBarNode.Size     = new Vector2(8.0f,         Height);
-        ScrollBarNode.Position = new Vector2(Width - 8.0f, 0.0f);
-
-        NoResultsTextNodeContainer.Size     = new Vector2(Width - 8.0f, Height);
+        NoResultsTextNodeContainer.Size     = new Vector2(Width - SCROLL_BAR_WIDTH, Height);
         NoResultsTextNodeContainer.Position = Vector2.Zero;
 
         NoResultsTextNode.Size     = NoResultsTextNodeContainer.Size;
         NoResultsTextNode.Position = Vector2.Zero;
 
         var newNodeCount = (int)(Height / (itemHeight + ItemSpacing));
+
         if (newNodeCount != nodeCount)
             FullRebuild();
 
+        var itemWidth = MathF.Max(0, ScrollBarNode.Bounds.Left - SCROLL_BAR_WIDTH);
+
         foreach (var node in nodeList)
-            node.Width = ScrollBarNode.Bounds.Left - 8.0f;
+            node.Width = itemWidth;
 
         UpwardsNavNode?.Width   = Width;
         DownwardsNavNode?.Width = Width;
@@ -321,19 +309,30 @@ public unsafe class ListNode<T, TU> : ResNode, IControllerNavigable where TU : L
         RecalculateScroll();
     }
 
+    /// <inheritdoc />
+    protected override void OnSizeChanged()
+    {
+        base.OnSizeChanged();
+        RecalculateLayout();
+    }
+
     private void RebuildNodeList()
     {
         nodeCount = (int)(Height / (itemHeight + ItemSpacing));
-        if (nodeCount < 1) return;
 
-        foreach (var index in Enumerable.Range(0, nodeCount))
+        if (nodeCount < 1)
+            return;
+
+        var itemWidth = MathF.Max(0, ScrollBarNode.Bounds.Left - SCROLL_BAR_WIDTH);
+
+        for (var index = 0; index < nodeCount; index++)
         {
             var node = new TU
             {
                 ReferenceData   = NodeReferenceData,
                 EnableSelection = EnableSelection,
-                Size            = new Vector2(ScrollBarNode.Bounds.Left - 8.0f, itemHeight),
-                Position        = new Vector2(0.0f,                             index * (itemHeight + ItemSpacing)),
+                Size            = new Vector2(itemWidth, itemHeight),
+                Position        = new Vector2(0,         index * (itemHeight + ItemSpacing)),
                 OnClick = clickedNode =>
                 {
                     SelectItem(((TU)clickedNode).ItemData);
@@ -357,8 +356,9 @@ public unsafe class ListNode<T, TU> : ResNode, IControllerNavigable where TU : L
     {
         var visibilityChanged = false;
 
-        foreach (var (nodeIndex, node) in nodeList.Index())
+        for (var nodeIndex = 0; nodeIndex < nodeList.Count; nodeIndex++)
         {
+            var node      = nodeList[nodeIndex];
             var dataIndex = scrollPosition + nodeIndex;
             visibilityChanged |= node.IsVisible != (dataIndex < OptionsList.Count);
 
@@ -377,16 +377,15 @@ public unsafe class ListNode<T, TU> : ResNode, IControllerNavigable where TU : L
             }
         }
 
-        if (visibilityChanged && ParentAddon is not null)
+        if (visibilityChanged &&
+            ParentAddon is not null)
             ParentAddon->UpdateCollisionNodeList(false);
     }
 
-    private void SelectItem
-    (
-        T? item
-    )
+    private void SelectItem(T? item)
     {
-        if (item is null) return;
+        if (item is null)
+            return;
 
         if (!AllowMultipleSelection)
             SelectedItems.Clear();
@@ -396,7 +395,8 @@ public unsafe class ListNode<T, TU> : ResNode, IControllerNavigable where TU : L
 
         foreach (var node in nodeList)
         {
-            if (node.ItemData is null && !AllowMultipleSelection)
+            if (node.ItemData is null &&
+                !AllowMultipleSelection)
                 node.IsSelected = false;
             else
                 node.IsSelected = SelectedItems.Any(selectedItem => node.ItemData.AreEqual(selectedItem));
@@ -411,7 +411,6 @@ public unsafe class ListNode<T, TU> : ResNode, IControllerNavigable where TU : L
             ScrollBarNode.IsEnabled      = false;
         }
 
-        // Recalculate Controller Nav
         if (NavIndex is not 0)
         {
             UpwardsNavNode?.NavIndex = NavIndex;
@@ -427,20 +426,19 @@ public unsafe class ListNode<T, TU> : ResNode, IControllerNavigable where TU : L
             DownwardsNavNode?.NavDown  = NavDown;
         }
 
-        foreach (var index in Enumerable.Range(0, nodeList.Count))
+        for (var index = 0; index < nodeList.Count; index++)
         {
-            if (NavIndex is not 0)
-            {
-                var node = nodeList[index];
+            if (NavIndex is 0)
+                continue;
 
-                // We'll allocate 4 nav slots per list item to do sub-nav via left/right.
-                if (index is 0)
-                    node.ProcessNav((index * 4) + NavIndex + 1, NavIndex, ((index + 1) * 4) + NavIndex + 1, NavLeft, NavRight);
-                else if (index == nodeCount - 1)
-                    node.ProcessNav((index * 4) + NavIndex + 1, ((index - 1) * 4) + NavIndex + 1, (nodeList.Count * 4) + NavIndex + 1, NavLeft, NavRight);
-                else
-                    node.ProcessNav((index * 4) + NavIndex + 1, ((index - 1) * 4) + NavIndex + 1, ((index + 1) * 4) + NavIndex + 1, NavLeft, NavRight);
-            }
+            var node = nodeList[index];
+
+            if (index is 0)
+                node.ProcessNav((index * 4) + NavIndex + 1, NavIndex, ((index + 1) * 4) + NavIndex + 1, NavLeft, NavRight);
+            else if (index == nodeCount - 1)
+                node.ProcessNav((index * 4) + NavIndex + 1, ((index - 1) * 4) + NavIndex + 1, (nodeList.Count * 4) + NavIndex + 1, NavLeft, NavRight);
+            else
+                node.ProcessNav((index * 4) + NavIndex + 1, ((index - 1) * 4) + NavIndex + 1, ((index + 1) * 4) + NavIndex + 1, NavLeft, NavRight);
         }
 
         var totalHeight = (int)((OptionsList.Count * (itemHeight + ItemSpacing)) + ItemSpacing);
@@ -448,10 +446,7 @@ public unsafe class ListNode<T, TU> : ResNode, IControllerNavigable where TU : L
         ScrollBarNode.ScrollPosition = (int)(scrollPosition * (itemHeight + ItemSpacing));
     }
 
-    private void OnScrollUpdate
-    (
-        int newPosition
-    )
+    private void OnScrollUpdate(int newPosition)
     {
         scrollPosition = (int)(newPosition / (itemHeight + ItemSpacing));
         PopulateNodes();
@@ -485,41 +480,51 @@ public unsafe class ListNode<T, TU> : ResNode, IControllerNavigable where TU : L
 
     private void OnUpNavReceived()
     {
-        if (scrollPosition > 0)
+        if (scrollPosition <= 0)
+            return;
+
+        UpwardsNavNode?.NavUp = 0;
+        scrollPosition--;
+        ScrollBarNode.ScrollPosition = (int)(scrollPosition * (itemHeight + ItemSpacing));
+        PopulateNodes();
+
+        if (!AllowMultipleSelection &&
+            nodeList.Count > 0)
         {
-            UpwardsNavNode?.NavUp = 0;
-            scrollPosition--;
-            ScrollBarNode.ScrollPosition = (int)(scrollPosition * (itemHeight + ItemSpacing));
-            PopulateNodes();
-
-            if (!AllowMultipleSelection)
-            {
-                var node = nodeList[0];
-                node.OnClick?.Invoke(node);
-            }
-
-            if (scrollPosition is 0)
-                UpwardsNavNode?.NavUp = NavUp;
+            var node = nodeList[0];
+            node.OnClick?.Invoke(node);
         }
+
+        if (scrollPosition is 0)
+            UpwardsNavNode?.NavUp = NavUp;
     }
 
     private void OnDownNavReceived()
     {
-        if (scrollPosition < OptionsList.Count - nodeList.Count)
+        if (scrollPosition >= OptionsList.Count - nodeList.Count)
+            return;
+
+        DownwardsNavNode?.NavDown = 0;
+        scrollPosition++;
+        ScrollBarNode.ScrollPosition = (int)(scrollPosition * (itemHeight + ItemSpacing));
+        PopulateNodes();
+
+        if (!AllowMultipleSelection &&
+            nodeList.Count > 0)
         {
-            DownwardsNavNode?.NavDown = 0;
-            scrollPosition++;
-            ScrollBarNode.ScrollPosition = (int)(scrollPosition * (itemHeight + ItemSpacing));
-            PopulateNodes();
-
-            if (!AllowMultipleSelection)
-            {
-                var node = nodeList[^1];
-                node.OnClick?.Invoke(node);
-            }
-
-            if (scrollPosition is 0)
-                DownwardsNavNode?.NavDown = NavDown;
+            var node = nodeList[^1];
+            node.OnClick?.Invoke(node);
         }
+
+        if (scrollPosition is 0)
+            DownwardsNavNode?.NavDown = NavDown;
     }
+
+    #region 常量
+
+    private const uint  NO_RESULTS_TEXT_ID  = 5494;
+    private const float SCROLL_BAR_WIDTH    = 8;
+    private const float NAV_SENTINEL_HEIGHT = 4;
+
+    #endregion
 }

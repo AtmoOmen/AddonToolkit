@@ -1,4 +1,5 @@
 using AddonToolkit.Classes;
+using AddonToolkit.Enums;
 using AddonToolkit.Interfaces;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 
@@ -9,7 +10,7 @@ namespace AddonToolkit.Nodes;
 /// </summary>
 public class WindowListItemNode : ListItemWithFocusNav<WindowListItemData>, IListItemNode
 {
-    private readonly RatioSplitNode layout;
+    private readonly FlexLayoutNode layout;
     private readonly TextNode       name;
     private readonly TextNode       title;
     private readonly TextNode       identifier;
@@ -28,35 +29,50 @@ public class WindowListItemNode : ListItemWithFocusNav<WindowListItemData>, ILis
         {
             Height      = LINE_HEIGHT,
             TextFlags   = TextFlags.Ellipsis,
-            TextColorID = 8
+            TextColorID = VISIBLE_COLOR_ID
         };
         title = new TextNode
         {
             Height      = LINE_HEIGHT,
             TextFlags   = TextFlags.Ellipsis,
             FontSize    = 12,
-            TextColorID = 3
+            TextColorID = HIDDEN_COLOR_ID
         };
         identifier = new TextNode
         {
             TextFlags     = TextFlags.Ellipsis,
             AlignmentType = AlignmentType.Right,
-            TextColorID   = 3
+            TextColorID   = HIDDEN_COLOR_ID
         };
-        layout = new RatioSplitNode
+
+        var infoColumn = new FlexLayoutNode
         {
-            Ratios         = CONTENT_RATIOS,
-            ShowSeparators = false,
-            InitialNodes =
-            [
-                new VerticalListNode
-                {
-                    FitWidth     = true,
-                    InitialNodes = [name, title]
-                },
-                identifier
-            ]
+            Orientation  = LayoutOrientation.Vertical,
+            CrossAlign   = LayoutAlignment.Stretch,
+            InitialNodes = [name, title]
         };
+
+        layout = new FlexLayoutNode
+        {
+            Orientation = LayoutOrientation.Horizontal,
+            CrossAlign  = LayoutAlignment.Stretch
+        };
+        layout.AddNode
+        (
+            infoColumn,
+            new LayoutItemOptions
+            {
+                Width = LayoutLength.Weight(NAME_RATIO)
+            }
+        );
+        layout.AddNode
+        (
+            identifier,
+            new LayoutItemOptions
+            {
+                Width = LayoutLength.Weight(ID_RATIO)
+            }
+        );
         layout.AttachNode(this);
     }
 
@@ -84,8 +100,8 @@ public class WindowListItemNode : ListItemWithFocusNav<WindowListItemData>, ILis
     private const float LINE_HEIGHT      = 16;
     private const uint  VISIBLE_COLOR_ID = 8;
     private const uint  HIDDEN_COLOR_ID  = 3;
-
-    private static readonly float[] CONTENT_RATIOS = [9, 1];
+    private const float NAME_RATIO       = 9;
+    private const float ID_RATIO         = 1;
 
     #endregion
 }

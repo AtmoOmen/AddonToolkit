@@ -109,9 +109,10 @@ public unsafe class DropDownNode<T> : SimpleComponentNode
         };
         PopupScrollbarNode.AttachNode(PopupContainerNode);
 
-        PopupButtonListNode = new VerticalListNode
+        PopupButtonListNode = new FlexLayoutNode
         {
-            FitWidth = true
+            Orientation = LayoutOrientation.Vertical,
+            CrossAlign  = LayoutAlignment.Stretch
         };
         PopupButtonListNode.AttachNode(PopupContainerNode);
 
@@ -308,7 +309,7 @@ public unsafe class DropDownNode<T> : SimpleComponentNode
     private SimpleComponentNode PopupContainerNode  { get; }
     private SimpleNineGridNode  PopupBackgroundNode { get; }
     private ScrollBarNode       PopupScrollbarNode  { get; }
-    private VerticalListNode    PopupButtonListNode { get; }
+    private FlexLayoutNode      PopupButtonListNode { get; }
 
     /// <summary>
     ///     Selects the option at the specified index.

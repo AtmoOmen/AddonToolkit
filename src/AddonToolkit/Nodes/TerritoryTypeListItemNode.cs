@@ -1,4 +1,5 @@
 using System.Numerics;
+using AddonToolkit.Classes;
 using AddonToolkit.Enums;
 using AddonToolkit.Interfaces;
 using AddonToolkit.Nodes.Simplified;
@@ -12,11 +13,11 @@ namespace AddonToolkit.Nodes;
 /// </summary>
 public class TerritoryTypeListItemNode : ListItemWithFocusNav<TerritoryType>, IListItemNode
 {
-    private readonly HorizontalListNode layout;
-    private readonly SimpleImageNode    image;
-    private readonly TextNode           name;
-    private readonly TextNode           description;
-    private readonly TextNode           identifier;
+    private readonly FlexLayoutNode  layout;
+    private readonly SimpleImageNode image;
+    private readonly TextNode        name;
+    private readonly TextNode        description;
+    private readonly TextNode        identifier;
 
     /// <summary>
     ///     获取包含区域加载图的列表项高度。
@@ -53,30 +54,37 @@ public class TerritoryTypeListItemNode : ListItemWithFocusNav<TerritoryType>, IL
             AlignmentType = AlignmentType.Right,
             TextColorID   = 3
         };
-        layout = new HorizontalListNode
+
+        var infoColumn = new FlexLayoutNode
         {
-            FitHeight   = true,
-            ItemSpacing = CONTENT_SPACING,
-            InitialNodes =
-            [
-                image,
-                new RatioSplitNode
-                {
-                    LayoutFill     = LayoutFill.Horizontal,
-                    Ratios         = CONTENT_RATIOS,
-                    ShowSeparators = false,
-                    InitialNodes =
-                    [
-                        new VerticalListNode
-                        {
-                            FitWidth     = true,
-                            InitialNodes = [name, description]
-                        },
-                        identifier
-                    ]
-                }
-            ]
+            Orientation  = LayoutOrientation.Vertical,
+            CrossAlign   = LayoutAlignment.Stretch,
+            InitialNodes = [name, description]
         };
+
+        layout = new FlexLayoutNode
+        {
+            Orientation = LayoutOrientation.Horizontal,
+            CrossAlign  = LayoutAlignment.Stretch,
+            ItemSpacing = CONTENT_SPACING
+        };
+        layout.AddNode(image);
+        layout.AddNode
+        (
+            infoColumn,
+            new LayoutItemOptions
+            {
+                Width = LayoutLength.Weight(NAME_RATIO)
+            }
+        );
+        layout.AddNode
+        (
+            identifier,
+            new LayoutItemOptions
+            {
+                Width = LayoutLength.Weight(ID_RATIO)
+            }
+        );
         layout.AttachNode(this);
     }
 
@@ -92,13 +100,13 @@ public class TerritoryTypeListItemNode : ListItemWithFocusNav<TerritoryType>, IL
     {
         var fileName = itemData.LoadingImage.ValueNullable?.FileName.ToString();
         image.IsVisible = !string.IsNullOrEmpty(fileName);
+
         if (image.IsVisible)
             image.LoadTexture($"ui/loadingimage/{fileName}_hr1.tex");
 
         name.String        = itemData.PlaceName.ValueNullable?.Name.ToString()              ?? string.Empty;
         description.String = itemData.ContentFinderCondition.ValueNullable?.Name.ToString() ?? string.Empty;
         identifier.String  = itemData.RowId.ToString();
-        layout.RecalculateLayout();
     }
 
     #region 常量
@@ -107,8 +115,8 @@ public class TerritoryTypeListItemNode : ListItemWithFocusNav<TerritoryType>, IL
     private const float LINE_HEIGHT     = 32;
     private const float IMAGE_WIDTH     = 112;
     private const float CONTENT_SPACING = 8;
-
-    private static readonly float[] CONTENT_RATIOS = [9, 1];
+    private const float NAME_RATIO      = 9;
+    private const float ID_RATIO        = 1;
 
     #endregion
 }

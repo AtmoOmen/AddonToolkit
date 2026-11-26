@@ -34,7 +34,7 @@ public abstract unsafe partial class NodeBase : IDisposable
     /// <summary>
     ///     Indicates whether this instance has been disposed or is in the process of being disposed.
     /// </summary>
-    protected bool IsDisposed => disposeState is not DisposeState.Alive;
+    protected internal bool IsDisposed => disposeState is not DisposeState.Alive;
 
     public abstract AtkResNode* ResNode { get; }
 

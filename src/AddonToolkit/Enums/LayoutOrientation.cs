@@ -1,19 +1,17 @@
-using AddonToolkit.Nodes;
-
 namespace AddonToolkit.Enums;
 
 /// <summary>
-///     Enum definition for layout orientation used for <see cref="ListBoxNode" />
+///     布局排列的主轴方向。
 /// </summary>
 public enum LayoutOrientation
 {
     /// <summary>
-    ///     Vertical
+    ///     垂直排列。
     /// </summary>
     Vertical,
 
     /// <summary>
-    ///     Horizontal
+    ///     水平排列。
     /// </summary>
     Horizontal
 }

@@ -1,8 +1,9 @@
 using System.Numerics;
-using FFXIVClientStructs.FFXIV.Component.GUI;
+using AddonToolkit.Classes;
 using AddonToolkit.Enums;
 using AddonToolkit.Nodes.Simplified;
 using AddonToolkit.Timelines;
+using FFXIVClientStructs.FFXIV.Component.GUI;
 
 namespace AddonToolkit.Nodes;
 
@@ -12,7 +13,7 @@ public abstract unsafe class ButtonListNode<T> : ButtonListNode
 {
     public NineGridNode BackgroundNode { get; }
 
-    public ScrollingNode<VerticalListNode> ScrollingListNode { get; }
+    public ScrollingNode<FlexLayoutNode> ScrollingListNode { get; }
 
     public T? SelectedOption { get; set; }
 
@@ -106,13 +107,14 @@ public abstract unsafe class ButtonListNode<T> : ButtonListNode
         };
         BackgroundNode.AttachNode(this);
 
-        ScrollingListNode = new ScrollingNode<VerticalListNode>
+        ScrollingListNode = new ScrollingNode<FlexLayoutNode>
         {
             ContentNode =
             {
-                FirstItemSpacing = 2.0f,
-                ItemSpacing      = 3.0f,
-                FitContents      = true
+                Orientation = LayoutOrientation.Vertical,
+                Padding     = LayoutEdges.FromTop(2),
+                ItemSpacing = 3,
+                AutoSize    = LayoutAutoSize.Height
             },
             AutoHideScrollBar = true
         };

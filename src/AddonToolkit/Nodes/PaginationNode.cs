@@ -1,7 +1,8 @@
 using System.Numerics;
+using AddonToolkit.Enums;
+using AddonToolkit.Nodes.Simplified;
 using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using AddonToolkit.Nodes.Simplified;
 using OmenTools.Extensions;
 
 namespace AddonToolkit.Nodes;
@@ -44,13 +45,14 @@ public sealed class PaginationNode : SimpleComponentNode
         NextPageButtonNode.ImageNode.ImageNodeFlags = ImageNodeFlags.FlipH;
         NextPageButtonNode.OnClick                  = () => OnNextPage?.Invoke();
 
-        LayoutNode = new HorizontalListNode
+        LayoutNode = new FlexLayoutNode
         {
-            ItemSpacing       = BUTTON_SPACING,
-            Height            = BUTTON_HEIGHT,
-            FitToContentWidth = true
+            Orientation = LayoutOrientation.Horizontal,
+            ItemSpacing = BUTTON_SPACING,
+            Height      = BUTTON_HEIGHT,
+            AutoSize    = LayoutAutoSize.Width
         };
-        LayoutNode.AddNode([PreviousPageButtonNode, IndicatorTextNode, NextPageButtonNode]);
+        LayoutNode.AddNodes([PreviousPageButtonNode, IndicatorTextNode, NextPageButtonNode]);
         LayoutNode.AttachNode(this);
 
         UpdateLayout();
@@ -62,7 +64,7 @@ public sealed class PaginationNode : SimpleComponentNode
 
     public TextureButtonNode NextPageButtonNode { get; }
 
-    public HorizontalListNode LayoutNode { get; }
+    public FlexLayoutNode LayoutNode { get; }
 
     public Action? OnPreviousPage { get; set; }
 

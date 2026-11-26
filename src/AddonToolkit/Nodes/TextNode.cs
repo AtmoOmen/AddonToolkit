@@ -2,7 +2,6 @@ using System.Numerics;
 using Dalamud.Utility;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.BaseTypes;
-using AddonToolkit.Enums;
 using AddonToolkit.Interfaces;
 using Lumina.Data.Parsing.Uld;
 using Lumina.Text.ReadOnly;
@@ -12,13 +11,10 @@ namespace AddonToolkit.Nodes;
 /// <summary>
 ///     Implementation of the games TextNode.
 /// </summary>
-public unsafe partial class TextNode : NodeBase<AtkTextNode>, ITextNode, ILayoutFiller
+public unsafe partial class TextNode : NodeBase<AtkTextNode>, ITextNode
 {
     private ReadOnlySeString originalString;
     private byte[]           renderedText = [];
-
-    /// <inheritdoc />
-    public LayoutFill LayoutFill { get; set; }
 
     /// <summary>
     ///     Constructs a new <see cref="TextNode" />

@@ -8,7 +8,7 @@ namespace AddonToolkit.Nodes;
 /// <summary>
 ///     仅绘制窗口背景、渐变和焦点边框，不包含标题及窗口控制按钮。
 /// </summary>
-public sealed class WindowFrameNode : LayoutListNode, ILayoutFiller
+public sealed class WindowFrameNode : ResNode, ILayoutUpdatable
 {
     private readonly WindowBackgroundTextureNode backgroundFrame;
     private readonly SimpleImageNode             backgroundGradient;
@@ -24,6 +24,7 @@ public sealed class WindowFrameNode : LayoutListNode, ILayoutFiller
             Offsets         = FRAME_OFFSETS,
             PartsRenderType = FRAME_RENDER_TYPE
         };
+        backgroundFrame.AttachNode(this);
 
         backgroundGradient = new SimpleImageNode
         {
@@ -32,18 +33,15 @@ public sealed class WindowFrameNode : LayoutListNode, ILayoutFiller
             TextureCoordinates = GRADIENT_COORDINATES,
             TextureSize        = GRADIENT_SIZE
         };
+        backgroundGradient.AttachNode(this);
 
         foregroundFrame = new WindowBackgroundTextureNode(true)
         {
             Offsets         = FRAME_OFFSETS,
             PartsRenderType = FRAME_RENDER_TYPE
         };
-
-        AddNode([backgroundFrame, backgroundGradient, foregroundFrame]);
+        foregroundFrame.AttachNode(this);
     }
-
-    /// <inheritdoc />
-    public LayoutFill LayoutFill { get; set; } = LayoutFill.Both;
 
     /// <summary>
     ///     获取或设置是否显示焦点边框，并在状态改变时发送对应回调。
@@ -53,7 +51,8 @@ public sealed class WindowFrameNode : LayoutListNode, ILayoutFiller
         get => foregroundFrame.IsVisible;
         set
         {
-            if (IsFocused == value) return;
+            if (IsFocused == value)
+                return;
 
             foregroundFrame.IsVisible = value;
 
@@ -75,7 +74,7 @@ public sealed class WindowFrameNode : LayoutListNode, ILayoutFiller
     public Action? OnUnfocused { get; set; }
 
     /// <inheritdoc />
-    protected override void OnRecalculateLayout()
+    public void RecalculateLayout()
     {
         backgroundFrame.Size        = Size;
         foregroundFrame.Size        = Size;
@@ -84,8 +83,10 @@ public sealed class WindowFrameNode : LayoutListNode, ILayoutFiller
     }
 
     /// <inheritdoc />
-    protected override void OnRecalculateNavigation()
+    protected override void OnSizeChanged()
     {
+        base.OnSizeChanged();
+        RecalculateLayout();
     }
 
     #region 常量

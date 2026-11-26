@@ -1,5 +1,7 @@
 using System.Numerics;
 using AddonToolkit.BaseTypes;
+using AddonToolkit.Classes;
+using AddonToolkit.Enums;
 using AddonToolkit.Interfaces;
 using AddonToolkit.Nodes;
 using FFXIVClientStructs.FFXIV.Component.GUI;
@@ -17,9 +19,9 @@ namespace AddonToolkit.Addons;
 public abstract class AbstractSearchAddon<T, TNode> : NativeAddon
     where TNode : ListItemNode<T>, IListItemNode, new()
 {
-    private FuzzyMatcher<T>?  matcher;
-    private VerticalListNode? layout;
-    private bool              confirmed;
+    private FuzzyMatcher<T>? matcher;
+    private FlexLayoutNode?  layout;
+    private bool             confirmed;
 
     /// <summary>
     ///     获取或设置全部候选项；窗口已创建时重新建立索引并应用当前搜索条件。
@@ -150,48 +152,49 @@ public abstract class AbstractSearchAddon<T, TNode> : NativeAddon
             NavLeft                = SEARCH_NAV_INDEX,
             NavRight               = CONFIRM_NAV_INDEX
         };
-        layout = new VerticalListNode
+        var buttonRow = new FlexLayoutNode
         {
-            FitWidth    = true,
+            Orientation = LayoutOrientation.Horizontal,
+            Height      = CONTROL_HEIGHT,
             ItemSpacing = CONTENT_SPACING,
             InitialNodes =
             [
-                SearchInputNode,
-                ResultsListNode,
-                new HorizontalListNode
+                new TextButtonNode
                 {
-                    Height      = CONTROL_HEIGHT,
-                    ItemSpacing = CONTENT_SPACING,
-                    InitialNodes =
-                    [
-                        new TextButtonNode
-                        {
-                            Size      = new Vector2(BUTTON_WIDTH, CONTROL_HEIGHT),
-                            TextId    = CONFIRM_TEXT_ID,
-                            SheetType = NodeData.SheetType.Addon,
-                            OnClick   = OnConfirmClicked,
-                            NavIndex  = CONFIRM_NAV_INDEX,
-                            NavUp     = RESULTS_NAV_INDEX,
-                            NavDown   = SEARCH_NAV_INDEX,
-                            NavLeft   = CANCEL_NAV_INDEX,
-                            NavRight  = CANCEL_NAV_INDEX
-                        },
-                        new TextButtonNode
-                        {
-                            Size      = new Vector2(BUTTON_WIDTH, CONTROL_HEIGHT),
-                            TextId    = CANCEL_TEXT_ID,
-                            SheetType = NodeData.SheetType.Addon,
-                            OnClick   = OnCancelClicked,
-                            NavIndex  = CANCEL_NAV_INDEX,
-                            NavUp     = RESULTS_NAV_INDEX,
-                            NavDown   = SEARCH_NAV_INDEX,
-                            NavLeft   = CONFIRM_NAV_INDEX,
-                            NavRight  = CONFIRM_NAV_INDEX
-                        }
-                    ]
+                    Size      = new Vector2(BUTTON_WIDTH, CONTROL_HEIGHT),
+                    TextId    = CONFIRM_TEXT_ID,
+                    SheetType = NodeData.SheetType.Addon,
+                    OnClick   = OnConfirmClicked,
+                    NavIndex  = CONFIRM_NAV_INDEX,
+                    NavUp     = RESULTS_NAV_INDEX,
+                    NavDown   = SEARCH_NAV_INDEX,
+                    NavLeft   = CANCEL_NAV_INDEX,
+                    NavRight  = CANCEL_NAV_INDEX
+                },
+                new TextButtonNode
+                {
+                    Size      = new Vector2(BUTTON_WIDTH, CONTROL_HEIGHT),
+                    TextId    = CANCEL_TEXT_ID,
+                    SheetType = NodeData.SheetType.Addon,
+                    OnClick   = OnCancelClicked,
+                    NavIndex  = CANCEL_NAV_INDEX,
+                    NavUp     = RESULTS_NAV_INDEX,
+                    NavDown   = SEARCH_NAV_INDEX,
+                    NavLeft   = CONFIRM_NAV_INDEX,
+                    NavRight  = CONFIRM_NAV_INDEX
                 }
             ]
         };
+
+        layout = new FlexLayoutNode
+        {
+            Orientation = LayoutOrientation.Vertical,
+            CrossAlign  = LayoutAlignment.Stretch,
+            ItemSpacing = CONTENT_SPACING
+        };
+        layout.AddNode(SearchInputNode);
+        layout.AddNode(ResultsListNode, LayoutItemOptions.FillHeight);
+        layout.AddNode(buttonRow);
         layout.AttachNode(this);
         WindowNode?.OnSizeUpdated += UpdateLayout;
         UpdateLayout();
@@ -220,12 +223,11 @@ public abstract class AbstractSearchAddon<T, TNode> : NativeAddon
 
     private void UpdateLayout()
     {
-        if (layout is null || ResultsListNode is null)
+        if (layout is null)
             return;
 
-        ResultsListNode.Height = Math.Max(0, ContentSize.Y - ((CONTROL_HEIGHT + CONTENT_SPACING) * 2));
-        layout.Position        = ContentStartPosition;
-        layout.Size            = ContentSize;
+        layout.Position = ContentStartPosition;
+        layout.Size     = ContentSize;
     }
 
     #region 常量

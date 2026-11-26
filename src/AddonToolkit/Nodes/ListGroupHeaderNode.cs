@@ -1,5 +1,7 @@
-using FFXIVClientStructs.FFXIV.Component.GUI;
+using AddonToolkit.Classes;
+using AddonToolkit.Enums;
 using AddonToolkit.Nodes.Simplified;
+using FFXIVClientStructs.FFXIV.Component.GUI;
 using Lumina.Text.ReadOnly;
 
 namespace AddonToolkit.Nodes;
@@ -7,29 +9,26 @@ namespace AddonToolkit.Nodes;
 /// <summary>
 ///     使用游戏原生菱形分隔条纹理的列表分组标题，按节点宽度自动调整背景和文本区域。
 /// </summary>
-public sealed class ListGroupHeaderNode : HorizontalListNode
+public sealed class ListGroupHeaderNode : OverlayLayoutNode
 {
-    private readonly SimpleNineGridNode background;
-
     /// <summary>
-    ///     创建与家具管理界面分组标题一致的节点，默认高度为24像素。
+    ///     创建与家具管理界面分组标题一致的节点，默认高度为 24 像素。
     /// </summary>
     public ListGroupHeaderNode()
     {
-        background = new()
+        var background = new SimpleNineGridNode
         {
             TexturePath        = TEXTURE_PATH,
-            TextureCoordinates = new(0f, 0f),
-            TextureSize        = new(424f, HEADER_HEIGHT),
+            TextureCoordinates = new(0, 0),
+            TextureSize        = new(424, HEADER_HEIGHT),
             LeftOffset         = 25,
             RightOffset        = 20
         };
-        background.AttachNode(this);
+        AddNode(background);
 
-        Label = new()
+        Label = new TextNode
         {
-            Height             = 21f,
-            Y                  = 1f,
+            Height             = 21,
             FontSize           = 12,
             LineSpacing        = 0,
             AlignmentType      = AlignmentType.Left,
@@ -38,10 +37,17 @@ public sealed class ListGroupHeaderNode : HorizontalListNode
             TextColorID        = HEADER_COLOR,
             TextOutlineColorID = HEADER_COLOR
         };
-        AddNode(Label);
+        AddNode
+        (
+            Label,
+            new LayoutItemOptions
+            {
+                Margin        = new LayoutEdges(22, 1, 12, 0),
+                VerticalAlign = LayoutAlignment.Start
+            }
+        );
 
-        FirstItemSpacing = 22f;
-        Size             = new(288f, HEADER_HEIGHT);
+        Size = new(288, HEADER_HEIGHT);
     }
 
     /// <summary>
@@ -62,19 +68,10 @@ public sealed class ListGroupHeaderNode : HorizontalListNode
         }
     }
 
-    /// <inheritdoc />
-    protected override void OnSizeChanged()
-    {
-        base.OnSizeChanged();
-
-        background.Size = Size;
-        Label.Width     = Math.Max(0f, Width - 34f);
-    }
-
     #region 常量
 
     private const string TEXTURE_PATH  = "ui/uld/Journal_Separator.tex";
-    private const float  HEADER_HEIGHT = 24f;
+    private const float  HEADER_HEIGHT = 24;
     private const uint   HEADER_COLOR  = 7;
 
     #endregion

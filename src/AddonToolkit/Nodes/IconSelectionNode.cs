@@ -1,4 +1,6 @@
 using System.Numerics;
+using AddonToolkit.Classes;
+using AddonToolkit.Enums;
 using AddonToolkit.Interfaces;
 
 namespace AddonToolkit.Nodes;
@@ -8,8 +10,8 @@ namespace AddonToolkit.Nodes;
 /// </summary>
 public class IconSelectionNode : ResNode, IControllerNavigable
 {
-    private readonly VerticalListNode   layout;
-    private readonly HorizontalListNode previewRow;
+    private readonly FlexLayoutNode layout;
+    private readonly FlexLayoutNode previewRow;
 
     /// <summary>
     ///     使用给定的图标编号创建预设按钮、预览和编号输入框。
@@ -17,7 +19,10 @@ public class IconSelectionNode : ResNode, IControllerNavigable
     /// <param name="iconOptions">按显示顺序排列的预设图标编号。</param>
     public IconSelectionNode(IEnumerable<uint> iconOptions)
     {
-        IconButtonListNode = new HorizontalListNode();
+        IconButtonListNode = new FlexLayoutNode
+        {
+            Orientation = LayoutOrientation.Horizontal
+        };
 
         foreach (var iconID in iconOptions)
         {
@@ -42,15 +47,19 @@ public class IconSelectionNode : ResNode, IControllerNavigable
             Max           = int.MaxValue,
             OnValueUpdate = value => SelectIcon((uint)value)
         };
-        previewRow = new HorizontalListNode
+        previewRow = new FlexLayoutNode
         {
-            FitHeight    = true,
-            ItemSpacing  = CONTENT_SPACING,
-            InitialNodes = [SelectedIconImageNode, IconIdInputNode]
+            Orientation = LayoutOrientation.Horizontal,
+            CrossAlign  = LayoutAlignment.Stretch,
+            ItemSpacing = CONTENT_SPACING
         };
-        layout = new VerticalListNode
+        previewRow.AddNode(SelectedIconImageNode);
+        previewRow.AddNode(IconIdInputNode, LayoutItemOptions.FillWidth);
+
+        layout = new FlexLayoutNode
         {
-            FitWidth     = true,
+            Orientation  = LayoutOrientation.Vertical,
+            CrossAlign   = LayoutAlignment.Stretch,
             ItemSpacing  = CONTENT_SPACING,
             InitialNodes = [IconButtonListNode, previewRow]
         };
@@ -80,7 +89,7 @@ public class IconSelectionNode : ResNode, IControllerNavigable
     /// <summary>
     ///     获取容纳预设图标按钮的水平布局。
     /// </summary>
-    public HorizontalListNode IconButtonListNode { get; }
+    public FlexLayoutNode IconButtonListNode { get; }
 
     /// <summary>
     ///     获取显示当前选中图标的预览节点。
@@ -154,10 +163,11 @@ public class IconSelectionNode : ResNode, IControllerNavigable
 
         var iconSize = Math.Max(0, (Height - CONTENT_SPACING) / 2);
         IconButtonListNode.Height = iconSize;
+
         foreach (var node in IconButtonListNode.Nodes)
             node.Size = new Vector2(iconSize);
+
         SelectedIconImageNode.Size = new Vector2(iconSize);
-        IconIdInputNode.Width      = Math.Max(0, Width - iconSize - CONTENT_SPACING);
         previewRow.Height          = iconSize;
         layout.Size                = Size;
         UpdateNavigation();

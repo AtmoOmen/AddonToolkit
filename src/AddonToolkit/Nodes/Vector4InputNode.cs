@@ -1,4 +1,5 @@
 using System.Numerics;
+using AddonToolkit.Classes;
 using AddonToolkit.Enums;
 using AddonToolkit.Interfaces;
 
@@ -9,11 +10,11 @@ namespace AddonToolkit.Nodes;
 /// </summary>
 public class Vector4InputNode : ResNode, IControllerNavigable
 {
-    private readonly HorizontalFlexNode layout;
-    private readonly Vector2InputNode   firstInputs;
-    private readonly Vector2InputNode   secondInputs;
-    private          Vector4            currentValue;
-    private          bool               updatingRange;
+    private readonly FlexLayoutNode   layout;
+    private readonly Vector2InputNode firstInputs;
+    private readonly Vector2InputNode secondInputs;
+    private          Vector4          currentValue;
+    private          bool             updatingRange;
 
     /// <summary>
     ///     创建无标签的单行四分量输入控件。
@@ -44,11 +45,13 @@ public class Vector4InputNode : ResNode, IControllerNavigable
                     };
             }
         };
-        layout = new HorizontalFlexNode
+        layout = new FlexLayoutNode
         {
-            AlignmentFlags = FlexFlags.FitHeight | FlexFlags.FitWidth,
-            InitialNodes   = [firstInputs, secondInputs]
+            Orientation = LayoutOrientation.Horizontal,
+            CrossAlign  = LayoutAlignment.Stretch
         };
+        layout.AddNode(firstInputs,  LayoutItemOptions.FillWidth);
+        layout.AddNode(secondInputs, LayoutItemOptions.FillWidth);
         layout.AttachNode(this);
         Height = CONTENT_HEIGHT;
     }

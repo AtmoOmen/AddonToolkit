@@ -1,7 +1,7 @@
 using Dalamud.Interface;
 using FFXIVClientStructs.FFXIV.Common.Math;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using AddonToolkit.Enums;
+using AddonToolkit.Interfaces;
 using Bounds = OmenTools.Info.Models.Bounds;
 using Vector2 = System.Numerics.Vector2;
 using Vector3 = System.Numerics.Vector3;
@@ -14,6 +14,8 @@ public abstract unsafe partial class NodeBase
     private bool isInsideSizeChanged;
 
     private bool? lastIsVisible;
+
+    internal bool SuppressParentLayoutNotification { get; set; }
 
     /// <summary>
     ///     Gets or sets the nodes X position relative to its parent node.
@@ -83,12 +85,16 @@ public abstract unsafe partial class NodeBase
         get => ResNode->GetWidth();
         set
         {
-            if (value < 0) return;
+            if (value < 0)
+                return;
 
-            ResNode->SetWidth((ushort)value);
+            var newWidth = (ushort)value;
 
-            if (value >= 0)
-                NotifySizeChanged();
+            if (ResNode->GetWidth() == newWidth)
+                return;
+
+            ResNode->SetWidth(newWidth);
+            NotifySizeChanged();
         }
     }
 
@@ -103,12 +109,16 @@ public abstract unsafe partial class NodeBase
         get => ResNode->GetHeight();
         set
         {
-            if (value < 0) return;
+            if (value < 0)
+                return;
 
-            ResNode->SetHeight((ushort)value);
+            var newHeight = (ushort)value;
 
-            if (value >= 0)
-                NotifySizeChanged();
+            if (ResNode->GetHeight() == newHeight)
+                return;
+
+            ResNode->SetHeight(newHeight);
+            NotifySizeChanged();
         }
     }
 
@@ -127,11 +137,16 @@ public abstract unsafe partial class NodeBase
                 value.Y < 0)
                 return;
 
-            ResNode->SetWidth((ushort)value.X);
-            ResNode->SetHeight((ushort)value.Y);
+            var newWidth  = (ushort)value.X;
+            var newHeight = (ushort)value.Y;
 
-            if (value is { X: >= 0, Y: >= 0 })
-                NotifySizeChanged();
+            if (ResNode->GetWidth()  == newWidth &&
+                ResNode->GetHeight() == newHeight)
+                return;
+
+            ResNode->SetWidth(newWidth);
+            ResNode->SetHeight(newHeight);
+            NotifySizeChanged();
         }
     }
 
@@ -153,7 +168,14 @@ public abstract unsafe partial class NodeBase
     public virtual float ScaleX
     {
         get => ResNode->GetScaleX();
-        set => ResNode->SetScaleX(value);
+        set
+        {
+            if (ResNode->GetScaleX().Equals(value))
+                return;
+
+            ResNode->SetScaleX(value);
+            NotifyParentLayoutInvalidated();
+        }
     }
 
     /// <summary>
@@ -162,7 +184,14 @@ public abstract unsafe partial class NodeBase
     public virtual float ScaleY
     {
         get => ResNode->GetScaleY();
-        set => ResNode->SetScaleY(value);
+        set
+        {
+            if (ResNode->GetScaleY().Equals(value))
+                return;
+
+            ResNode->SetScaleY(value);
+            NotifyParentLayoutInvalidated();
+        }
     }
 
     /// <summary>
@@ -171,7 +200,14 @@ public abstract unsafe partial class NodeBase
     public virtual Vector2 Scale
     {
         get => ResNode->Scale;
-        set => ResNode->Scale = value;
+        set
+        {
+            if (ResNode->Scale == value)
+                return;
+
+            ResNode->Scale = value;
+            NotifyParentLayoutInvalidated();
+        }
     }
 
     /// <summary>
@@ -239,13 +275,18 @@ public abstract unsafe partial class NodeBase
         get => ResNode->Visible;
         set
         {
+            var previousVisible = ResNode->Visible;
             ResNode->Visible = value;
 
-            if (lastIsVisible is null || lastIsVisible != value)
+            if (lastIsVisible is null ||
+                lastIsVisible != value)
             {
                 OnVisibilityToggled?.Invoke(value);
                 lastIsVisible = value;
             }
+
+            if (previousVisible != value)
+                NotifyParentLayoutInvalidated();
         }
     }
 
@@ -507,7 +548,8 @@ public abstract unsafe partial class NodeBase
 
     private void NotifySizeChanged()
     {
-        if (isInsideSizeChanged) return;
+        if (isInsideSizeChanged)
+            return;
 
         isInsideSizeChanged = true;
 
@@ -520,5 +562,17 @@ public abstract unsafe partial class NodeBase
         {
             isInsideSizeChanged = false;
         }
+
+        NotifyParentLayoutInvalidated();
+    }
+
+    internal void NotifyParentLayoutInvalidated()
+    {
+        if (SuppressParentLayoutNotification ||
+            IsDisposed)
+            return;
+
+        if (ParentNode is IChildLayoutObserver observer)
+            observer.OnChildLayoutInvalidated(this);
     }
 }

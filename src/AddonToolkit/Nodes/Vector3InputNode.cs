@@ -1,4 +1,5 @@
 using System.Numerics;
+using AddonToolkit.Classes;
 using AddonToolkit.Enums;
 using AddonToolkit.Interfaces;
 
@@ -9,8 +10,8 @@ namespace AddonToolkit.Nodes;
 /// </summary>
 public class Vector3InputNode : ResNode, IControllerNavigable
 {
-    private readonly HorizontalFlexNode layout;
-    private          Vector3            currentValue;
+    private readonly FlexLayoutNode layout;
+    private          Vector3        currentValue;
 
     /// <summary>
     ///     创建无标签的单行三分量输入控件。
@@ -29,12 +30,15 @@ public class Vector3InputNode : ResNode, IControllerNavigable
         {
             OnValueUpdate = value => Value = Value with { Z = value }
         };
-        layout = new HorizontalFlexNode
+        layout = new FlexLayoutNode
         {
-            Height         = CONTENT_HEIGHT,
-            AlignmentFlags = FlexFlags.FitHeight | FlexFlags.FitWidth,
-            InitialNodes   = [XInputNode, YInputNode, ZInputNode]
+            Orientation = LayoutOrientation.Horizontal,
+            CrossAlign  = LayoutAlignment.Stretch,
+            Height      = CONTENT_HEIGHT
         };
+        layout.AddNode(XInputNode, LayoutItemOptions.FillWidth);
+        layout.AddNode(YInputNode, LayoutItemOptions.FillWidth);
+        layout.AddNode(ZInputNode, LayoutItemOptions.FillWidth);
         layout.AttachNode(this);
         Height = CONTENT_HEIGHT;
     }

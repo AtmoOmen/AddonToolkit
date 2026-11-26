@@ -1,5 +1,4 @@
 using System.Runtime.CompilerServices;
-using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.UI;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.Enums;
@@ -12,8 +11,8 @@ namespace AddonToolkit.BaseTypes;
 public abstract unsafe partial class NodeBase
 {
     internal readonly List<NodeBase> ChildNodes = [];
-    private           NodeBase?      parentNode;
 
+    internal NodeBase?      ParentNode           { get; private set; }
     internal AtkUldManager* ParentUldManager     { get; set; }
     internal bool           SuppressNativeUpdate { get; private set; }
     public   AtkUnitBase*   ParentAddon          { get; private set; }
@@ -146,8 +145,8 @@ public abstract unsafe partial class NodeBase
 
         PerformNativeAttach(targetAddon.RootNode, targetPosition);
 
-        parentNode = targetAddon.RootNode;
-        parentNode.ChildNodes.Add(this);
+        ParentNode = targetAddon.RootNode;
+        ParentNode.ChildNodes.Add(this);
     }
 
     private void PerformManagedAttach
@@ -171,7 +170,7 @@ public abstract unsafe partial class NodeBase
                 => targetNode.ChildNodes,
 
             NodePosition.BeforeAllSiblings or NodePosition.AfterAllSiblings or NodePosition.BeforeTarget or NodePosition.AfterTarget
-                => targetNode.parentNode?.ChildNodes,
+                => targetNode.ParentNode?.ChildNodes,
 
             _ => null
         };
@@ -184,10 +183,10 @@ public abstract unsafe partial class NodeBase
 
         PerformNativeAttach(targetNode, targetPosition);
 
-        parentNode = targetPosition is NodePosition.AsFirstChild or NodePosition.AsLastChild ?
+        ParentNode = targetPosition is NodePosition.AsFirstChild or NodePosition.AsLastChild ?
                          targetNode :
-                         targetNode.parentNode;
-        parentNode?.ChildNodes.Add(this);
+                         targetNode.ParentNode;
+        ParentNode?.ChildNodes.Add(this);
     }
 
     private void PerformNativeAttach
@@ -240,7 +239,7 @@ public abstract unsafe partial class NodeBase
         UpdateParentAddon(targetNode);
         UpdateNative();
 
-        if (this is ILayoutListNode layoutNode)
+        if (this is ILayoutUpdatable layoutNode)
             layoutNode.RecalculateLayout();
     }
 
@@ -334,10 +333,10 @@ public abstract unsafe partial class NodeBase
 
     private void RemoveParentNodeReferences()
     {
-        if (parentNode is null) return;
+        if (ParentNode is null) return;
 
-        parentNode.ChildNodes.Remove(this);
-        parentNode = null;
+        ParentNode.ChildNodes.Remove(this);
+        ParentNode = null;
     }
 
     private void UpdateNative()
@@ -378,8 +377,8 @@ public abstract unsafe partial class NodeBase
         AtkResNode* node
     )
     {
-        if (parentNode is not null && parentNode.ParentAddon is not null)
-            ParentAddon = parentNode.ParentAddon;
+        if (ParentNode is not null && ParentNode.ParentAddon is not null)
+            ParentAddon = ParentNode.ParentAddon;
         else if (ParentAddon is null)
         {
             var targetParentAddon = RaptureAtkUnitManager.Instance()->GetAddonByNode(node);

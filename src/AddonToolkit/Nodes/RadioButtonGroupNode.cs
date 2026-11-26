@@ -42,20 +42,52 @@ public class RadioButtonGroupNode : ResNode, IControllerNavigable
     } = LayoutOrientation.Vertical;
 
     /// <summary>
-    ///     Gets or sets the corner from which buttons are arranged.
+    ///     获取或设置水平对齐方式。
     /// </summary>
-    public LayoutAnchor LayoutAnchor
+    public LayoutAlignment HorizontalAlign
     {
         get;
         set
         {
-            if (!Enum.IsDefined(value))
-                throw new ArgumentOutOfRangeException(nameof(value));
+            if (field == value)
+                return;
 
             field = value;
             RecalculateLayout();
         }
-    } = LayoutAnchor.TopLeft;
+    } = LayoutAlignment.Start;
+
+    /// <summary>
+    ///     获取或设置垂直对齐方式。
+    /// </summary>
+    public LayoutAlignment VerticalAlign
+    {
+        get;
+        set
+        {
+            if (field == value)
+                return;
+
+            field = value;
+            RecalculateLayout();
+        }
+    } = LayoutAlignment.Start;
+
+    /// <summary>
+    ///     获取或设置是否反向排列单选按钮。
+    /// </summary>
+    public bool Reverse
+    {
+        get;
+        set
+        {
+            if (field == value)
+                return;
+
+            field = value;
+            RecalculateLayout();
+        }
+    }
 
     /// <summary>
     ///     Gets or sets the padding applied to both sides of each axis.
@@ -452,8 +484,8 @@ public class RadioButtonGroupNode : ResNode, IControllerNavigable
             if (Size != fittedSize)
                 Size = fittedSize;
 
-            var fromRight  = LayoutAnchor is LayoutAnchor.TopRight or LayoutAnchor.BottomRight;
-            var fromBottom = LayoutAnchor is LayoutAnchor.BottomLeft or LayoutAnchor.BottomRight;
+            var fromRight  = HorizontalAlign is LayoutAlignment.End;
+            var fromBottom = VerticalAlign is LayoutAlignment.End;
             var position = new Vector2
             (
                 fromRight ?
@@ -464,9 +496,14 @@ public class RadioButtonGroupNode : ResNode, IControllerNavigable
                     Padding.Y
             );
 
-            foreach (var button in radioButtons)
+            for (var i = 0; i < radioButtons.Count; i++)
             {
-                if (!button.IsVisible) continue;
+                var button = Reverse ?
+                                 radioButtons[radioButtons.Count - 1 - i] :
+                                 radioButtons[i];
+
+                if (!button.IsVisible)
+                    continue;
 
                 var buttonSize = button.Size * button.Scale;
                 button.Position = position -
@@ -474,21 +511,21 @@ public class RadioButtonGroupNode : ResNode, IControllerNavigable
                                   (
                                       fromRight ?
                                           buttonSize.X :
-                                          0.0f,
+                                          0,
                                       fromBottom ?
                                           buttonSize.Y :
-                                          0.0f
+                                          0
                                   );
 
                 if (horizontal)
                     position.X += (fromRight ?
-                                       -1.0f :
-                                       1.0f) *
+                                       -1f :
+                                       1f) *
                                   (buttonSize.X + ItemSpacing);
                 else
                     position.Y += (fromBottom ?
-                                       -1.0f :
-                                       1.0f) *
+                                       -1f :
+                                       1f) *
                                   (buttonSize.Y + ItemSpacing);
             }
 
@@ -545,8 +582,8 @@ public class RadioButtonGroupNode : ResNode, IControllerNavigable
 
         var horizontal = LayoutOrientation is LayoutOrientation.Horizontal;
         var reversed = horizontal ?
-                           LayoutAnchor is LayoutAnchor.TopRight or LayoutAnchor.BottomRight :
-                           LayoutAnchor is LayoutAnchor.BottomLeft or LayoutAnchor.BottomRight;
+                           HorizontalAlign is LayoutAlignment.End ^ Reverse :
+                           VerticalAlign is LayoutAlignment.End   ^ Reverse;
         var visibleIndex = 0;
 
         foreach (var button in radioButtons)

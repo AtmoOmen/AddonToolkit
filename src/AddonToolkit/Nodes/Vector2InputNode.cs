@@ -1,4 +1,5 @@
 using System.Numerics;
+using AddonToolkit.Classes;
 using AddonToolkit.Enums;
 using AddonToolkit.Interfaces;
 
@@ -9,8 +10,8 @@ namespace AddonToolkit.Nodes;
 /// </summary>
 public class Vector2InputNode : ResNode, IControllerNavigable
 {
-    private readonly HorizontalFlexNode layout;
-    private          Vector2            currentValue;
+    private readonly FlexLayoutNode layout;
+    private          Vector2        currentValue;
 
     /// <summary>
     ///     创建无标签的单行双分量输入控件。
@@ -25,12 +26,14 @@ public class Vector2InputNode : ResNode, IControllerNavigable
         {
             OnValueUpdate = value => Value = Value with { Y = value }
         };
-        layout = new HorizontalFlexNode
+        layout = new FlexLayoutNode
         {
-            Height         = CONTENT_HEIGHT,
-            AlignmentFlags = FlexFlags.FitHeight | FlexFlags.FitWidth,
-            InitialNodes   = [WidthInputNode, HeightInputNode]
+            Orientation = LayoutOrientation.Horizontal,
+            CrossAlign  = LayoutAlignment.Stretch,
+            Height      = CONTENT_HEIGHT
         };
+        layout.AddNode(WidthInputNode,  LayoutItemOptions.FillWidth);
+        layout.AddNode(HeightInputNode, LayoutItemOptions.FillWidth);
         layout.AttachNode(this);
         Height = CONTENT_HEIGHT;
     }

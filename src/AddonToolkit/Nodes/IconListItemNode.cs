@@ -1,4 +1,5 @@
 using System.Numerics;
+using AddonToolkit.Classes;
 using AddonToolkit.Enums;
 using AddonToolkit.Interfaces;
 using FFXIVClientStructs.FFXIV.Component.GUI;
@@ -11,7 +12,7 @@ namespace AddonToolkit.Nodes;
 /// <typeparam name="T">列表项表示的数据类型。</typeparam>
 public abstract class IconListItemNode<T> : ListItemWithFocusNav<T>, IListItemNode
 {
-    private readonly HorizontalListNode layout;
+    private readonly FlexLayoutNode layout;
 
     protected readonly IconImageNode IconNode;
     protected readonly TextNode      LabelTextNode;
@@ -53,30 +54,43 @@ public abstract class IconListItemNode<T> : ListItemWithFocusNav<T>, IListItemNo
             TextColorID   = 3
         };
 
-        layout = new HorizontalListNode
+        var labelColumn = new FlexLayoutNode
         {
-            FitHeight   = true,
-            ItemSpacing = CONTENT_SPACING,
-            InitialNodes =
-            [
-                IconNode,
-                new RatioSplitNode
-                {
-                    LayoutFill     = LayoutFill.Horizontal,
-                    Ratios         = [NAME_RATIO, ID_RATIO],
-                    ShowSeparators = false,
-                    InitialNodes =
-                    [
-                        new VerticalListNode
-                        {
-                            FitWidth     = true,
-                            InitialNodes = [LabelTextNode, SubLabelTextNode]
-                        },
-                        IDTextNode
-                    ]
-                }
-            ]
+            Orientation  = LayoutOrientation.Vertical,
+            CrossAlign   = LayoutAlignment.Stretch,
+            InitialNodes = [LabelTextNode, SubLabelTextNode]
         };
+
+        layout = new FlexLayoutNode
+        {
+            Orientation = LayoutOrientation.Horizontal,
+            CrossAlign  = LayoutAlignment.Stretch,
+            ItemSpacing = CONTENT_SPACING
+        };
+        layout.AddNode
+        (
+            IconNode,
+            new LayoutItemOptions
+            {
+                VerticalAlign = LayoutAlignment.Center
+            }
+        );
+        layout.AddNode
+        (
+            labelColumn,
+            new LayoutItemOptions
+            {
+                Width = LayoutLength.Weight(NAME_RATIO)
+            }
+        );
+        layout.AddNode
+        (
+            IDTextNode,
+            new LayoutItemOptions
+            {
+                Width = LayoutLength.Weight(ID_RATIO)
+            }
+        );
         layout.AttachNode(this);
     }
 
