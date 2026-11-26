@@ -1,4 +1,4 @@
-﻿namespace KamiToolKit.Internal.Enums;
+namespace AddonToolkit.Internal.Enums;
 
 internal enum ControllerState
 {

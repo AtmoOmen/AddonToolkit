@@ -1,9 +1,9 @@
 using System.Diagnostics.CodeAnalysis;
 using FFXIVClientStructs.FFXIV.Client.Graphics.Kernel;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.Nodes.Simplified;
+using AddonToolkit.Nodes.Simplified;
 
-namespace KamiToolKit.Nodes;
+namespace AddonToolkit.Nodes;
 
 /// <summary>
 ///     WARNING: This is a non-owning texture image node.
@@ -12,7 +12,7 @@ namespace KamiToolKit.Nodes;
 /// <remarks>
 ///     This node is experimental, use at your own risk.
 /// </remarks>
-[Experimental("KTKExperimental_TextureImageNode")]
+[Experimental("AddonToolkitExperimental_TextureImageNode")]
 public unsafe class TextureImageNode : SimpleImageNode
 {
     /// <summary>

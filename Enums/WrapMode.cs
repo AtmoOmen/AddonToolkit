@@ -1,6 +1,6 @@
-﻿using KamiToolKit.Nodes;
+using AddonToolkit.Nodes;
 
-namespace KamiToolKit.Enums;
+namespace AddonToolkit.Enums;
 
 /// <summary>
 ///     Wrap Mode flags for <see cref="ImageNode" />

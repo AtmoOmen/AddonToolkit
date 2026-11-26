@@ -1,13 +1,13 @@
-﻿using System.Numerics;
+using System.Numerics;
 using Dalamud.Game.Addon.Events;
 using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.Internal.Classes;
-using KamiToolKit.Internal.Enums;
-using KamiToolKit.Nodes;
-using KamiToolKit.Nodes.Simplified;
+using AddonToolkit.Internal.Classes;
+using AddonToolkit.Internal.Enums;
+using AddonToolkit.Nodes;
+using AddonToolkit.Nodes.Simplified;
 
-namespace KamiToolKit.Internal.Nodes;
+namespace AddonToolkit.Internal.Nodes;
 
 internal unsafe class NodeEditOverlayNode : SimpleComponentNode
 {

@@ -1,7 +1,7 @@
-﻿using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.BaseTypes.ComponentNode;
+using FFXIVClientStructs.FFXIV.Component.GUI;
+using AddonToolkit.BaseTypes.ComponentNode;
 
-namespace KamiToolKit.Nodes;
+namespace AddonToolkit.Nodes;
 
 /// <summary>
 ///     Specialized implementation for use with <see cref="ScrollBarNode" />. Not intended for external use.

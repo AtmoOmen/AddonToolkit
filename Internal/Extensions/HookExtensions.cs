@@ -1,8 +1,8 @@
-﻿using Dalamud.Hooking;
+using Dalamud.Hooking;
 using Dalamud.Plugin.Services;
-using KamiToolKit.Internal.Classes;
+using AddonToolkit.Internal.Classes;
 
-namespace KamiToolKit.Internal.Extensions;
+namespace AddonToolkit.Internal.Extensions;
 
 /// <summary>
 ///     Extensions for making Dalamud's Hooks a little more Async Safe.

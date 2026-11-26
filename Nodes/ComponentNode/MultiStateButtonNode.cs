@@ -1,4 +1,4 @@
-namespace KamiToolKit.Nodes;
+namespace AddonToolkit.Nodes;
 
 /// <summary>
 ///     Specialization of <see cref="TextButtonNode" /> that has multiple label states.

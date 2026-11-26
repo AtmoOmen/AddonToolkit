@@ -1,11 +1,11 @@
 using System.Numerics;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.BaseTypes.ComponentNode;
-using KamiToolKit.Enums;
-using KamiToolKit.Timelines;
+using AddonToolkit.BaseTypes.ComponentNode;
+using AddonToolkit.Enums;
+using AddonToolkit.Timelines;
 using Lumina.Text.ReadOnly;
 
-namespace KamiToolKit.Nodes;
+namespace AddonToolkit.Nodes;
 
 /// <summary>
 ///     Implementation of the games IconNode and associated component.

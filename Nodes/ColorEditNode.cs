@@ -1,11 +1,11 @@
 using System.Numerics;
 using FFXIVClientStructs.FFXIV.Client.System.Input;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.Addons;
-using KamiToolKit.Nodes.Simplified;
+using AddonToolkit.Addons;
+using AddonToolkit.Nodes.Simplified;
 using Lumina.Text.ReadOnly;
 
-namespace KamiToolKit.Nodes;
+namespace AddonToolkit.Nodes;
 
 /// <summary>
 ///     A node representing a colored square, and a label, all of which are clickable to open a color picker window.

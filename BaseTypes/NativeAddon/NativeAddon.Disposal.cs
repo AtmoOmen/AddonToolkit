@@ -1,7 +1,7 @@
 using Dalamud.Plugin.Services;
-using KamiToolKit.Internal.Classes;
+using AddonToolkit.Internal.Classes;
 
-namespace KamiToolKit.BaseTypes;
+namespace AddonToolkit.BaseTypes;
 
 public partial class NativeAddon : IDisposable, IAsyncDisposable
 {

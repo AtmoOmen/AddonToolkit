@@ -5,13 +5,13 @@ using Dalamud.Utility;
 using FFXIVClientStructs.FFXIV.Client.UI.Agent;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using FFXIVClientStructs.Interop;
-using KamiToolKit.Internal.Classes;
-using KamiToolKit.Nodes;
+using AddonToolkit.Internal.Classes;
+using AddonToolkit.Nodes;
 using Lumina.Excel.Sheets;
 using Lumina.Text.ReadOnly;
 using Action = System.Action;
 
-namespace KamiToolKit.MapOverlay;
+namespace AddonToolkit.MapOverlay;
 
 /// <summary>
 ///     Inheritable node intended for use with <see cref="MapOverlayController" />.

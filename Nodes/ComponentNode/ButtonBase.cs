@@ -1,10 +1,10 @@
-﻿using System.Numerics;
+using System.Numerics;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.BaseTypes;
-using KamiToolKit.BaseTypes.ComponentNode;
-using KamiToolKit.Timelines;
+using AddonToolkit.BaseTypes;
+using AddonToolkit.BaseTypes.ComponentNode;
+using AddonToolkit.Timelines;
 
-namespace KamiToolKit.Nodes;
+namespace AddonToolkit.Nodes;
 
 /// <summary>
 ///     Implementation of the games ButtonNode and associated component.

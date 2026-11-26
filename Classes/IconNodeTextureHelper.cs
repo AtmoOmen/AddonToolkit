@@ -1,7 +1,7 @@
 using System.Numerics;
-using KamiToolKit.Nodes;
+using AddonToolkit.Nodes;
 
-namespace KamiToolKit.Classes;
+namespace AddonToolkit.Classes;
 
 /// <summary>
 ///     Helper class for loading the many parts of a IconNode. Not intended for external use.

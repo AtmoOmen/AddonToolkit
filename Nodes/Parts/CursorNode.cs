@@ -1,9 +1,9 @@
-﻿using System.Numerics;
-using KamiToolKit.Enums;
-using KamiToolKit.Nodes.Simplified;
-using KamiToolKit.Timelines;
+using System.Numerics;
+using AddonToolkit.Enums;
+using AddonToolkit.Nodes.Simplified;
+using AddonToolkit.Timelines;
 
-namespace KamiToolKit.Nodes;
+namespace AddonToolkit.Nodes;
 
 /// <summary>
 ///     Node part used for <see cref="TextInputNode" />, not intended for external use.

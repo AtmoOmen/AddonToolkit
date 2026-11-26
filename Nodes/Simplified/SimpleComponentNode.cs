@@ -1,8 +1,8 @@
-﻿using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.BaseTypes.ComponentNode;
+using FFXIVClientStructs.FFXIV.Component.GUI;
+using AddonToolkit.BaseTypes.ComponentNode;
 using Lumina.Text.ReadOnly;
 
-namespace KamiToolKit.Nodes.Simplified;
+namespace AddonToolkit.Nodes.Simplified;
 
 /// <summary>
 ///     A simplified implementation of a <see cref="ComponentNode" />

@@ -1,6 +1,6 @@
-﻿using KamiToolKit.Nodes;
+using AddonToolkit.Nodes;
 
-namespace KamiToolKit.Interfaces;
+namespace AddonToolkit.Interfaces;
 
 /// <summary>
 ///     Interface for <see cref="TreeListNode{T,TU}" />

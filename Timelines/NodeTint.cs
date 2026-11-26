@@ -1,8 +1,8 @@
-﻿using System.Numerics;
+using System.Numerics;
 using FFXIVClientStructs.FFXIV.Client.Graphics;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 
-namespace KamiToolKit.Timelines;
+namespace AddonToolkit.Timelines;
 
 /// <summary>
 ///     Conversion class used to convert between a managed object and <see cref="AtkTimelineNodeTint" />

@@ -2,13 +2,13 @@ using System.Drawing;
 using System.Numerics;
 using Dalamud.Interface;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.Classes;
-using KamiToolKit.Enums;
-using KamiToolKit.Nodes.Simplified;
-using KamiToolKit.Timelines;
+using AddonToolkit.Classes;
+using AddonToolkit.Enums;
+using AddonToolkit.Nodes.Simplified;
+using AddonToolkit.Timelines;
 using Lumina.Text.ReadOnly;
 
-namespace KamiToolKit.Nodes;
+namespace AddonToolkit.Nodes;
 
 /// <summary>
 ///     Node part used for <see cref="IconNode" />, not intended for external use.

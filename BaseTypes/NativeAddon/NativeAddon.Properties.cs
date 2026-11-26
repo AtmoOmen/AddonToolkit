@@ -1,7 +1,7 @@
 using System.Numerics;
 using Lumina.Text.ReadOnly;
 
-namespace KamiToolKit.BaseTypes;
+namespace AddonToolkit.BaseTypes;
 
 public unsafe partial class NativeAddon
 {

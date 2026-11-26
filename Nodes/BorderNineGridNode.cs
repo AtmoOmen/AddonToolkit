@@ -1,7 +1,7 @@
-﻿using System.Numerics;
-using KamiToolKit.Classes;
+using System.Numerics;
+using AddonToolkit.Classes;
 
-namespace KamiToolKit.Nodes;
+namespace AddonToolkit.Nodes;
 
 /// <summary>
 ///     A ready to use <see cref="NineGridNode" /> with the border used for the party list members.

@@ -1,7 +1,7 @@
-﻿using System.Text.RegularExpressions;
+using System.Text.RegularExpressions;
 using Lumina.Text.ReadOnly;
 
-namespace KamiToolKit.Extensions;
+namespace AddonToolkit.Extensions;
 
 /// <summary>
 ///     Extension methods for <see cref="ReadOnlySeString" />

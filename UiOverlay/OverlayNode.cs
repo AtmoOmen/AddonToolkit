@@ -1,10 +1,10 @@
 using System.Numerics;
 using FFXIVClientStructs.FFXIV.Client.UI;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.Enums;
-using KamiToolKit.Nodes;
+using AddonToolkit.Enums;
+using AddonToolkit.Nodes;
 
-namespace KamiToolKit.UiOverlay;
+namespace AddonToolkit.UiOverlay;
 
 /// <summary>
 ///     Node used in <see cref="OverlayController" /> to display ui elements in the HUD.

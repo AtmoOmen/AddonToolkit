@@ -1,11 +1,11 @@
-﻿using System.Numerics;
+using System.Numerics;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.Enums;
-using KamiToolKit.Internal.Enums;
-using KamiToolKit.Nodes;
-using KamiToolKit.Nodes.Simplified;
+using AddonToolkit.Enums;
+using AddonToolkit.Internal.Enums;
+using AddonToolkit.Nodes;
+using AddonToolkit.Nodes.Simplified;
 
-namespace KamiToolKit.Internal.Nodes;
+namespace AddonToolkit.Internal.Nodes;
 
 internal class ResizeButtonNode : SimpleComponentNode
 {

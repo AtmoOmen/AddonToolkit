@@ -3,11 +3,11 @@ using Dalamud.Game.Addon.Lifecycle.AddonArgTypes;
 using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.UI;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.Interfaces;
-using KamiToolKit.Internal.Classes;
-using KamiToolKit.UiOverlay;
+using AddonToolkit.Interfaces;
+using AddonToolkit.Internal.Classes;
+using AddonToolkit.UiOverlay;
 
-namespace KamiToolKit.Controllers;
+namespace AddonToolkit.Controllers;
 
 /// <summary>
 ///     Addon controller for dynamically managing addons, typical use case is intended to

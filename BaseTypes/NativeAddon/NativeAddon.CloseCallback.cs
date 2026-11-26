@@ -1,9 +1,9 @@
 using Dalamud.Hooking;
 using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.Internal.Classes;
+using AddonToolkit.Internal.Classes;
 
-namespace KamiToolKit.BaseTypes;
+namespace AddonToolkit.BaseTypes;
 
 public unsafe partial class NativeAddon
 {

@@ -1,6 +1,6 @@
 using FFXIVClientStructs.FFXIV.Client.UI.Misc;
 
-namespace KamiToolKit.Extensions;
+namespace AddonToolkit.Extensions;
 
 /// <summary>
 ///     Extension methods for HotbarSlot to indicate if the slot actually contains meaningful data.

@@ -1,4 +1,4 @@
-﻿namespace KamiToolKit.Internal.Extensions;
+namespace AddonToolkit.Internal.Extensions;
 
 /// <summary>
 ///     Extensions for handling IAsyncDispose a little easier.

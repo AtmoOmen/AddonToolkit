@@ -6,16 +6,16 @@ using FFXIVClientStructs.FFXIV.Client.Graphics;
 using FFXIVClientStructs.FFXIV.Client.System.Input;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using InteropGenerator.Runtime;
-using KamiToolKit.BaseTypes.ComponentNode;
-using KamiToolKit.Classes;
-using KamiToolKit.Enums;
-using KamiToolKit.Internal.Classes;
-using KamiToolKit.Nodes.Simplified;
-using KamiToolKit.Timelines;
+using AddonToolkit.BaseTypes.ComponentNode;
+using AddonToolkit.Classes;
+using AddonToolkit.Enums;
+using AddonToolkit.Internal.Classes;
+using AddonToolkit.Nodes.Simplified;
+using AddonToolkit.Timelines;
 using Lumina.Data.Parsing.Uld;
 using Lumina.Text.ReadOnly;
 
-namespace KamiToolKit.Nodes;
+namespace AddonToolkit.Nodes;
 
 /// <summary>
 ///     Implementation of the games TextInputNode and its associated component.

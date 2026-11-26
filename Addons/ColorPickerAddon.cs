@@ -1,11 +1,11 @@
 using System.Numerics;
 using Dalamud.Interface;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.BaseTypes;
-using KamiToolKit.Nodes;
+using AddonToolkit.BaseTypes;
+using AddonToolkit.Nodes;
 using Lumina.Data.Parsing.Uld;
 
-namespace KamiToolKit.Addons;
+namespace AddonToolkit.Addons;
 
 /// <summary>
 ///     Prebuilt Color Picker window with color wheel, color gradiant square, and alpha siders.

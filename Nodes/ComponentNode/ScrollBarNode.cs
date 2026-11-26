@@ -1,10 +1,10 @@
 using System.Numerics;
 using System.Runtime.InteropServices;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.BaseTypes;
-using KamiToolKit.BaseTypes.ComponentNode;
+using AddonToolkit.BaseTypes;
+using AddonToolkit.BaseTypes.ComponentNode;
 
-namespace KamiToolKit.Nodes;
+namespace AddonToolkit.Nodes;
 
 /// <summary>
 ///     Implementation of the games ScrollBarNode and associated component.

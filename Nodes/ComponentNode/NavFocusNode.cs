@@ -1,8 +1,8 @@
-﻿using FFXIVClientStructs.FFXIV.Client.System.Input;
+using FFXIVClientStructs.FFXIV.Client.System.Input;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.Nodes.Simplified;
+using AddonToolkit.Nodes.Simplified;
 
-namespace KamiToolKit.Nodes;
+namespace AddonToolkit.Nodes;
 
 /// <summary>
 ///     A basic component node with callbacks for navigation events.

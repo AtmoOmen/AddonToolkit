@@ -3,12 +3,12 @@ using System.Runtime.InteropServices;
 using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.System.Memory;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.Enums;
-using KamiToolKit.Internal.Classes;
-using KamiToolKit.Timelines;
+using AddonToolkit.Enums;
+using AddonToolkit.Internal.Classes;
+using AddonToolkit.Timelines;
 using ExpandedAtkUnitBase = FFXIVClientStructs.Expansion.FFXIV.Component.GUI.AtkUnitBase;
 
-namespace KamiToolKit.BaseTypes;
+namespace AddonToolkit.BaseTypes;
 
 public unsafe partial class NativeAddon
 {

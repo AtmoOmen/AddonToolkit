@@ -1,12 +1,12 @@
 using System.Numerics;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.BaseTypes.ComponentNode;
-using KamiToolKit.Enums;
-using KamiToolKit.Nodes.Simplified;
-using KamiToolKit.Timelines;
+using AddonToolkit.BaseTypes.ComponentNode;
+using AddonToolkit.Enums;
+using AddonToolkit.Nodes.Simplified;
+using AddonToolkit.Timelines;
 using Lumina.Text.ReadOnly;
 
-namespace KamiToolKit.Nodes;
+namespace AddonToolkit.Nodes;
 
 /// <summary>
 ///     Implementation of the games RadioButtonNode and its associated component.

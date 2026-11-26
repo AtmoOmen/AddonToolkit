@@ -5,9 +5,9 @@ using Dalamud.Interface.Textures.TextureWraps;
 using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.Graphics.Kernel;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.Internal.Classes;
+using AddonToolkit.Internal.Classes;
 
-namespace KamiToolKit.Extensions;
+namespace AddonToolkit.Extensions;
 
 /// <summary>
 ///     Extension methods for AtkUldParts and their contained Assets/Textures.

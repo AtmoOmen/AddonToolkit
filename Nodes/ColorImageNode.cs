@@ -1,8 +1,8 @@
 using System.Numerics;
 using Dalamud.Interface;
-using KamiToolKit.Nodes.Simplified;
+using AddonToolkit.Nodes.Simplified;
 
-namespace KamiToolKit.Nodes;
+namespace AddonToolkit.Nodes;
 
 /// <summary>
 ///     Specialized implementation of an <see cref="SimpleImageNode" /> that represents a single solid color.

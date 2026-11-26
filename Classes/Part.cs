@@ -1,6 +1,6 @@
-﻿using System.Numerics;
+using System.Numerics;
 
-namespace KamiToolKit.Classes;
+namespace AddonToolkit.Classes;
 
 /// <summary>
 ///     Wrapper around a AtkUldPart

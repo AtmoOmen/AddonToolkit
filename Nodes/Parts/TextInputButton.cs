@@ -1,11 +1,11 @@
-﻿using System.Drawing;
+using System.Drawing;
 using System.Numerics;
 using Dalamud.Interface;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.Nodes.Simplified;
-using KamiToolKit.Timelines;
+using AddonToolkit.Nodes.Simplified;
+using AddonToolkit.Timelines;
 
-namespace KamiToolKit.Nodes;
+namespace AddonToolkit.Nodes;
 
 /// <summary>
 ///     Specialization of a button for use in <see cref="TextInputSelectionListNode" />.

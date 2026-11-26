@@ -1,9 +1,9 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using Dalamud.Utility;
 
-namespace KamiToolKit.Internal.Extensions;
+namespace AddonToolkit.Internal.Extensions;
 
 internal static class EnumExtensions
 {
@@ -18,9 +18,9 @@ internal static class EnumExtensions
         {
             var attribute = enumValue.GetAttribute<DescriptionAttribute>();
 
-            if (KamiToolKitLibrary.ResourceManager is not null && KamiToolKitLibrary.CurrentCulture is not null)
+            if (AddonToolkitLibrary.ResourceManager is not null && AddonToolkitLibrary.CurrentCulture is not null)
             {
-                var translatedString = KamiToolKitLibrary.ResourceManager.GetString(attribute?.Description ?? string.Empty, KamiToolKitLibrary.CurrentCulture);
+                var translatedString = AddonToolkitLibrary.ResourceManager.GetString(attribute?.Description ?? string.Empty, AddonToolkitLibrary.CurrentCulture);
                 if (translatedString is not null) return translatedString;
             }
 

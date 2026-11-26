@@ -2,10 +2,10 @@ using System.Runtime.InteropServices;
 using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.System.Memory;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.Internal.Classes;
+using AddonToolkit.Internal.Classes;
 using static FFXIVClientStructs.FFXIV.Component.GUI.AtkModuleInterface;
 
-namespace KamiToolKit.Classes;
+namespace AddonToolkit.Classes;
 
 /// <summary>
 ///     Managed wrapper around a AtkEventInterface.

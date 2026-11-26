@@ -1,9 +1,9 @@
-﻿using System.Numerics;
+using System.Numerics;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.Nodes;
-using KamiToolKit.Nodes.Simplified;
+using AddonToolkit.Nodes;
+using AddonToolkit.Nodes.Simplified;
 
-namespace KamiToolKit.Internal.Nodes;
+namespace AddonToolkit.Internal.Nodes;
 
 internal class ResizeNineGridNode : SimpleComponentNode
 {

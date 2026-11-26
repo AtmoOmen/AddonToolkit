@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace KamiToolKit.Nodes;
+namespace AddonToolkit.Nodes;
 
 /// <summary>
 ///     Custom implementation of a progress bar node.

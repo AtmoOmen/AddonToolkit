@@ -1,7 +1,7 @@
 using FFXIVClientStructs.FFXIV.Client.Graphics;
-using KamiToolKit.Classes;
+using AddonToolkit.Classes;
 
-namespace KamiToolKit.BaseTypes;
+namespace AddonToolkit.BaseTypes;
 
 public abstract unsafe partial class NodeBase
 {

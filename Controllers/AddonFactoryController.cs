@@ -1,12 +1,12 @@
-﻿using System.Runtime.InteropServices;
+using System.Runtime.InteropServices;
 using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.UI;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using InteropGenerator.Runtime;
-using KamiToolKit.BaseTypes;
-using KamiToolKit.Internal.Classes;
+using AddonToolkit.BaseTypes;
+using AddonToolkit.Internal.Classes;
 
-namespace KamiToolKit.Controllers;
+namespace AddonToolkit.Controllers;
 
 /// <summary>
 ///     Controller intended to interact with the games native Addon Factory system
@@ -28,7 +28,7 @@ public class AddonFactoryController : IDisposable, IAsyncDisposable
     ///     Function to allocate the <see cref="NativeAddon" /> that will replace the named addon.
     /// </summary>
     /// <remarks>
-    ///     KamiToolKit will take ownership of the created addon.
+    ///     AddonToolkit will take ownership of the created addon.
     /// </remarks>
     public required Func<NativeAddon> CreateNativeAddonFunction { get; init; }
 

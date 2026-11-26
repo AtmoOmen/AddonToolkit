@@ -4,10 +4,10 @@ using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.System.String;
 using FFXIVClientStructs.FFXIV.Client.UI;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.Internal.Classes;
-using KamiToolKit.Nodes;
+using AddonToolkit.Internal.Classes;
+using AddonToolkit.Nodes;
 
-namespace KamiToolKit.BaseTypes;
+namespace AddonToolkit.BaseTypes;
 
 /// <summary>
 ///     Implementation of a custom native addon (AtkUnitBase).

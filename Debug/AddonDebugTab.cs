@@ -1,8 +1,8 @@
-﻿using Dalamud.Bindings.ImGui;
+using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Utility.Raii;
-using KamiToolKit.BaseTypes;
+using AddonToolkit.BaseTypes;
 
-namespace KamiToolKit.Debug;
+namespace AddonToolkit.Debug;
 
 internal static class AddonDebugTab
 {

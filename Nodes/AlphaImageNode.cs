@@ -1,7 +1,7 @@
-using KamiToolKit.Enums;
-using KamiToolKit.Internal.Classes;
+using AddonToolkit.Enums;
+using AddonToolkit.Internal.Classes;
 
-namespace KamiToolKit.Nodes;
+namespace AddonToolkit.Nodes;
 
 /// <summary>
 ///     Specialization of image node to represent the black and white grid pattern that represents alpha transparency.

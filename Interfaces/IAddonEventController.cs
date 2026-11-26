@@ -1,4 +1,4 @@
-﻿namespace KamiToolKit.Interfaces;
+namespace AddonToolkit.Interfaces;
 
 /// <summary>
 ///     Interface representing the functions expected of various AddonEvent Controllers.

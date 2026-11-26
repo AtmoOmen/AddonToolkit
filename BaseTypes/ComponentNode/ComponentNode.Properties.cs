@@ -1,10 +1,10 @@
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.Nodes;
+using AddonToolkit.Nodes;
 
-namespace KamiToolKit.BaseTypes.ComponentNode;
+namespace AddonToolkit.BaseTypes.ComponentNode;
 
 /// <summary>
-///     Abstract implementation of the base class for all component nodes use in KamiToolKit.
+///     Abstract implementation of the base class for all component nodes use in AddonToolkit.
 /// </summary>
 public abstract unsafe partial class ComponentNode
 (

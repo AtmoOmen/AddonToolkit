@@ -1,7 +1,7 @@
-using KamiToolKit.Nodes;
+using AddonToolkit.Nodes;
 using Lumina.Text.ReadOnly;
 
-namespace KamiToolKit.Classes;
+namespace AddonToolkit.Classes;
 
 /// <summary>
 ///     A collapsible section for <see cref="NestableTreeListNode{T,TU}" />, optionally containing nested child sections.

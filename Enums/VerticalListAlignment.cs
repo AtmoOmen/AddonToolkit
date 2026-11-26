@@ -1,4 +1,4 @@
-﻿namespace KamiToolKit.Enums;
+namespace AddonToolkit.Enums;
 
 /// <summary>
 ///     Which side a vertical list node should anchor nodes to.

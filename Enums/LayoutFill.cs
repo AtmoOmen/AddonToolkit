@@ -1,4 +1,4 @@
-namespace KamiToolKit.Enums;
+namespace AddonToolkit.Enums;
 
 /// <summary>
 ///     节点自动填充父布局剩余空间的方向。

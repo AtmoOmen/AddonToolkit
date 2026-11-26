@@ -1,11 +1,11 @@
 using System.Globalization;
 using System.Numerics;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.BaseTypes.ComponentNode;
-using KamiToolKit.Nodes.Simplified;
-using KamiToolKit.Timelines;
+using AddonToolkit.BaseTypes.ComponentNode;
+using AddonToolkit.Nodes.Simplified;
+using AddonToolkit.Timelines;
 
-namespace KamiToolKit.Nodes;
+namespace AddonToolkit.Nodes;
 
 /// <summary>
 ///     Implementation of the games SliderNode and associated component.

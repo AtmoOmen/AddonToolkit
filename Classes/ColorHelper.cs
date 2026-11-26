@@ -2,11 +2,11 @@ using System.Numerics;
 using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.Graphics;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.BaseTypes;
-using KamiToolKit.Internal.Classes;
-using KamiToolKit.Nodes;
+using AddonToolkit.BaseTypes;
+using AddonToolkit.Internal.Classes;
+using AddonToolkit.Nodes;
 
-namespace KamiToolKit.Classes;
+namespace AddonToolkit.Classes;
 
 /// <summary>
 ///     Helper class for getting the current themed color from the AtkUIColorHolder.

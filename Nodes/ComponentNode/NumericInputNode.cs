@@ -2,12 +2,12 @@ using System.Numerics;
 using FFXIVClientStructs.FFXIV.Client.Graphics;
 using FFXIVClientStructs.FFXIV.Client.System.String;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.BaseTypes.ComponentNode;
-using KamiToolKit.Classes;
-using KamiToolKit.Nodes.Simplified;
-using KamiToolKit.Timelines;
+using AddonToolkit.BaseTypes.ComponentNode;
+using AddonToolkit.Classes;
+using AddonToolkit.Nodes.Simplified;
+using AddonToolkit.Timelines;
 
-namespace KamiToolKit.Nodes;
+namespace AddonToolkit.Nodes;
 
 /// <summary>
 ///     Implementation of the games NumericInputNode and associated component.

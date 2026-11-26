@@ -1,8 +1,8 @@
-﻿using System.Numerics;
-using KamiToolKit.Enums;
-using KamiToolKit.Nodes.Simplified;
+using System.Numerics;
+using AddonToolkit.Enums;
+using AddonToolkit.Nodes.Simplified;
 
-namespace KamiToolKit.Nodes;
+namespace AddonToolkit.Nodes;
 
 /// <summary>
 ///     Specialization of a button that allows setting a texture part as a button.

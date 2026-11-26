@@ -1,11 +1,11 @@
 using System.Numerics;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.Classes;
-using KamiToolKit.Interfaces;
-using KamiToolKit.Timelines;
+using AddonToolkit.Classes;
+using AddonToolkit.Interfaces;
+using AddonToolkit.Timelines;
 using Lumina.Text.ReadOnly;
 
-namespace KamiToolKit.Nodes;
+namespace AddonToolkit.Nodes;
 
 /// <summary>
 ///     Custom implementation of a tab bar.

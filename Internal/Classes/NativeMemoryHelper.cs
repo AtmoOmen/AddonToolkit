@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
 using FFXIVClientStructs.FFXIV.Client.System.Memory;
 
-namespace KamiToolKit.Internal.Classes;
+namespace AddonToolkit.Internal.Classes;
 
 internal static class NativeMemoryHelper
 {

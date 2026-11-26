@@ -1,7 +1,7 @@
-﻿using Lumina.Data.Parsing.Uld;
+using Lumina.Data.Parsing.Uld;
 using Lumina.Text.ReadOnly;
 
-namespace KamiToolKit.Classes;
+namespace AddonToolkit.Classes;
 
 /// <summary>
 ///     Data entry representing a tab bar entry.

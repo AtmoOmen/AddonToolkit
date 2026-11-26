@@ -1,6 +1,6 @@
 using System.ComponentModel;
 
-namespace KamiToolKit.Enums;
+namespace AddonToolkit.Enums;
 
 /// <summary>
 ///     Anchor definitions for <see cref="Nodes.HorizontalListNode" />

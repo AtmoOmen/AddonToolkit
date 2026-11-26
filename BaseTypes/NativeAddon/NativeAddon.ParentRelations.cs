@@ -1,7 +1,7 @@
 using FFXIVClientStructs.FFXIV.Client.UI;
 using AtkUnitManager = FFXIVClientStructs.Expansion.FFXIV.Component.GUI.AtkUnitManager;
 
-namespace KamiToolKit.BaseTypes;
+namespace AddonToolkit.BaseTypes;
 
 public unsafe partial class NativeAddon
 {

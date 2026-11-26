@@ -1,6 +1,6 @@
 using FFXIVClientStructs.FFXIV.Client.Game;
 
-namespace KamiToolKit.Classes;
+namespace AddonToolkit.Classes;
 
 /// <summary>
 ///     Data object representing an item in <see cref="Inventory" /> in slot <see cref="Slot" /> for use in Item Tooltips.

@@ -1,4 +1,4 @@
-﻿namespace KamiToolKit.Enums;
+namespace AddonToolkit.Enums;
 
 /// <summary>
 ///     Enumeration of flags used for <see cref="Nodes.HorizontalFlexNode" />

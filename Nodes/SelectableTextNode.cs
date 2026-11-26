@@ -1,7 +1,7 @@
-﻿using System.Numerics;
+using System.Numerics;
 using Lumina.Text.ReadOnly;
 
-namespace KamiToolKit.Nodes;
+namespace AddonToolkit.Nodes;
 
 /// <summary>
 ///     Further specialization of <see cref="SelectableNode" /> implementing a string display.

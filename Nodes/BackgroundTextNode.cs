@@ -1,9 +1,9 @@
 using System.Numerics;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.Nodes.Simplified;
+using AddonToolkit.Nodes.Simplified;
 using Lumina.Text.ReadOnly;
 
-namespace KamiToolKit.Nodes;
+namespace AddonToolkit.Nodes;
 
 /// <summary>
 ///     Alternative to <see cref="TextNineGridNode" />, as TextNineGridNode behaves weirdly often.

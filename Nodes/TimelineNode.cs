@@ -1,7 +1,7 @@
-﻿using KamiToolKit.BaseTypes;
-using KamiToolKit.Timelines;
+using AddonToolkit.BaseTypes;
+using AddonToolkit.Timelines;
 
-namespace KamiToolKit.Nodes;
+namespace AddonToolkit.Nodes;
 
 /// <summary>
 ///     Alias for <see cref="TimelineNode{T}" /> to make it easier to find and use this node.

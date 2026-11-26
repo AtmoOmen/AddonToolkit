@@ -1,6 +1,6 @@
 using Lumina.Data.Parsing.Uld;
 
-namespace KamiToolKit.Nodes;
+namespace AddonToolkit.Nodes;
 
 /// <summary>
 ///     Implementation of <see cref="TextInputNode" /> that defaults the <see cref="TextInputNode.PlaceholderString" />

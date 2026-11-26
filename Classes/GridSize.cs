@@ -1,6 +1,6 @@
-﻿using KamiToolKit.Nodes;
+using AddonToolkit.Nodes;
 
-namespace KamiToolKit.Classes;
+namespace AddonToolkit.Classes;
 
 /// <summary>
 ///     Helper record for use with <see cref="GridNode" /> to set the grids size.

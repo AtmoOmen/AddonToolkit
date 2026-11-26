@@ -1,8 +1,8 @@
 using FFXIVClientStructs.FFXIV.Client.Graphics;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.Classes;
+using AddonToolkit.Classes;
 
-namespace KamiToolKit.Nodes;
+namespace AddonToolkit.Nodes;
 
 public unsafe partial class TextNode
 {

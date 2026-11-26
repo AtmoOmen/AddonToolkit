@@ -1,6 +1,6 @@
-﻿using Dalamud.Plugin.Services;
+using Dalamud.Plugin.Services;
 
-namespace KamiToolKit.Internal.Classes;
+namespace AddonToolkit.Internal.Classes;
 
 /// <summary>
 ///     Extension provider for IDalamudService, to add a .Get() method to get an instance of any dalamud service directly
@@ -27,7 +27,7 @@ internal static class ServiceExtension
     /// </summary>
     private static class ServiceInstance<T> where T : class, IDalamudService
     {
-        public static T? Instance => field ??= KamiToolKitLibrary.PluginInterface.GetService(typeof(T)) as T;
+        public static T? Instance => field ??= AddonToolkitLibrary.PluginInterface.GetService(typeof(T)) as T;
     }
 }
 
@@ -41,5 +41,5 @@ internal class Services
 
     private static string GetAssetDirectoryPath()
         => Path.Combine
-            (KamiToolKitLibrary.PluginInterface.AssemblyLocation.DirectoryName ?? throw new Exception("Directory from Dalamud is Invalid Somehow"), "Assets");
+            (AddonToolkitLibrary.PluginInterface.AssemblyLocation.DirectoryName ?? throw new Exception("Directory from Dalamud is Invalid Somehow"), "Assets");
 }

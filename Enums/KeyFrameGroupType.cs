@@ -1,4 +1,4 @@
-﻿namespace KamiToolKit.Enums;
+namespace AddonToolkit.Enums;
 
 /// <summary>
 ///     Enumeration for key frame group types,

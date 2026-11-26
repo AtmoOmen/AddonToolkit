@@ -1,8 +1,8 @@
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.BaseTypes;
-using KamiToolKit.Classes;
+using AddonToolkit.BaseTypes;
+using AddonToolkit.Classes;
 
-namespace KamiToolKit.Nodes;
+namespace AddonToolkit.Nodes;
 
 /// <summary>
 ///     Implementation of the games ClippingMaskNode.

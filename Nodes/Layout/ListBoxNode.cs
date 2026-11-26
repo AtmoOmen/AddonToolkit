@@ -1,11 +1,11 @@
 using System.Numerics;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.BaseTypes;
-using KamiToolKit.BaseTypes.ComponentNode;
-using KamiToolKit.Enums;
-using KamiToolKit.Interfaces;
+using AddonToolkit.BaseTypes;
+using AddonToolkit.BaseTypes.ComponentNode;
+using AddonToolkit.Enums;
+using AddonToolkit.Interfaces;
 
-namespace KamiToolKit.Nodes;
+namespace AddonToolkit.Nodes;
 
 /// <summary>
 ///     A list layout node that allows anchoring from any corner, and allows setting a border or background color.

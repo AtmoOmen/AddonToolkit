@@ -1,7 +1,7 @@
-﻿using System.Runtime.CompilerServices;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
-namespace KamiToolKit.Internal.Classes;
+namespace AddonToolkit.Internal.Classes;
 
 internal static class GenericUtil
 {

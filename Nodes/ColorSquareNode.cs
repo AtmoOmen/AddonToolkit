@@ -1,10 +1,10 @@
 using System.Drawing;
 using System.Numerics;
 using Dalamud.Interface;
-using KamiToolKit.Enums;
-using KamiToolKit.Internal.Classes;
+using AddonToolkit.Enums;
+using AddonToolkit.Internal.Classes;
 
-namespace KamiToolKit.Nodes;
+namespace AddonToolkit.Nodes;
 
 /// <summary>
 ///     Square Image Node with Alpha background texture to represent a color.

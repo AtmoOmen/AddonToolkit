@@ -2,13 +2,13 @@ using System.Runtime.InteropServices;
 using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.System.Memory;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.Enums;
-using KamiToolKit.Internal.Classes;
+using AddonToolkit.Enums;
+using AddonToolkit.Internal.Classes;
 
-namespace KamiToolKit.BaseTypes;
+namespace AddonToolkit.BaseTypes;
 
 /// <summary>
-///     Abstract base class for all nodes used in KamiToolKit.
+///     Abstract base class for all nodes used in AddonToolkit.
 /// </summary>
 public abstract unsafe partial class NodeBase : IDisposable
 {
@@ -28,7 +28,7 @@ public abstract unsafe partial class NodeBase : IDisposable
     private AtkResNode.AtkResNodeVirtualTable* originalVirtualTable;
 
     /// <summary>
-    ///     Gets the list of all allocated nodes for this KamiToolKit instance.
+    ///     Gets the list of all allocated nodes for this AddonToolkit instance.
     /// </summary>
     internal static List<NodeBase> CreatedNodes { get; } = [];
 

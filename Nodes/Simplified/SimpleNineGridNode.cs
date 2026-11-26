@@ -1,7 +1,7 @@
-﻿using System.Numerics;
-using KamiToolKit.Classes;
+using System.Numerics;
+using AddonToolkit.Classes;
 
-namespace KamiToolKit.Nodes.Simplified;
+namespace AddonToolkit.Nodes.Simplified;
 
 /// <summary>
 ///     Simplified implementation of <see cref="NineGridNode" />

@@ -1,12 +1,12 @@
 using System.Buffers;
 using System.Numerics;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.BaseTypes;
-using KamiToolKit.BaseTypes.ComponentNode;
-using KamiToolKit.Classes;
-using KamiToolKit.Interfaces;
+using AddonToolkit.BaseTypes;
+using AddonToolkit.BaseTypes.ComponentNode;
+using AddonToolkit.Classes;
+using AddonToolkit.Interfaces;
 
-namespace KamiToolKit.Nodes;
+namespace AddonToolkit.Nodes;
 
 /// <summary>
 ///     A specialized vertical list node with features for adding nodes with specified tab values.

@@ -1,7 +1,7 @@
-﻿using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.Enums;
+using FFXIVClientStructs.FFXIV.Component.GUI;
+using AddonToolkit.Enums;
 
-namespace KamiToolKit.Internal.Classes;
+namespace AddonToolkit.Internal.Classes;
 
 internal static unsafe class NodeLinker
 {

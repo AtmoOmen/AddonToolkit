@@ -1,16 +1,16 @@
 using System.Numerics;
 using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.Classes;
-using KamiToolKit.Enums;
-using KamiToolKit.Internal.Classes;
-using KamiToolKit.Nodes.Simplified;
-using KamiToolKit.Timelines;
+using AddonToolkit.Classes;
+using AddonToolkit.Enums;
+using AddonToolkit.Internal.Classes;
+using AddonToolkit.Nodes.Simplified;
+using AddonToolkit.Timelines;
 using Lumina.Excel.Sheets;
 using Lumina.Text.ReadOnly;
 using Action = System.Action;
 
-namespace KamiToolKit.Nodes;
+namespace AddonToolkit.Nodes;
 
 /// <summary>
 ///     Custom implementation of a native DropDownNode.

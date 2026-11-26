@@ -1,28 +1,28 @@
-﻿using System.Numerics;
+using System.Numerics;
 using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.Internal.Classes;
+using AddonToolkit.Internal.Classes;
 
-namespace KamiToolKit.BaseTypes;
+namespace AddonToolkit.BaseTypes;
 
 public unsafe partial class NativeAddon
 {
     private AddonConfig LoadAddonConfig()
     {
-        if (KamiToolKitLibrary.AddonConfigFile is null)
+        if (AddonToolkitLibrary.AddonConfigFile is null)
         {
-            IPluginLog.Get().Error("Addon Config File failed to load. KamiToolKit.InitialzeAsync was not called or failed.");
+            IPluginLog.Get().Error("Addon Config File failed to load. AddonToolkit.InitialzeAsync was not called or failed.");
             return new AddonConfig();
         }
 
-        return KamiToolKitLibrary.AddonConfigFile.GetAddonConfig(InternalName);
+        return AddonToolkitLibrary.AddonConfigFile.GetAddonConfig(InternalName);
     }
 
     private void SaveAddonConfig()
     {
-        if (KamiToolKitLibrary.AddonConfigFile is null)
+        if (AddonToolkitLibrary.AddonConfigFile is null)
         {
-            IPluginLog.Get().Error("Addon Config File failed to load. KamiToolKit.InitialzeAsync was not called or failed.");
+            IPluginLog.Get().Error("Addon Config File failed to load. AddonToolkit.InitialzeAsync was not called or failed.");
             return;
         }
 
@@ -30,6 +30,6 @@ public unsafe partial class NativeAddon
         addonConfig.Position = new Vector2(InternalAddon->X, InternalAddon->Y);
         addonConfig.Scale    = InternalAddon->Scale / AtkUnitBase.GetGlobalUIScale();
 
-        Task.Run(KamiToolKitLibrary.AddonConfigFile.SaveAsync);
+        Task.Run(AddonToolkitLibrary.AddonConfigFile.SaveAsync);
     }
 }

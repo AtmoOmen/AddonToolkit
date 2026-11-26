@@ -2,14 +2,14 @@ using System.Numerics;
 using Dalamud.Plugin.Services;
 using Dalamud.Utility;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.BaseTypes;
-using KamiToolKit.Classes;
-using KamiToolKit.Enums;
-using KamiToolKit.Internal.Classes;
+using AddonToolkit.BaseTypes;
+using AddonToolkit.Classes;
+using AddonToolkit.Enums;
+using AddonToolkit.Internal.Classes;
 using Lumina.Text.Payloads;
 using Lumina.Text.ReadOnly;
 
-namespace KamiToolKit.Nodes;
+namespace AddonToolkit.Nodes;
 
 /// <summary>
 ///     Implementation of the games CounterNode.

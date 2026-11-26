@@ -1,12 +1,12 @@
 using System.Numerics;
 using Dalamud.Interface;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.Classes;
-using KamiToolKit.Enums;
-using KamiToolKit.Internal.Classes;
-using KamiToolKit.Nodes.Simplified;
+using AddonToolkit.Classes;
+using AddonToolkit.Enums;
+using AddonToolkit.Internal.Classes;
+using AddonToolkit.Nodes.Simplified;
 
-namespace KamiToolKit.Nodes;
+namespace AddonToolkit.Nodes;
 
 /// <summary>
 ///     ColorGradiant Square with color ring around it. Not intended for external use.

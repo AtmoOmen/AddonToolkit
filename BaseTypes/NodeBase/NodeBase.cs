@@ -1,12 +1,12 @@
 using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.System.Memory;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.Internal.Classes;
+using AddonToolkit.Internal.Classes;
 
-namespace KamiToolKit.BaseTypes;
+namespace AddonToolkit.BaseTypes;
 
 /// <summary>
-///     Generic Base class for all nodes used in KamiToolKit.
+///     Generic Base class for all nodes used in AddonToolkit.
 ///     This is not intended for external use. If you need base type use <see cref="NodeBase" />.
 /// </summary>
 public abstract unsafe class NodeBase<T> : NodeBase where T : unmanaged, ICreatable<T>
@@ -26,7 +26,7 @@ public abstract unsafe class NodeBase<T> : NodeBase where T : unmanaged, ICreata
         if (ResNode is null)
             throw new Exception($"Unable to allocate memory for {typeof(T)}");
 
-        KamiToolKitLibrary.AllocatedNodes?.TryAdd((nint)Node, GetType());
+        AddonToolkitLibrary.AllocatedNodes?.TryAdd((nint)Node, GetType());
 
         BuildVirtualTable();
 
@@ -74,7 +74,7 @@ public abstract unsafe class NodeBase<T> : NodeBase where T : unmanaged, ICreata
                 if (!isNativeDestructor)
                     OriginalDestroy(this, true);
 
-                KamiToolKitLibrary.AllocatedNodes?.Remove((nint)Node, out _);
+                AddonToolkitLibrary.AllocatedNodes?.Remove((nint)Node, out _);
 
                 Node = null;
             }

@@ -1,6 +1,6 @@
-﻿using KamiToolKit.Nodes;
+using AddonToolkit.Nodes;
 
-namespace KamiToolKit.Enums;
+namespace AddonToolkit.Enums;
 
 /// <summary>
 ///     Flags for enabling various <see cref="TextInputNode" /> features.

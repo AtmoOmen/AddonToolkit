@@ -1,7 +1,7 @@
-﻿using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.BaseTypes;
+using FFXIVClientStructs.FFXIV.Component.GUI;
+using AddonToolkit.BaseTypes;
 
-namespace KamiToolKit.Nodes;
+namespace AddonToolkit.Nodes;
 
 /// <summary>
 ///     Implementation of the games CollisionNode.

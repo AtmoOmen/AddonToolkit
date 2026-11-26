@@ -1,10 +1,10 @@
 using System.Numerics;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.Interfaces;
-using KamiToolKit.Internal.Classes;
+using AddonToolkit.Interfaces;
+using AddonToolkit.Internal.Classes;
 using Lumina.Data.Parsing.Uld;
 
-namespace KamiToolKit.Nodes;
+namespace AddonToolkit.Nodes;
 
 /// <summary>
 ///     A virtual list that only allocates one node per <see cref="IListItemNode.ItemHeight" />,

@@ -1,12 +1,12 @@
 using System.Numerics;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.Interfaces;
-using KamiToolKit.Internal.Classes;
-using KamiToolKit.Internal.Nodes;
+using AddonToolkit.Interfaces;
+using AddonToolkit.Internal.Classes;
+using AddonToolkit.Internal.Nodes;
 using Lumina.Data.Parsing.Uld;
 using Lumina.Text.ReadOnly;
 
-namespace KamiToolKit.Nodes;
+namespace AddonToolkit.Nodes;
 
 /// <summary>
 ///     Virtualized node representing a scrollable tree list, categories can be collapsed or uncollapsed as needed.

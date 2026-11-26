@@ -1,8 +1,8 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using Dalamud.Plugin.Services;
-using KamiToolKit.Internal.Classes;
+using AddonToolkit.Internal.Classes;
 
-namespace KamiToolKit.Extensions;
+namespace AddonToolkit.Extensions;
 
 /// <summary>
 ///     Stopwatch extension methods. For easily logging how long multiple stages take.

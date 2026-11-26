@@ -2,12 +2,12 @@ using System.Runtime.CompilerServices;
 using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.UI;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.Enums;
-using KamiToolKit.Interfaces;
-using KamiToolKit.Internal.Classes;
-using KamiToolKit.Nodes;
+using AddonToolkit.Enums;
+using AddonToolkit.Interfaces;
+using AddonToolkit.Internal.Classes;
+using AddonToolkit.Nodes;
 
-namespace KamiToolKit.BaseTypes;
+namespace AddonToolkit.BaseTypes;
 
 public abstract unsafe partial class NodeBase
 {

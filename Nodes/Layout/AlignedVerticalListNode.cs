@@ -1,6 +1,6 @@
-﻿using KamiToolKit.BaseTypes;
+using AddonToolkit.BaseTypes;
 
-namespace KamiToolKit.Nodes;
+namespace AddonToolkit.Nodes;
 
 /// <summary>
 ///     Specialization of <see cref="VerticalListNode" /> that ensures all nodes are lined up to horizontal X = 0.

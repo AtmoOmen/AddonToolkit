@@ -1,12 +1,12 @@
-﻿using System.Numerics;
+using System.Numerics;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.Classes;
-using KamiToolKit.Nodes;
-using KamiToolKit.Nodes.Simplified;
-using KamiToolKit.Timelines;
+using AddonToolkit.Classes;
+using AddonToolkit.Nodes;
+using AddonToolkit.Nodes.Simplified;
+using AddonToolkit.Timelines;
 using Lumina.Text.ReadOnly;
 
-namespace KamiToolKit.Internal.Nodes;
+namespace AddonToolkit.Internal.Nodes;
 
 /// <summary>
 ///     Node for use with <see cref="CollapsingHeaderNode" /> and <see cref="TreeListNode{T,TU}" />, to represent a

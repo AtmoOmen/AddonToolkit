@@ -1,6 +1,6 @@
-﻿using KamiToolKit.Timelines;
+using AddonToolkit.Timelines;
 
-namespace KamiToolKit.BaseTypes;
+namespace AddonToolkit.BaseTypes;
 
 public abstract unsafe partial class NodeBase
 {

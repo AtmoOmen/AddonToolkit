@@ -1,7 +1,7 @@
-﻿using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.Enums;
+using FFXIVClientStructs.FFXIV.Component.GUI;
+using AddonToolkit.Enums;
 
-namespace KamiToolKit.Timelines;
+namespace AddonToolkit.Timelines;
 
 /// <summary>
 ///     Managed adaptor for native structs. Not intended for external use.

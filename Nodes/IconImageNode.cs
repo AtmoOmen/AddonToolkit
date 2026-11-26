@@ -1,8 +1,8 @@
-﻿using System.Numerics;
-using KamiToolKit.Classes;
-using KamiToolKit.Nodes.Simplified;
+using System.Numerics;
+using AddonToolkit.Classes;
+using AddonToolkit.Nodes.Simplified;
 
-namespace KamiToolKit.Nodes;
+namespace AddonToolkit.Nodes;
 
 /// <summary>
 ///     A specialization of an ImageNode intended for displaying game icons via IconId.

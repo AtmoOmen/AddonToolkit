@@ -1,7 +1,7 @@
-﻿using System.Numerics;
+using System.Numerics;
 using FFXIVClientStructs.FFXIV.Client.Graphics;
 
-namespace KamiToolKit.Extensions;
+namespace AddonToolkit.Extensions;
 
 /// <summary>
 ///     ByteColor extension methods.

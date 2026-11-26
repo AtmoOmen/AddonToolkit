@@ -3,7 +3,7 @@ using System.Numerics;
 using Dalamud.Interface;
 using Lumina.Text.ReadOnly;
 
-namespace KamiToolKit.Nodes;
+namespace AddonToolkit.Nodes;
 
 /// <summary>
 ///     Node representing a color preview and a hex string representation of the color.

@@ -1,7 +1,7 @@
 using System.Numerics;
 using FFXIVClientStructs.FFXIV.Client.UI.Agent;
 
-namespace KamiToolKit.MapOverlay;
+namespace AddonToolkit.MapOverlay;
 
 /// <summary>
 ///     Specialized implementation of a <see cref="MapMarkerNode" /> for use in <see cref="MapOverlayController" />

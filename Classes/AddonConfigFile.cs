@@ -1,8 +1,8 @@
 using System.Text.Json;
 using Dalamud.Plugin.Services;
-using KamiToolKit.Internal.Classes;
+using AddonToolkit.Internal.Classes;
 
-namespace KamiToolKit.Classes;
+namespace AddonToolkit.Classes;
 
 /// <summary>
 ///     Data model for reading and writing addon configs to and from a single file instead of one file per addon.
@@ -39,7 +39,7 @@ internal class AddonConfigFile
     /// </summary>
     public async Task SaveAsync()
     {
-        var directory = KamiToolKitLibrary.PluginInterface.ConfigDirectory;
+        var directory = AddonToolkitLibrary.PluginInterface.ConfigDirectory;
         var fileInfo  = new FileInfo(Path.Combine(directory.FullName, "addonconfig.json"));
 
         var data = JsonSerializer.Serialize(this, SerializerOptions);
@@ -53,7 +53,7 @@ internal class AddonConfigFile
     /// <returns></returns>
     public static async Task<AddonConfigFile> LoadAsync()
     {
-        var directory = KamiToolKitLibrary.PluginInterface.ConfigDirectory;
+        var directory = AddonToolkitLibrary.PluginInterface.ConfigDirectory;
         var fileInfo  = new FileInfo(Path.Combine(directory.FullName, "addonconfig.json"));
 
         // If file doesn't exist yet, make it, and save it.
@@ -86,7 +86,7 @@ internal class AddonConfigFile
         {
 
             // We had an error, make new, and save it.
-            IPluginLog.Get().Error(e, "Exception while deserializing AddonConfig, creating new config.", "KamiToolKit");
+            IPluginLog.Get().Error(e, "Exception while deserializing AddonConfig, creating new config.", "AddonToolkit");
 
             addonConfig = new AddonConfigFile();
             await addonConfig.SaveAsync();
@@ -101,7 +101,7 @@ internal class AddonConfigFile
     /// </summary>
     public async Task TryMigrateOldConfigs()
     {
-        var configDirectory = KamiToolKitLibrary.PluginInterface.ConfigDirectory;
+        var configDirectory = AddonToolkitLibrary.PluginInterface.ConfigDirectory;
         var anyMigrated     = false;
 
         foreach (var file in configDirectory.EnumerateFiles())

@@ -1,4 +1,4 @@
-namespace KamiToolKit.Nodes;
+namespace AddonToolkit.Nodes;
 
 /// <summary>
 ///     Specialization of <see cref="DropDownNode{T}" /> for enums.

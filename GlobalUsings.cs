@@ -1,2 +1,2 @@
-global using KamiToolKit.Extensions;
-global using KamiToolKit.Internal.Extensions;
+global using AddonToolkit.Extensions;
+global using AddonToolkit.Internal.Extensions;

@@ -1,6 +1,6 @@
-﻿using KamiToolKit.BaseTypes;
+using AddonToolkit.BaseTypes;
 
-namespace KamiToolKit.Classes;
+namespace AddonToolkit.Classes;
 
 /// <summary>
 ///     Record representing a tabbed entry for use in <see cref="Nodes.TabbedVerticalListNode" />

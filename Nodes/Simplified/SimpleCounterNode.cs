@@ -1,7 +1,7 @@
-﻿using System.Numerics;
-using KamiToolKit.Classes;
+using System.Numerics;
+using AddonToolkit.Classes;
 
-namespace KamiToolKit.Nodes.Simplified;
+namespace AddonToolkit.Nodes.Simplified;
 
 /// <summary>
 ///     A simplified implementation of a <see cref="CounterNode" />, with default font set to Money font.

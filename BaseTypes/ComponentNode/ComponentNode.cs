@@ -2,13 +2,13 @@ using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.System.Memory;
 using FFXIVClientStructs.FFXIV.Client.UI;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.Internal.Classes;
-using KamiToolKit.Nodes;
+using AddonToolkit.Internal.Classes;
+using AddonToolkit.Nodes;
 
-namespace KamiToolKit.BaseTypes.ComponentNode;
+namespace AddonToolkit.BaseTypes.ComponentNode;
 
 /// <summary>
-///     Generic Implementation of the games ComponentNode as a base class for use in KTK.
+///     为 AddonToolkit 组件节点提供游戏原生组件的通用实现。
 /// </summary>
 /// <typeparam name="T">The component type</typeparam>
 /// <typeparam name="TU">The component uld data type</typeparam>

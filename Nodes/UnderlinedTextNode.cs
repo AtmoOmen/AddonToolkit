@@ -1,7 +1,7 @@
-﻿using System.Numerics;
+using System.Numerics;
 using Lumina.Text.ReadOnly;
 
-namespace KamiToolKit.Nodes;
+namespace AddonToolkit.Nodes;
 
 /// <summary>
 ///     A <see cref="TextNode" /> with a <see cref="HorizontalLineNode" /> underneath it for stylish texting.

@@ -1,12 +1,12 @@
-﻿using System.Numerics;
+using System.Numerics;
 using Dalamud.Interface.Utility.Raii;
 using Dalamud.Interface.Windowing;
 
-namespace KamiToolKit.Debug;
+namespace AddonToolkit.Debug;
 
 internal class DebugWindow : Window
 {
-    public DebugWindow() : base($"KamiToolKit Debug Window - {KamiToolKitLibrary.PluginInterface.InternalName}") =>
+    public DebugWindow() : base($"AddonToolkit Debug Window - {AddonToolkitLibrary.PluginInterface.InternalName}") =>
         SizeConstraints = new WindowSizeConstraints
         {
             MinimumSize = new Vector2(300.0f, 300.0f)

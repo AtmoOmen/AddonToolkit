@@ -2,7 +2,7 @@ using System.Numerics;
 using Dalamud.Interface.Textures.TextureWraps;
 using Lumina.Text.ReadOnly;
 
-namespace KamiToolKit.Classes;
+namespace AddonToolkit.Classes;
 
 /// <summary>
 ///     Data object representing a map marker.

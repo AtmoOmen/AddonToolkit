@@ -1,7 +1,7 @@
-﻿using System.Numerics;
-using KamiToolKit.Classes;
+using System.Numerics;
+using AddonToolkit.Classes;
 
-namespace KamiToolKit.Nodes;
+namespace AddonToolkit.Nodes;
 
 /// <summary>
 ///     Specialization of a NineGridNode for use with <see cref="WindowNode" />. Not intended for external use.

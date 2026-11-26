@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
 using FFXIVClientStructs.FFXIV.Client.System.Memory;
 
-namespace KamiToolKit.Internal.Extensions;
+namespace AddonToolkit.Internal.Extensions;
 
 internal static unsafe class MemorySpaceExtensions
 {

@@ -1,8 +1,8 @@
-﻿using System.Numerics;
-using KamiToolKit.Internal.Nodes;
+using System.Numerics;
+using AddonToolkit.Internal.Nodes;
 using Lumina.Text.ReadOnly;
 
-namespace KamiToolKit.Nodes;
+namespace AddonToolkit.Nodes;
 
 /// <summary>
 ///     Layout node representing a collapsing header that will collapse/hide its contained nodes.

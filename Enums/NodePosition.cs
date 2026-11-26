@@ -1,4 +1,4 @@
-namespace KamiToolKit.Enums;
+namespace AddonToolkit.Enums;
 
 /// <summary>
 ///     Enum representing a relative position for inserting new nodes into an existing node tree.

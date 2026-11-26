@@ -1,7 +1,7 @@
-﻿using System.Numerics;
-using KamiToolKit.Nodes.Simplified;
+using System.Numerics;
+using AddonToolkit.Nodes.Simplified;
 
-namespace KamiToolKit.Nodes;
+namespace AddonToolkit.Nodes;
 
 /// <summary>
 ///     Specialization of a NineGridNode to represent a 4px thick horizontal line.

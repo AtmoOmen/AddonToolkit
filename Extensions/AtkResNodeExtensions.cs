@@ -1,10 +1,10 @@
 using System.Numerics;
 using Dalamud.Interface;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.Classes;
-using KamiToolKit.Enums;
+using AddonToolkit.Classes;
+using AddonToolkit.Enums;
 
-namespace KamiToolKit.Extensions;
+namespace AddonToolkit.Extensions;
 
 /// <summary>
 ///     Extension methods for AtkResNode, these are very handy, highly recommend 10/10

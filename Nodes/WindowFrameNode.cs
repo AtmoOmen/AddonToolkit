@@ -1,9 +1,9 @@
 using System.Numerics;
-using KamiToolKit.Enums;
-using KamiToolKit.Interfaces;
-using KamiToolKit.Nodes.Simplified;
+using AddonToolkit.Enums;
+using AddonToolkit.Interfaces;
+using AddonToolkit.Nodes.Simplified;
 
-namespace KamiToolKit.Nodes;
+namespace AddonToolkit.Nodes;
 
 /// <summary>
 ///     仅绘制窗口背景、渐变和焦点边框，不包含标题及窗口控制按钮。

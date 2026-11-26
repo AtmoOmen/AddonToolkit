@@ -1,6 +1,6 @@
-using KamiToolKit.BaseTypes;
+using AddonToolkit.BaseTypes;
 
-namespace KamiToolKit.Interfaces;
+namespace AddonToolkit.Interfaces;
 
 /// <summary>
 ///     Interface representing the capabilities of a LayoutListNode.

@@ -1,6 +1,6 @@
-﻿using System.Numerics;
+using System.Numerics;
 
-namespace KamiToolKit.Internal.Classes;
+namespace AddonToolkit.Internal.Classes;
 
 internal class AddonConfig
 {

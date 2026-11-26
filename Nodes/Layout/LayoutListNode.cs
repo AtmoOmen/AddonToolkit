@@ -1,11 +1,11 @@
 using System.Buffers;
 using System.Numerics;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.BaseTypes;
-using KamiToolKit.Enums;
-using KamiToolKit.Interfaces;
+using AddonToolkit.BaseTypes;
+using AddonToolkit.Enums;
+using AddonToolkit.Interfaces;
 
-namespace KamiToolKit.Nodes;
+namespace AddonToolkit.Nodes;
 
 /// <summary>
 ///     Abstract base class for nodes that are intended to help with laying out other nodes.

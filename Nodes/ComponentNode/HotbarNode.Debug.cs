@@ -5,7 +5,7 @@ using Dalamud.Interface.Utility.Raii;
 using Dalamud.Interface.Windowing;
 using Dalamud.Utility;
 
-namespace KamiToolKit.Nodes;
+namespace AddonToolkit.Nodes;
 
 /// <summary>
 ///     Partial class for HotbarNode to render debug information for this slot.
@@ -25,8 +25,8 @@ public partial class HotbarNode
 
         if (windowSystem is null)
         {
-            windowSystem                                      =  new WindowSystem("KTK-HotbarNodeDebug");
-            KamiToolKitLibrary.PluginInterface.UiBuilder.Draw += windowSystem.Draw;
+            windowSystem                                       =  new WindowSystem("AddonToolkit-HotbarNodeDebug");
+            AddonToolkitLibrary.PluginInterface.UiBuilder.Draw += windowSystem.Draw;
         }
 
         refCount++;
@@ -43,7 +43,7 @@ public partial class HotbarNode
 
         if (refCount is 0 && windowSystem is not null)
         {
-            KamiToolKitLibrary.PluginInterface.UiBuilder.Draw -= windowSystem.Draw;
+            AddonToolkitLibrary.PluginInterface.UiBuilder.Draw -= windowSystem.Draw;
             windowSystem.RemoveAllWindows();
             windowSystem = null;
         }

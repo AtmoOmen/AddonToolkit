@@ -1,10 +1,10 @@
-﻿using Dalamud.Interface.Textures.TextureWraps;
+using Dalamud.Interface.Textures.TextureWraps;
 using Dalamud.Plugin.Services;
-using KamiToolKit.Classes;
-using KamiToolKit.Internal.Classes;
-using KamiToolKit.Nodes.Simplified;
+using AddonToolkit.Classes;
+using AddonToolkit.Internal.Classes;
+using AddonToolkit.Nodes.Simplified;
 
-namespace KamiToolKit.Nodes;
+namespace AddonToolkit.Nodes;
 
 /// <summary>
 ///     A simple image node that allows you to load an IDalamudTextureWrap texture into a native image node.

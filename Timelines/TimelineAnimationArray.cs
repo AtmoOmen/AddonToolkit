@@ -1,7 +1,7 @@
 using FFXIVClientStructs.FFXIV.Client.System.Memory;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 
-namespace KamiToolKit.Timelines;
+namespace AddonToolkit.Timelines;
 
 /// <summary>
 ///     Wrapper around an AtkTimelineAnimation array. Not intended for external use.

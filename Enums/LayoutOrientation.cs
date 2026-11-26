@@ -1,6 +1,6 @@
-﻿using KamiToolKit.Nodes;
+using AddonToolkit.Nodes;
 
-namespace KamiToolKit.Enums;
+namespace AddonToolkit.Enums;
 
 /// <summary>
 ///     Enum definition for layout orientation used for <see cref="ListBoxNode" />

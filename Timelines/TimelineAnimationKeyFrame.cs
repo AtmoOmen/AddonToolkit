@@ -1,9 +1,9 @@
-﻿using System.Numerics;
+using System.Numerics;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using FFXIVClientStructs.STD;
-using KamiToolKit.Enums;
+using AddonToolkit.Enums;
 
-namespace KamiToolKit.Timelines;
+namespace AddonToolkit.Timelines;
 
 /// <summary>
 ///     Adaptor class for easily setting keyframe internal values. Not intended for external use.

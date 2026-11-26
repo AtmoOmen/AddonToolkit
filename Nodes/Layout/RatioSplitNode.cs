@@ -1,6 +1,6 @@
 using System.Numerics;
 
-namespace KamiToolKit.Nodes;
+namespace AddonToolkit.Nodes;
 
 /// <summary>
 ///     根据非负权重水平分配子节点宽度，并可在相邻区域之间绘制分隔线。

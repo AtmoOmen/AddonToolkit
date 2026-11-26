@@ -5,12 +5,12 @@ using Dalamud.Game.Addon.Lifecycle.AddonArgTypes;
 using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.UI;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.BaseTypes;
-using KamiToolKit.Enums;
-using KamiToolKit.Internal.Classes;
-using KamiToolKit.Internal.Enums;
+using AddonToolkit.BaseTypes;
+using AddonToolkit.Enums;
+using AddonToolkit.Internal.Classes;
+using AddonToolkit.Internal.Enums;
 
-namespace KamiToolKit.UiOverlay;
+namespace AddonToolkit.UiOverlay;
 
 /// <summary>
 ///     Overlay controller for interacting with various overlay addons for displaying ui elements as part of the HUD.

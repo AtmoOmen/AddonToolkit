@@ -1,8 +1,8 @@
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.BaseTypes;
-using KamiToolKit.Controllers;
+using AddonToolkit.BaseTypes;
+using AddonToolkit.Controllers;
 
-namespace KamiToolKit.Internal.Classes;
+namespace AddonToolkit.Internal.Classes;
 
 /// <summary>
 ///     Records information for use with <see cref="NativeListController{T}" />.

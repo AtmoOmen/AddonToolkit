@@ -1,4 +1,4 @@
-namespace KamiToolKit.Enums;
+namespace AddonToolkit.Enums;
 
 /// <summary>
 ///     Row kinds produced while laying out a <see cref="Nodes.NestableTreeListNode{T,TU}" />.

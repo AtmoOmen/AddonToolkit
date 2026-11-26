@@ -5,11 +5,11 @@ using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.System.Memory;
 using FFXIVClientStructs.FFXIV.Client.UI;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.BaseTypes;
-using KamiToolKit.Classes;
-using KamiToolKit.Internal.Classes;
+using AddonToolkit.BaseTypes;
+using AddonToolkit.Classes;
+using AddonToolkit.Internal.Classes;
 
-namespace KamiToolKit.Controllers;
+namespace AddonToolkit.Controllers;
 
 /// <inheritdoc />
 public class NativeListController : NativeListController<AtkUnitBase, ListItemData>;

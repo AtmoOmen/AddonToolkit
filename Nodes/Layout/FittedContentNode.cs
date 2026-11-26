@@ -1,8 +1,8 @@
 using System.Numerics;
-using KamiToolKit.Enums;
-using KamiToolKit.Interfaces;
+using AddonToolkit.Enums;
+using AddonToolkit.Interfaces;
 
-namespace KamiToolKit.Nodes;
+namespace AddonToolkit.Nodes;
 
 /// <summary>
 ///     将所有子节点放置在原点，并使其尺寸与容器保持一致。

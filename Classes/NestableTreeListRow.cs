@@ -1,8 +1,8 @@
-using KamiToolKit.Enums;
-using KamiToolKit.Nodes;
+using AddonToolkit.Enums;
+using AddonToolkit.Nodes;
 using Lumina.Text.ReadOnly;
 
-namespace KamiToolKit.Classes;
+namespace AddonToolkit.Classes;
 
 /// <summary>
 ///     A single visible group or entry row for <see cref="NestableTreeListNode{T,TU}" />.

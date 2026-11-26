@@ -1,6 +1,6 @@
-﻿using System.Text;
+using System.Text;
 
-namespace KamiToolKit.Extensions;
+namespace AddonToolkit.Extensions;
 
 /// <summary>
 ///     ReadOnlySpan extensions.

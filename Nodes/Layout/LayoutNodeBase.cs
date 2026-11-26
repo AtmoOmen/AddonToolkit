@@ -1,7 +1,7 @@
 using System.Numerics;
-using KamiToolKit.Interfaces;
+using AddonToolkit.Interfaces;
 
-namespace KamiToolKit.Nodes;
+namespace AddonToolkit.Nodes;
 
 /// <summary>
 ///     提供尺寸变化检测与重入合并的布局节点基类。

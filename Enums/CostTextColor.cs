@@ -1,9 +1,9 @@
 using System.Drawing;
 using System.Numerics;
 using Dalamud.Interface;
-using KamiToolKit.Nodes;
+using AddonToolkit.Nodes;
 
-namespace KamiToolKit.Enums;
+namespace AddonToolkit.Enums;
 
 /// <summary>
 ///     Enum representing a <see cref="HotbarNode" />'s cost text color.

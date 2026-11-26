@@ -1,4 +1,4 @@
-namespace KamiToolKit.Nodes;
+namespace AddonToolkit.Nodes;
 
 /// <summary>
 ///     Abstract class for use with <see cref="TreeListNode{T,TU}" />

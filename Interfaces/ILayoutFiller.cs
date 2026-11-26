@@ -1,6 +1,6 @@
-using KamiToolKit.Enums;
+using AddonToolkit.Enums;
 
-namespace KamiToolKit.Interfaces;
+namespace AddonToolkit.Interfaces;
 
 /// <summary>
 ///     声明节点需要填充父布局剩余空间的方向。

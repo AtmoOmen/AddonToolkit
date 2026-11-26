@@ -1,7 +1,7 @@
 using System.Numerics;
-using KamiToolKit.Classes;
+using AddonToolkit.Classes;
 
-namespace KamiToolKit.Nodes;
+namespace AddonToolkit.Nodes;
 
 /// <summary>
 ///     A layout node representing a grid.

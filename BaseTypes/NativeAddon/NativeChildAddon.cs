@@ -2,12 +2,12 @@ using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.Controllers;
-using KamiToolKit.Internal.Classes;
-using KamiToolKit.Nodes;
+using AddonToolkit.Controllers;
+using AddonToolkit.Internal.Classes;
+using AddonToolkit.Nodes;
 using AtkAddonControl = FFXIVClientStructs.Expansion.FFXIV.Component.GUI.AtkAddonControl;
 
-namespace KamiToolKit.BaseTypes;
+namespace AddonToolkit.BaseTypes;
 
 /// <summary>
 ///     A native addon whose attachment and lifecycle are managed by a parent addon controller.

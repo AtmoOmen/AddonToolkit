@@ -4,14 +4,14 @@ using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.UI;
 using FFXIVClientStructs.FFXIV.Client.UI.Agent;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.Classes;
-using KamiToolKit.Controllers;
-using KamiToolKit.Enums;
-using KamiToolKit.Internal.Classes;
-using KamiToolKit.Nodes;
-using MapMarkerInfo = KamiToolKit.Classes.MapMarkerInfo;
+using AddonToolkit.Classes;
+using AddonToolkit.Controllers;
+using AddonToolkit.Enums;
+using AddonToolkit.Internal.Classes;
+using AddonToolkit.Nodes;
+using MapMarkerInfo = AddonToolkit.Classes.MapMarkerInfo;
 
-namespace KamiToolKit.MapOverlay;
+namespace AddonToolkit.MapOverlay;
 
 /// <summary>
 ///     Controller for <see cref="MapMarkerNode" />'s that are rendered over top of the games native map.

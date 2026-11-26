@@ -3,10 +3,10 @@ using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.System.Memory;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using FFXIVClientStructs.Interop;
-using KamiToolKit.BaseTypes;
-using KamiToolKit.Internal.Classes;
+using AddonToolkit.BaseTypes;
+using AddonToolkit.Internal.Classes;
 
-namespace KamiToolKit.Extensions;
+namespace AddonToolkit.Extensions;
 
 /// <summary>
 ///     Extension methods for AtkUldManager's.

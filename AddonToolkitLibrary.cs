@@ -6,19 +6,19 @@ using Dalamud.Game.Command;
 using Dalamud.Interface.Windowing;
 using Dalamud.Plugin;
 using Dalamud.Plugin.Services;
-using KamiToolKit.BaseTypes;
-using KamiToolKit.Classes;
-using KamiToolKit.Controllers;
-using KamiToolKit.Debug;
-using KamiToolKit.Internal.Classes;
+using AddonToolkit.BaseTypes;
+using AddonToolkit.Classes;
+using AddonToolkit.Controllers;
+using AddonToolkit.Debug;
+using AddonToolkit.Internal.Classes;
 using Serilog.Events;
 
-namespace KamiToolKit;
+namespace AddonToolkit;
 
 /// <summary>
-///     Primary entry point for KamiToolKit, contains initialization and disposal code.
+///     Primary entry point for AddonToolkit, contains initialization and disposal code.
 /// </summary>
-public static class KamiToolKitLibrary
+public static class AddonToolkitLibrary
 {
     private const string NodeDataShareKey = "TypeMappedCustomNodes";
 
@@ -36,13 +36,13 @@ public static class KamiToolKitLibrary
     private static DebugWindow?  debugWindow;
 
     /// <summary>
-    ///     Gets the <see cref="IDalamudPluginInterface" /> used for KamiToolKit.
+    ///     Gets the <see cref="IDalamudPluginInterface" /> used for AddonToolkit.
     ///     This can be accessed anytime after <see cref="InitializeAsync" /> has been called.
     /// </summary>
     public static IDalamudPluginInterface PluginInterface { get; private set; } = null!;
 
     /// <summary>
-    ///     Main initialization method for KamiToolKit. This method is required to be invoked before any KamiToolKit features
+    ///     Main initialization method for AddonToolkit. This method is required to be invoked before any AddonToolkit features
     ///     are used.
     ///     Failure to do so will not result in any direct warnings, but will result in undefined behavior.
     /// </summary>
@@ -61,7 +61,7 @@ public static class KamiToolKitLibrary
         // Force enable Verbose so that users are able to get advanced logging information on request.
         IPluginLog.Get().MinimumLogLevel = LogEventLevel.Verbose;
 
-        IPluginLog.Get().Info($"[KamiToolKit] 为插件“{PluginInterface.InternalName}”初始化成功。");
+        IPluginLog.Get().Info($"[AddonToolkit] 为插件“{PluginInterface.InternalName}”初始化成功。");
 
         AddonConfigFile = await LoadAddonConfigFileAsync();
 
@@ -71,7 +71,7 @@ public static class KamiToolKitLibrary
     }
 
     /// <summary>
-    ///     Sets the resource manager that KTK will use to resolve enums.
+    ///     设置 AddonToolkit 解析枚举时使用的资源管理器。
     /// </summary>
     public static void SetResourceManager
     (
@@ -80,7 +80,7 @@ public static class KamiToolKitLibrary
         ResourceManager = resourceManager;
 
     /// <summary>
-    ///     Sets the current culture that KTK will use to resolve enums.
+    ///     设置 AddonToolkit 解析枚举时使用的区域性。
     /// </summary>
     public static void SetCurrentCulture
     (
@@ -104,14 +104,14 @@ public static class KamiToolKitLibrary
     {
         debugMode = true;
 
-        debugWindowSystem = new WindowSystem($"KamiToolKit - {PluginInterface.InternalName}");
+        debugWindowSystem = new WindowSystem($"AddonToolkit - {PluginInterface.InternalName}");
 
         ICommandManager.Get().AddHandler
         (
-            $"/ktkdebug_{PluginInterface.InternalName}",
+            $"/atkdebug_{PluginInterface.InternalName}",
             new CommandInfo(CommandHandler)
             {
-                HelpMessage = "开启或关闭 KamiToolKit 调试界面。"
+                HelpMessage = "开启或关闭 AddonToolkit 调试界面。"
             }
         );
 
@@ -127,20 +127,20 @@ public static class KamiToolKitLibrary
         string arguments
     )
     {
-        if (command != $"/ktkdebug_{PluginInterface.InternalName}") return;
+        if (command != $"/atkdebug_{PluginInterface.InternalName}") return;
 
         debugWindow?.IsOpen = !debugWindow.IsOpen;
     }
 
     /// <summary>
-    ///     Disposes KamiToolKit resources.
+    ///     Disposes AddonToolkit resources.
     /// </summary>
     public static void Dispose()
     {
         if (debugMode)
         {
             PluginInterface.UiBuilder.Draw -= debugWindowSystem!.Draw;
-            ICommandManager.Get().RemoveHandler($"/ktkdebug_{PluginInterface.InternalName}");
+            ICommandManager.Get().RemoveHandler($"/atkdebug_{PluginInterface.InternalName}");
             debugWindowSystem.RemoveAllWindows();
         }
 
@@ -159,7 +159,7 @@ public static class KamiToolKitLibrary
     }
 
     /// <summary>
-    ///     Disposes KamiToolkit resources async.
+    ///     Disposes AddonToolkit resources async.
     /// </summary>
     public static async Task DisposeAsync()
     {
@@ -171,7 +171,7 @@ public static class KamiToolKitLibrary
                 if (debugMode)
                 {
                     PluginInterface.UiBuilder.Draw -= debugWindowSystem!.Draw;
-                    ICommandManager.Get().RemoveHandler($"/ktkdebug_{PluginInterface.InternalName}");
+                    ICommandManager.Get().RemoveHandler($"/atkdebug_{PluginInterface.InternalName}");
                     debugWindowSystem.RemoveAllWindows();
                 }
 

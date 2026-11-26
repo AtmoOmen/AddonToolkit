@@ -1,7 +1,7 @@
-﻿using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.Enums;
+using FFXIVClientStructs.FFXIV.Component.GUI;
+using AddonToolkit.Enums;
 
-namespace KamiToolKit.Timelines;
+namespace AddonToolkit.Timelines;
 
 /// <summary>
 ///     Represents the native data of a single keyframe and an adaptor to the native struct. Not intended for external use.

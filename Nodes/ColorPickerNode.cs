@@ -1,8 +1,8 @@
-﻿using System.Numerics;
+using System.Numerics;
 using Dalamud.Interface;
-using KamiToolKit.Internal.Classes;
+using AddonToolkit.Internal.Classes;
 
-namespace KamiToolKit.Nodes;
+namespace AddonToolkit.Nodes;
 
 /// <summary>
 ///     A Color Picker Node, includes Color Ring, Alpha Slider, and text color input.

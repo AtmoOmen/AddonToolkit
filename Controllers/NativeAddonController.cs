@@ -4,16 +4,16 @@ using Dalamud.Game.Addon.Lifecycle.AddonArgTypes;
 using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.System.Framework;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.BaseTypes;
-using KamiToolKit.Internal.Classes;
+using AddonToolkit.BaseTypes;
+using AddonToolkit.Internal.Classes;
 using AtkAddonControl = FFXIVClientStructs.Expansion.FFXIV.Component.GUI.AtkAddonControl;
 using ExpansionAtkResNode = FFXIVClientStructs.Expansion.FFXIV.Component.GUI.AtkResNode;
 using ExpansionAtkUnitBase = FFXIVClientStructs.Expansion.FFXIV.Component.GUI.AtkUnitBase;
 
-namespace KamiToolKit.Controllers;
+namespace AddonToolkit.Controllers;
 
 /// <summary>
-///     Owns a native child addon controller for a KamiToolKit parent addon.
+///     Owns a native child addon controller for a AddonToolkit parent addon.
 /// </summary>
 /// <remarks>
 ///     Each parent instance has one controller. Native operations must run on the game thread.
@@ -48,7 +48,7 @@ public class NativeAddonController : IDisposable, IAsyncDisposable
     public string ParentAddonName => Parent.InternalName;
 
     /// <summary>
-    ///     Gets the KamiToolKit addon whose lifecycle drives this controller.
+    ///     Gets the AddonToolkit addon whose lifecycle drives this controller.
     /// </summary>
     public NativeAddon Parent { get; }
 
@@ -85,7 +85,7 @@ public class NativeAddonController : IDisposable, IAsyncDisposable
     {
         ArgumentNullException.ThrowIfNull((object)parent, nameof(parent));
 
-        var controller = KamiToolKitLibrary.AddonControllers.FirstOrDefault
+        var controller = AddonToolkitLibrary.AddonControllers.FirstOrDefault
             (existing => existing.Parent == parent);
 
         return controller ??
@@ -96,7 +96,7 @@ public class NativeAddonController : IDisposable, IAsyncDisposable
     }
 
     /// <summary>
-    ///     Creates a controller for the specified KamiToolKit parent addon.
+    ///     Creates a controller for the specified AddonToolkit parent addon.
     /// </summary>
     /// <remarks>
     ///     Throws if another controller already manages that parent. Disposing this controller also disposes its registered children.
@@ -113,7 +113,7 @@ public class NativeAddonController : IDisposable, IAsyncDisposable
 
         Parent = parent;
 
-        var controllers = KamiToolKitLibrary.AddonControllers;
+        var controllers = AddonToolkitLibrary.AddonControllers;
         if (controllers.Any(controller => controller.Parent == parent))
             throw new InvalidOperationException("This parent addon already has a NativeAddonController.");
 
@@ -137,7 +137,7 @@ public class NativeAddonController : IDisposable, IAsyncDisposable
         EnsureAccess();
         isDisposed = true;
         IAddonLifecycle.Get().UnregisterListener(OnParentEvent);
-        KamiToolKitLibrary.AddonControllers.Remove(this);
+        AddonToolkitLibrary.AddonControllers.Remove(this);
 
         if (dispatchDepth != 0)
         {

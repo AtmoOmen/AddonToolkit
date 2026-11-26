@@ -1,6 +1,6 @@
-using KamiToolKit.Nodes;
+using AddonToolkit.Nodes;
 
-namespace KamiToolKit.Enums;
+namespace AddonToolkit.Enums;
 
 /// <summary>
 ///     Which background texture a <see cref="TextButtonNode" /> draws.

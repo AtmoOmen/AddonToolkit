@@ -1,6 +1,6 @@
-﻿using KamiToolKit.BaseTypes;
+using AddonToolkit.BaseTypes;
 
-namespace KamiToolKit.Enums;
+namespace AddonToolkit.Enums;
 
 /// <summary>
 ///     Enum representing which edit mode is enabled for <see cref="NodeBase{T}" />

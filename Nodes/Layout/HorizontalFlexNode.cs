@@ -1,7 +1,7 @@
-using KamiToolKit.BaseTypes.ComponentNode;
-using KamiToolKit.Enums;
+using AddonToolkit.BaseTypes.ComponentNode;
+using AddonToolkit.Enums;
 
-namespace KamiToolKit.Nodes;
+namespace AddonToolkit.Nodes;
 
 /// <summary>
 ///     A horizontal <see cref="LayoutListNode" /> that will evenly divide its area among its children nodes.

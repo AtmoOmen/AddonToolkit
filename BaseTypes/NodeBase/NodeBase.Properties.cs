@@ -1,13 +1,13 @@
 using Dalamud.Interface;
 using FFXIVClientStructs.FFXIV.Common.Math;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.Enums;
-using Bounds = KamiToolKit.Classes.Bounds;
+using AddonToolkit.Enums;
+using Bounds = AddonToolkit.Classes.Bounds;
 using Vector2 = System.Numerics.Vector2;
 using Vector3 = System.Numerics.Vector3;
 using Vector4 = System.Numerics.Vector4;
 
-namespace KamiToolKit.BaseTypes;
+namespace AddonToolkit.BaseTypes;
 
 public abstract unsafe partial class NodeBase
 {

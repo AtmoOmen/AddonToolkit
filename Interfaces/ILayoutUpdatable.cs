@@ -1,4 +1,4 @@
-namespace KamiToolKit.Interfaces;
+namespace AddonToolkit.Interfaces;
 
 /// <summary>
 ///     提供显式重算节点布局的能力。

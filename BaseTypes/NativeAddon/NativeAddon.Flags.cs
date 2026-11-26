@@ -1,6 +1,6 @@
-using KamiToolKit.Classes;
+using AddonToolkit.Classes;
 
-namespace KamiToolKit.BaseTypes;
+namespace AddonToolkit.BaseTypes;
 
 public unsafe partial class NativeAddon
 {

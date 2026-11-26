@@ -1,7 +1,7 @@
-﻿using System.ComponentModel;
-using KamiToolKit.UiOverlay;
+using System.ComponentModel;
+using AddonToolkit.UiOverlay;
 
-namespace KamiToolKit.Enums;
+namespace AddonToolkit.Enums;
 
 /// <summary>
 ///     Enumeration for which specific addon to attach an <see cref="OverlayNode" /> to.
@@ -11,25 +11,25 @@ public enum OverlayLayer
     /// <summary>
     ///     Layer that is the back most, but above the world itself. Some UI Elements may still render under this layer.
     /// </summary>
-    [Description("KTK_Overlay_Back")]
+    [Description("AddonToolkit_Overlay_Back")]
     Background,
 
     /// <summary>
     ///     Above nameplate layer
     /// </summary>
-    [Description("KTK_Overlay_Middle")]
+    [Description("AddonToolkit_Overlay_Middle")]
     BehindUserInterface,
 
     /// <summary>
     ///     Above most windows but below certain popup windows like battle text
     /// </summary>
-    [Description("KTK_Overlay_Higher")]
+    [Description("AddonToolkit_Overlay_Higher")]
     AboveUserInterface,
 
     /// <summary>
     ///     Above everything, use with caution
     /// </summary>
-    [Description("KTK_Overlay_Front")]
+    [Description("AddonToolkit_Overlay_Front")]
     Foreground
 }
 

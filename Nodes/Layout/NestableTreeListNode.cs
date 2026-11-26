@@ -1,14 +1,14 @@
 using System.Numerics;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.Classes;
-using KamiToolKit.Enums;
-using KamiToolKit.Interfaces;
-using KamiToolKit.Internal.Classes;
-using KamiToolKit.Internal.Nodes;
+using AddonToolkit.Classes;
+using AddonToolkit.Enums;
+using AddonToolkit.Interfaces;
+using AddonToolkit.Internal.Classes;
+using AddonToolkit.Internal.Nodes;
 using Lumina.Data.Parsing.Uld;
 using Lumina.Text.ReadOnly;
 
-namespace KamiToolKit.Nodes;
+namespace AddonToolkit.Nodes;
 
 /// <summary>
 ///     Virtualized scrollable tree list with nested collapsible sections via <see cref="Sections" />.

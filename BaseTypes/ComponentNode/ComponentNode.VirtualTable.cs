@@ -1,9 +1,9 @@
 using System.Runtime.InteropServices;
 using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using KamiToolKit.Internal.Classes;
+using AddonToolkit.Internal.Classes;
 
-namespace KamiToolKit.BaseTypes.ComponentNode;
+namespace AddonToolkit.BaseTypes.ComponentNode;
 
 public abstract unsafe partial class ComponentNode
 {

@@ -1,7 +1,7 @@
-﻿using System.Numerics;
-using KamiToolKit.Nodes.Simplified;
+using System.Numerics;
+using AddonToolkit.Nodes.Simplified;
 
-namespace KamiToolKit.Nodes;
+namespace AddonToolkit.Nodes;
 
 /// <summary>
 ///     Specialization of <see cref="ProgressBarNode" /> representing a general purpose progress display.
