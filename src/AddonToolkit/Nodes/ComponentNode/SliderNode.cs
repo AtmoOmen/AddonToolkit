@@ -1,42 +1,46 @@
+using System.Globalization;
 using System.Numerics;
-using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.BaseTypes.ComponentNode;
+using AddonToolkit.Internal.Parts;
 using AddonToolkit.Timelines;
+using FFXIVClientStructs.FFXIV.Component.GUI;
 
 namespace AddonToolkit.Nodes;
 
-/// <summary>
-///     Implementation of the games SliderNode and associated component.
-/// </summary>
 public unsafe class SliderNode : ComponentNode<AtkComponentSlider, AtkUldComponentDataSlider>
 {
-    /// <summary>
-    ///     Constructs a new <see cref="SliderNode" />.
-    /// </summary>
+    private readonly NineGridNode               progressTextureNode;
+    private readonly SliderBackgroundButtonNode backgroundButtonNode;
+    private readonly SliderForegroundButtonNode foregroundButtonNode;
+
+    private int              decimalDigits;
+    private float            scaleFactor = 1.0f;
+    private NumberFormatInfo formatInfo  = new() { NumberDecimalDigits = 0 };
+
     public SliderNode()
     {
         SetInternalComponentType(ComponentType.Slider);
 
-        SliderBackgroundButtonNode = new SliderBackgroundButtonNode();
-        SliderBackgroundButtonNode.AttachNode(this);
+        backgroundButtonNode = new SliderBackgroundButtonNode();
+        backgroundButtonNode.AttachNode(this);
 
-        ProgressTextureNode = new NineGridNode
+        progressTextureNode = new NineGridNode
         {
-            TexturePath        = "ui/uld/SliderGaugeHorizontalA.tex",
+            TexturePath        = SLIDER_TEXTURE,
             TextureCoordinates = new Vector2(16.0f, 8.0f),
             TextureSize        = new Vector2(40.0f, 7.0f),
             Height             = 7.0f,
             Y                  = 4.0f,
-            LeftOffset         = 8,
-            RightOffset        = 8
+            LeftOffset         = 8.0f,
+            RightOffset        = 8.0f
         };
-        ProgressTextureNode.AttachNode(this);
+        progressTextureNode.AttachNode(this);
 
-        SliderForegroundButtonNode = new SliderForegroundButtonNode
+        foregroundButtonNode = new SliderForegroundButtonNode
         {
             Size = new Vector2(16.0f, 16.0f)
         };
-        SliderForegroundButtonNode.AttachNode(this);
+        foregroundButtonNode.AttachNode(this);
 
         ValueNode = new TextNode
         {
@@ -48,30 +52,18 @@ public unsafe class SliderNode : ComponentNode<AtkComponentSlider, AtkUldCompone
         };
         ValueNode.AttachNode(this);
 
-        FloatValueNode = new TextNode
-        {
-            Size          = new Vector2(24.0f, 16.0f),
-            IsVisible     = false,
-            FontType      = FontType.Axis,
-            FontSize      = 12,
-            AlignmentType = AlignmentType.TopLeft,
-            TextFlags     = TextFlags.AutoAdjustNodeSize
-        };
-        FloatValueNode.AttachNode(this);
-
         Data->Step     = 1;
         Data->Min      = 0;
         Data->Max      = 100;
         Data->OfffsetL = 4;
         Data->OffsetR  = 50;
 
-        Data->Nodes[0] = ProgressTextureNode.NodeId;
-        Data->Nodes[1] = SliderForegroundButtonNode.NodeId;
+        Data->Nodes[0] = progressTextureNode.NodeId;
+        Data->Nodes[1] = foregroundButtonNode.NodeId;
         Data->Nodes[2] = ValueNode.NodeId;
-        Data->Nodes[3] = SliderBackgroundButtonNode.NodeId;
+        Data->Nodes[3] = backgroundButtonNode.NodeId;
 
         BuildTimelines();
-
         InitializeComponentEvents();
 
         Component->SliderSize = 220;
@@ -79,123 +71,140 @@ public unsafe class SliderNode : ComponentNode<AtkComponentSlider, AtkUldCompone
         Component->OffsetL    = 4;
 
         AddEvent(AtkEventType.SliderValueUpdate, ValueChangedHandler);
-
-        FocusNode = SliderForegroundButtonNode;
+        FocusNode = foregroundButtonNode;
     }
 
-    /// <summary>
-    ///     Not intended for public use, but it's here if you absolutely need it.
-    /// </summary>
-    public NineGridNode ProgressTextureNode { get; }
-
-    /// <summary>
-    ///     Not intended for public use, but it's here if you absolutely need it.
-    /// </summary>
-    public SliderBackgroundButtonNode SliderBackgroundButtonNode { get; }
-
-    /// <summary>
-    ///     Not intended for public use, but it's here if you absolutely need it.
-    /// </summary>
-    public SliderForegroundButtonNode SliderForegroundButtonNode { get; }
-
-    /// <summary>
-    ///     Not intended for public use, but it's here if you absolutely need it.
-    /// </summary>
     public TextNode ValueNode { get; }
 
-    /// <summary>
-    ///     Not intended for public use, but it's here if you absolutely need it.
-    /// </summary>
-    public TextNode FloatValueNode { get; }
+    public Action<float>? OnValueChanged { get; set; }
 
-    /// <summary>
-    ///     Gets or sets the action to be invoked when the value is changed. Provides the new value.
-    /// </summary>
-    public Action<int>? OnValueChanged { get; set; }
-
-    /// <summary>
-    ///     Gets or sets the range of values allowed for this node.
-    /// </summary>
-    public Range Range
+    public int DecimalDigits
     {
-        get => new(Data->Min, Data->Max);
+        get => decimalDigits;
         set
         {
-            Component->SetMaxValue(value.End.Value);
-            Component->SetMinValue(value.Start.Value);
+            var clamped = Math.Clamp(value, 0, 4);
+            if (decimalDigits == clamped)
+                return;
 
-            Value = Math.Clamp(Value, value.Start.Value, value.End.Value);
+            var oldMin   = Min;
+            var oldMax   = Max;
+            var oldStep  = Step;
+            var oldValue = Value;
+
+            decimalDigits = clamped;
+            scaleFactor   = MathF.Pow(10.0f, clamped);
+            formatInfo    = new NumberFormatInfo { NumberDecimalDigits = clamped };
+
+            Data->Nodes[2] = clamped == 0 ?
+                                 ValueNode.NodeId :
+                                 0;
+
+            Component->SetMinValue(ToNative(oldMin));
+            Component->SetMaxValue(ToNative(oldMax));
+            Component->Steps = Math.Max(1, ToNative(oldStep));
+            Component->SetValue(ToNative(oldValue), false);
+            UpdateFormattedText();
         }
     }
 
-    /// <summary>
-    ///     Gets or sets the min value allowed.
-    /// </summary>
-    public int Min
+    public float Min
     {
-        get => Component->MinValue;
-        set => Component->SetMinValue(value);
+        get => Component->MinValue / scaleFactor;
+        set => Component->SetMinValue(ToNative(value));
     }
 
-    /// <summary>
-    ///     Gets or sets the max value allowed.
-    /// </summary>
-    public int Max
+    public float Max
     {
-        get => Component->MaxValue;
-        set => Component->SetMaxValue(value);
+        get => Component->MaxValue / scaleFactor;
+        set => Component->SetMaxValue(ToNative(value));
     }
 
-    /// <summary>
-    ///     Gets or sets the step value used when interacting with a controller.
-    /// </summary>
-    public int Step
+    public float Step
     {
-        get => Component->Steps;
-        set => Component->Steps = value;
+        get => Component->Steps / scaleFactor;
+        set => Component->Steps = Math.Max(1, ToNative(value));
     }
 
-    /// <summary>
-    ///     Gets or sets the current value. When setting triggers <see cref="OnValueChanged" />
-    /// </summary>
-    public int Value
+    public float Value
     {
-        get => Component->Value;
-        set => Component->SetValue(value);
+        get => Component->Value / scaleFactor;
+        set
+        {
+            Component->SetValue(ToNative(value));
+            UpdateFormattedText();
+        }
     }
 
-    /// <summary>
-    ///     设置滑块数值并更新原生显示，不触发数值变化回调。
-    /// </summary>
-    /// <param name="value">由原生组件按当前范围钳制的目标数值。</param>
-    public void SetValueSilent(int value)
-        => Component->SetValue(value, false);
+    public int IntValue
+    {
+        get => (int)MathF.Round(Value);
+        set => Value = value;
+    }
 
-    /// <inheritdoc />
+    public override Vector2 PreferredSize => new(220.0f, 20.0f);
+
+    public override Vector2 MinimumSize => new(80.0f, 16.0f);
+
+    public void SetValueSilent(float value)
+    {
+        Component->SetValue(ToNative(value), false);
+        UpdateFormattedText();
+    }
+
     protected override void OnSizeChanged()
     {
         base.OnSizeChanged();
 
-        SliderBackgroundButtonNode.Size     = new Vector2(Width - 18.0f - 25.0f, Height / 2.0f);
-        SliderBackgroundButtonNode.Position = new Vector2(0.0f,                  4.0f);
+        var trackWidth  = MathF.Max(0.0f, Width - VALUE_AREA_WIDTH);
+        var trackHeight = MathF.Max(4.0f, Height                 * 0.5f);
+        var trackY      = MathF.Max(0.0f, (Height - trackHeight) * 0.5f);
+        var handleSize  = MathF.Max(8.0f, Height - 4.0f);
 
-        ProgressTextureNode.Size     = new Vector2(0.0f, (Height / 2.0f) - 1.0f);
-        ProgressTextureNode.Position = new Vector2(0.0f, 4.0f);
+        backgroundButtonNode.Size     = new Vector2(trackWidth, trackHeight);
+        backgroundButtonNode.Position = new Vector2(0.0f,       trackY);
 
-        SliderForegroundButtonNode.Size     = new Vector2(Height - 4.0f, Height - 4.0f);
-        SliderForegroundButtonNode.Position = new Vector2(0.0f,          0.0f);
+        progressTextureNode.Size     = new Vector2(0.0f, MathF.Max(1.0f, trackHeight - 1.0f));
+        progressTextureNode.Position = new Vector2(0.0f, trackY);
 
-        ValueNode.Size     = new Vector2(0.0f,                  Height);
-        ValueNode.Position = new Vector2(Width - 18.0f - 20.0f, 0.0f);
+        foregroundButtonNode.Size     = new Vector2(handleSize, handleSize);
+        foregroundButtonNode.Position = new Vector2(0.0f,       MathF.Max(0.0f, (Height - handleSize) * 0.5f));
 
-        FloatValueNode.Size     = new Vector2(0.0f,                  Height);
-        FloatValueNode.Position = new Vector2(Width - 18.0f - 20.0f, 0.0f);
+        ValueNode.Size     = new Vector2(0.0f,                                        Height);
+        ValueNode.Position = new Vector2(MathF.Max(0.0f, Width - VALUE_LABEL_OFFSET), 0.0f);
 
-        Component->SliderSize = (short)Width;
+        Component->SliderSize = (short)MathF.Max(0.0f, Width);
     }
 
-    private void ValueChangedHandler() =>
+    protected override void OnReceiveEvent
+    (
+        AtkComponentBase* component,
+        AtkEventType      eventType,
+        int               eventParam,
+        AtkEvent*         atkEvent,
+        AtkEventData*     atkEventData
+    )
+    {
+        base.OnReceiveEvent(component, eventType, eventParam, atkEvent, atkEventData);
+
+        if (decimalDigits > 0)
+            UpdateFormattedText();
+    }
+
+    private int ToNative(float value) =>
+        (int)MathF.Round(value * scaleFactor);
+
+    private void ValueChangedHandler()
+    {
+        UpdateFormattedText();
         OnValueChanged?.Invoke(Value);
+    }
+
+    private void UpdateFormattedText()
+    {
+        if (decimalDigits > 0)
+            ValueNode.String = string.Format(formatInfo, "{0:F}", Value);
+    }
 
     private void BuildTimelines()
     {
@@ -210,7 +219,7 @@ public unsafe class SliderNode : ComponentNode<AtkComponentSlider, AtkUldCompone
                 .Build()
         );
 
-        ProgressTextureNode.AddTimeline
+        progressTextureNode.AddTimeline
         (
             new TimelineBuilder()
                 .BeginFrameSet(1, 20)
@@ -234,4 +243,12 @@ public unsafe class SliderNode : ComponentNode<AtkComponentSlider, AtkUldCompone
                 .Build()
         );
     }
+
+    #region 常量
+
+    private const string SLIDER_TEXTURE     = "ui/uld/SliderGaugeHorizontalA.tex";
+    private const float  VALUE_AREA_WIDTH   = 43.0f;
+    private const float  VALUE_LABEL_OFFSET = 38.0f;
+
+    #endregion
 }

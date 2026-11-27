@@ -2,7 +2,6 @@ using System.Numerics;
 using Dalamud.Utility;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.BaseTypes;
-using AddonToolkit.Interfaces;
 using Lumina.Data.Parsing.Uld;
 using Lumina.Text.ReadOnly;
 
@@ -11,7 +10,7 @@ namespace AddonToolkit.Nodes;
 /// <summary>
 ///     Implementation of the games TextNode.
 /// </summary>
-public unsafe partial class TextNode : NodeBase<AtkTextNode>, ITextNode
+public unsafe partial class TextNode : NodeBase<AtkTextNode>
 {
     private ReadOnlySeString originalString;
     private byte[]           renderedText = [];
@@ -45,7 +44,6 @@ public unsafe partial class TextNode : NodeBase<AtkTextNode>, ITextNode
         UpdateText();
     }
 
-    /// <inheritdoc />
     public Vector4 TextColor
     {
         get => Node->TextColor.ToVector4();
@@ -56,7 +54,6 @@ public unsafe partial class TextNode : NodeBase<AtkTextNode>, ITextNode
         }
     }
 
-    /// <inheritdoc />
     public Vector4 TextOutlineColor
     {
         get => Node->EdgeColor.ToVector4();
@@ -67,7 +64,6 @@ public unsafe partial class TextNode : NodeBase<AtkTextNode>, ITextNode
         }
     }
 
-    /// <inheritdoc />
     public Vector4 BackgroundColor
     {
         get => Node->BackgroundColor.ToVector4();
@@ -78,21 +74,18 @@ public unsafe partial class TextNode : NodeBase<AtkTextNode>, ITextNode
         }
     }
 
-    /// <inheritdoc />
     public uint SelectStart
     {
         get => Node->SelectStart;
         set => Node->SelectStart = value;
     }
 
-    /// <inheritdoc />
     public uint SelectEnd
     {
         get => Node->SelectEnd;
         set => Node->SelectEnd = value;
     }
 
-    /// <inheritdoc />
     public AlignmentType AlignmentType
     {
         get => Node->AlignmentType;
@@ -105,7 +98,6 @@ public unsafe partial class TextNode : NodeBase<AtkTextNode>, ITextNode
         }
     }
 
-    /// <inheritdoc />
     public FontType FontType
     {
         get => Node->FontType;
@@ -118,7 +110,6 @@ public unsafe partial class TextNode : NodeBase<AtkTextNode>, ITextNode
         }
     }
 
-    /// <inheritdoc />
     public TextFlags TextFlags
     {
         get => Node->TextFlags;
@@ -132,7 +123,6 @@ public unsafe partial class TextNode : NodeBase<AtkTextNode>, ITextNode
         }
     }
 
-    /// <inheritdoc />
     public uint FontSize
     {
         get => Node->FontSize;
@@ -145,7 +135,6 @@ public unsafe partial class TextNode : NodeBase<AtkTextNode>, ITextNode
         }
     }
 
-    /// <inheritdoc />
     public uint LineSpacing
     {
         get => Node->LineSpacing;
@@ -158,7 +147,6 @@ public unsafe partial class TextNode : NodeBase<AtkTextNode>, ITextNode
         }
     }
 
-    /// <inheritdoc />
     public uint CharSpacing
     {
         get => Node->CharSpacing;
@@ -171,21 +159,18 @@ public unsafe partial class TextNode : NodeBase<AtkTextNode>, ITextNode
         }
     }
 
-    /// <inheritdoc />
     public NodeData.SheetType SheetType
     {
         get => (NodeData.SheetType)Node->SheetType;
         set => Node->SheetType = (byte)value;
     }
 
-    /// <inheritdoc />
     public uint TextId
     {
         get => Node->TextId;
         set => Node->TextId = value;
     }
 
-    /// <inheritdoc />
     public ReadOnlySeString String
     {
         get => new(Node->GetText().AsSpan());
@@ -201,7 +186,6 @@ public unsafe partial class TextNode : NodeBase<AtkTextNode>, ITextNode
     /// </summary>
     public Action? OnStringUpdated { get; set; }
 
-    /// <inheritdoc />
     public void AddTextFlags
     (
         params TextFlags[] flags
@@ -217,7 +201,6 @@ public unsafe partial class TextNode : NodeBase<AtkTextNode>, ITextNode
         UpdateText();
     }
 
-    /// <inheritdoc />
     public void RemoveTextFlags
     (
         params TextFlags[] flags
@@ -233,7 +216,6 @@ public unsafe partial class TextNode : NodeBase<AtkTextNode>, ITextNode
         UpdateText();
     }
 
-    /// <inheritdoc />
     public void SetNumber
     (
         int  number,
@@ -253,7 +235,6 @@ public unsafe partial class TextNode : NodeBase<AtkTextNode>, ITextNode
             NotifyParentLayoutInvalidated();
     }
 
-    /// <inheritdoc />
     public Vector2 GetTextDrawSize
     (
         ReadOnlySeString text,
@@ -271,7 +252,6 @@ public unsafe partial class TextNode : NodeBase<AtkTextNode>, ITextNode
         return new Vector2(sizeX, sizeY);
     }
 
-    /// <inheritdoc />
     public Vector2 GetTextDrawSize
     (
         bool considerScale = true

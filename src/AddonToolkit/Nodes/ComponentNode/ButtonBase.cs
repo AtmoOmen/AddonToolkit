@@ -55,7 +55,8 @@ public abstract unsafe class ButtonBase : ComponentNode<AtkComponentButton, AtkU
     protected static void LoadTwoPartTimelines
     (
         NodeBase parent,
-        NodeBase foreground
+        NodeBase foreground,
+        Vector2  foregroundPositionOffset = default
     )
     {
         parent.AddTimeline
@@ -72,27 +73,35 @@ public abstract unsafe class ButtonBase : ComponentNode<AtkComponentButton, AtkU
                 .Build()
         );
 
+        LoadTwoPartForegroundTimeline(foreground, foregroundPositionOffset);
+    }
+
+    /// <summary>
+    ///     Loads the foreground timeline for a button with two parts.
+    /// </summary>
+    protected static void LoadTwoPartForegroundTimeline
+    (
+        NodeBase foreground,
+        Vector2  foregroundPositionOffset = default
+    ) =>
         foreground.AddTimeline
         (
             new TimelineBuilder()
-                .AddFrameSetWithFrame(1, 9, 1, Vector2.Zero, 255, multiplyColor: new Vector3(100.0f))
+                .AddFrameSetWithFrame(1, 9, 1, foregroundPositionOffset, 255, multiplyColor: new Vector3(100.0f))
                 .BeginFrameSet(10, 19)
-                .AddFrame(10, Vector2.Zero, 255, multiplyColor: new Vector3(100.0f))
-                .AddFrame(12, Vector2.Zero, 255, multiplyColor: new Vector3(100.0f), addColor: new Vector3(16.0f))
+                .AddFrame(10, foregroundPositionOffset, 255, multiplyColor: new Vector3(100.0f))
+                .AddFrame(12, foregroundPositionOffset, 255, multiplyColor: new Vector3(100.0f), addColor: new Vector3(16.0f))
                 .EndFrameSet()
-                .AddFrameSetWithFrame(20, 29, 20, new Vector2(0.0f, 1.0f), 255, multiplyColor: new Vector3(100.0f), addColor: new Vector3(16.0f))
-                .AddFrameSetWithFrame(30, 39, 30, Vector2.Zero,            178, multiplyColor: new Vector3(50.0f))
-                .AddFrameSetWithFrame(40, 49, 40, Vector2.Zero,            255, multiplyColor: new Vector3(100.0f), addColor: new Vector3(16.0f))
+                .AddFrameSetWithFrame
+                    (20, 29, 20, foregroundPositionOffset + new Vector2(0.0f, 1.0f), 255, multiplyColor: new Vector3(100.0f), addColor: new Vector3(16.0f))
+                .AddFrameSetWithFrame(30, 39, 30, foregroundPositionOffset, 178, multiplyColor: new Vector3(50.0f))
+                .AddFrameSetWithFrame(40, 49, 40, foregroundPositionOffset, 255, multiplyColor: new Vector3(100.0f), addColor: new Vector3(16.0f))
                 .BeginFrameSet(50, 59)
-                .AddFrame(50, Vector2.Zero, 255, multiplyColor: new Vector3(100.0f), addColor: new Vector3(16.0f))
-                .AddFrame(52, Vector2.Zero, 255, multiplyColor: new Vector3(100.0f))
+                .AddFrame(50, foregroundPositionOffset, 255, multiplyColor: new Vector3(100.0f), addColor: new Vector3(16.0f))
+                .AddFrame(52, foregroundPositionOffset, 255, multiplyColor: new Vector3(100.0f))
                 .EndFrameSet()
-                .AddFrameSetWithFrame(130, 139, 130, Vector2.Zero, 255, new Vector3(16.0f), new Vector3(100.0f))
-                .AddFrameSetWithFrame(140, 149, 140, Vector2.Zero, 255, multiplyColor: new Vector3(100.0f))
-                .AddFrameSetWithFrame(150, 159, 150, Vector2.Zero, 255, multiplyColor: new Vector3(100.0f))
                 .Build()
         );
-    }
 
     /// <summary>
     ///     Loads a timeline for a button with three parts.
@@ -137,6 +146,17 @@ public abstract unsafe class ButtonBase : ComponentNode<AtkComponentButton, AtkU
                 .Build()
         );
 
+        LoadThreePartForegroundTimeline(foreground, foregroundPositionOffset);
+    }
+
+    /// <summary>
+    ///     Loads the foreground timeline for a button with three parts.
+    /// </summary>
+    protected static void LoadThreePartForegroundTimeline
+    (
+        NodeBase foreground,
+        Vector2  foregroundPositionOffset
+    ) =>
         foreground.AddTimeline
         (
             new TimelineBuilder()
@@ -148,5 +168,4 @@ public abstract unsafe class ButtonBase : ComponentNode<AtkComponentButton, AtkU
                 .AddFrameSetWithFrame(47, 53, 47, foregroundPositionOffset,                           255, multiplyColor: new Vector3(100.0f))
                 .Build()
         );
-    }
 }

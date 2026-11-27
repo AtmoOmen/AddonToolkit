@@ -10,8 +10,9 @@ public sealed class PaginationNode : CustomComponentNode
 {
     public PaginationNode()
     {
-        PreviousPageButtonNode = new TextureButtonNode
+        PreviousPageButtonNode = new ButtonNode
         {
+            Style              = ButtonStyle.None,
             TexturePath        = "ui/uld/ItemSearch.tex",
             TextureCoordinates = new Vector2(0.0f,         36.0f),
             TextureSize        = new Vector2(BUTTON_WIDTH, BUTTON_HEIGHT),
@@ -34,8 +35,9 @@ public sealed class PaginationNode : CustomComponentNode
             IsVisible          = false
         };
 
-        NextPageButtonNode = new TextureButtonNode
+        NextPageButtonNode = new ButtonNode
         {
+            Style              = ButtonStyle.None,
             TexturePath        = "ui/uld/ItemSearch.tex",
             TextureCoordinates = new Vector2(0.0f,         36.0f),
             TextureSize        = new Vector2(BUTTON_WIDTH, BUTTON_HEIGHT),
@@ -57,11 +59,11 @@ public sealed class PaginationNode : CustomComponentNode
         UpdateLayout();
     }
 
-    public TextureButtonNode PreviousPageButtonNode { get; }
+    public ButtonNode PreviousPageButtonNode { get; }
 
     public TextNode IndicatorTextNode { get; }
 
-    public TextureButtonNode NextPageButtonNode { get; }
+    public ButtonNode NextPageButtonNode { get; }
 
     public FlexLayoutNode LayoutNode { get; }
 

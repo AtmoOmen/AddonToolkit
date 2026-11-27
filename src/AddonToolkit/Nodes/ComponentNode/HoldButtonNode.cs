@@ -1,54 +1,65 @@
 using System.Numerics;
-using Dalamud.Plugin.Services;
-using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.BaseTypes.ComponentNode;
 using AddonToolkit.Timelines;
+using Dalamud.Plugin.Services;
+using FFXIVClientStructs.FFXIV.Component.GUI;
 using Lumina.Excel.Sheets;
 using Lumina.Text.ReadOnly;
 using Action = System.Action;
 
 namespace AddonToolkit.Nodes;
 
-/// <summary>
-///     Implementation of the games HoldButton and associated component.
-/// </summary>
 public unsafe class HoldButtonNode : ComponentNode<AtkComponentHoldButton, AtkUldComponentDataHoldButton>
 {
-    /// <summary>
-    ///     Constructs a new <see cref="HoldButtonNode" />.
-    /// </summary>
+    private readonly NineGridNode backgroundNode;
+    private readonly NineGridNode frameNode;
+    private readonly ResNode      progressContainer;
+    private readonly NineGridNode progressImageNode;
+
     public HoldButtonNode()
     {
         SetInternalComponentType(ComponentType.HoldButton);
 
-        BackgroundNode = new NineGridNode
+        backgroundNode = new NineGridNode
         {
-            TexturePath        = "ui/uld/LongPressButtonA.tex",
-            TextureCoordinates = new Vector2(0.0f,   0.0f),
+            TexturePath        = HOLD_BUTTON_TEXTURE,
+            TextureCoordinates = Vector2.Zero,
             TextureSize        = new Vector2(100.0f, 36.0f),
             Size               = new Vector2(100.0f, 36.0f),
             LeftOffset         = 16.0f,
             RightOffset        = 16.0f
         };
-        BackgroundNode.AttachNode(this);
+        backgroundNode.AttachNode(this);
 
-        FrameNode = new NineGridNode
+        frameNode = new NineGridNode
         {
-            TexturePath        = "ui/uld/LongPressButtonA.tex",
+            TexturePath        = HOLD_BUTTON_TEXTURE,
             TextureCoordinates = new Vector2(0.0f,   72.0f),
             TextureSize        = new Vector2(100.0f, 36.0f),
             Size               = new Vector2(100.0f, 36.0f),
             LeftOffset         = 16.0f,
             RightOffset        = 16.0f
         };
-        FrameNode.AttachNode(this);
+        frameNode.AttachNode(this);
 
-        ProgressNode = new HoldButtonProgressNode
+        progressContainer = new ResNode
         {
             Position = new Vector2(0.0f,   -1.0f),
             Size     = new Vector2(100.0f, 36.0f)
         };
-        ProgressNode.AttachNode(this);
+        progressContainer.AttachNode(this);
+
+        progressImageNode = new NineGridNode
+        {
+            NodeId             = 4,
+            TexturePath        = HOLD_BUTTON_TEXTURE,
+            TextureCoordinates = new Vector2(0.0f,   36.0f),
+            TextureSize        = new Vector2(100.0f, 36.0f),
+            Size               = new Vector2(0.0f,   36.0f),
+            LeftOffset         = 16.0f,
+            RightOffset        = 16.0f
+        };
+        progressImageNode.AttachNode(progressContainer);
 
         TextNode = new TextNode
         {
@@ -61,60 +72,29 @@ public unsafe class HoldButtonNode : ComponentNode<AtkComponentHoldButton, AtkUl
         TextNode.AttachNode(this);
 
         Data->Nodes[0] = TextNode.NodeId;
-        Data->Nodes[1] = BackgroundNode.NodeId;
-        Data->Nodes[2] = ProgressNode.NodeId;
-        Data->Nodes[3] = ProgressNode.ImageNode.NodeId;
-
-        InitializeComponentEvents();
-
-        AddEvent(AtkEventType.ButtonClick, ClickHandler);
+        Data->Nodes[1] = backgroundNode.NodeId;
+        Data->Nodes[2] = progressContainer.NodeId;
+        Data->Nodes[3] = progressImageNode.NodeId;
 
         BuildTimelines();
+        InitializeComponentEvents();
+        AddEvent(AtkEventType.ButtonClick, ClickHandler);
     }
 
-    /// <summary>
-    ///     Not intended for public use, but it's here if you absolutely need it.
-    /// </summary>
-    public NineGridNode BackgroundNode { get; }
-
-    /// <summary>
-    ///     Not intended for public use, but it's here if you absolutely need it.
-    /// </summary>
-    public NineGridNode FrameNode { get; }
-
-    /// <summary>
-    ///     Not intended for public use, but it's here if you absolutely need it.
-    /// </summary>
-    public HoldButtonProgressNode ProgressNode { get; }
-
-    /// <summary>
-    ///     Not intended for public use, but it's here if you absolutely need it.
-    /// </summary>
     public TextNode TextNode { get; }
 
-    /// <summary>
-    ///     Gets or sets whether this button should act as a one-time use.
-    ///     If true, this button can be re-activated after clicking and holding again.
-    /// </summary>
     public bool UnlockAfterClick { get; set; }
 
-    /// <summary>
-    ///     Action that is invoked after a hold has been completed.
-    /// </summary>
     public Action? OnClick { get; set; }
 
-    /// <summary>
-    ///     Gets or sets the label displayed.
-    /// </summary>
     public ReadOnlySeString String
     {
         get => TextNode.String;
         set => TextNode.String = value;
     }
 
-    /// <summary>
-    ///     Resets the button params allowing it to be re-activated.
-    /// </summary>
+    public override Vector2 PreferredSize => new(100.0f, 36.0f);
+
     public void Reset()
     {
         Component->IsTargetReached       = false;
@@ -125,16 +105,15 @@ public unsafe class HoldButtonNode : ComponentNode<AtkComponentHoldButton, AtkUl
         Component->Progress.EndValue     = 0;
     }
 
-    /// <inheritdoc />
     protected override void OnSizeChanged()
     {
         base.OnSizeChanged();
 
-        BackgroundNode.Size           = Size;
-        FrameNode.Size                = Size;
-        ProgressNode.Size             = Size;
-        ProgressNode.ImageNode.Height = Height;
-        TextNode.Size                 = new Vector2(Width - 32.0f, Height - 16.0f);
+        backgroundNode.Size      = Size;
+        frameNode.Size           = Size;
+        progressContainer.Size   = Size;
+        progressImageNode.Height = Height;
+        TextNode.Size            = Vector2.Max(Vector2.Zero, new Vector2(Width - 32.0f, Height - 16.0f));
     }
 
     private void ClickHandler()
@@ -159,62 +138,40 @@ public unsafe class HoldButtonNode : ComponentNode<AtkComponentHoldButton, AtkUl
                 .Build()
         );
 
-        BackgroundNode.AddTimeline
+        backgroundNode.AddTimeline
         (
             new TimelineBuilder()
                 .BeginFrameSet(1, 10)
-                .AddFrame(1, new Vector2(0, 0))
-                .AddFrame(1, alpha: 255)
-                .AddFrame(1, addColor: new Vector3(0, 0, 0), multiplyColor: new Vector3(100, 100, 100))
+                .AddFrame(1, Vector2.Zero, 255, Vector3.Zero, new Vector3(100.0f))
                 .EndFrameSet()
                 .BeginFrameSet(11, 17)
-                .AddFrame(11, new Vector2(0, 0))
-                .AddFrame(13, new Vector2(0, 0))
-                .AddFrame(11, alpha: 255)
-                .AddFrame(13, alpha: 255)
-                .AddFrame(11, addColor: new Vector3(0,  0,  0),  multiplyColor: new Vector3(100, 100, 100))
-                .AddFrame(13, addColor: new Vector3(16, 16, 16), multiplyColor: new Vector3(100, 100, 100))
+                .AddFrame(11, Vector2.Zero, 255, Vector3.Zero,       new Vector3(100.0f))
+                .AddFrame(13, Vector2.Zero, 255, new Vector3(16.0f), new Vector3(100.0f))
                 .EndFrameSet()
                 .BeginFrameSet(18, 26)
-                .AddFrame(18, new Vector2(0, 1))
-                .AddFrame(18, alpha: 255)
-                .AddFrame(18, addColor: new Vector3(16, 16, 16), multiplyColor: new Vector3(100, 100, 100))
+                .AddFrame(18, new Vector2(0.0f, 1.0f), 255, new Vector3(16.0f), new Vector3(100.0f))
                 .EndFrameSet()
                 .BeginFrameSet(27, 36)
-                .AddFrame(27, new Vector2(0, 0))
-                .AddFrame(27, alpha: 178)
-                .AddFrame(27, addColor: new Vector3(0, 0, 0), multiplyColor: new Vector3(50, 50, 50))
+                .AddFrame(27, Vector2.Zero, 178, Vector3.Zero, new Vector3(50.0f))
                 .EndFrameSet()
                 .BeginFrameSet(37, 46)
-                .AddFrame(37, new Vector2(0, 0))
-                .AddFrame(37, alpha: 255)
-                .AddFrame(37, addColor: new Vector3(16, 16, 16), multiplyColor: new Vector3(100, 100, 100))
+                .AddFrame(37, Vector2.Zero, 255, new Vector3(16.0f), new Vector3(100.0f))
                 .EndFrameSet()
                 .BeginFrameSet(47, 53)
-                .AddFrame(47, new Vector2(0, 0))
-                .AddFrame(53, new Vector2(0, 0))
-                .AddFrame(47, alpha: 255)
-                .AddFrame(53, alpha: 255)
-                .AddFrame(47, addColor: new Vector3(16, 16, 16), multiplyColor: new Vector3(100, 100, 100))
-                .AddFrame(53, addColor: new Vector3(0,  0,  0),  multiplyColor: new Vector3(100, 100, 100))
+                .AddFrame(47, Vector2.Zero, 255, new Vector3(16.0f), new Vector3(100.0f))
+                .AddFrame(53, Vector2.Zero, 255, Vector3.Zero,       new Vector3(100.0f))
                 .EndFrameSet()
                 .BeginFrameSet(54, 64)
-                .AddFrame(54, new Vector2(0, 0))
-                .AddFrame(54, alpha: 255)
-                .AddFrame(54, addColor: new Vector3(16, 16, 16), multiplyColor: new Vector3(100, 100, 100))
+                .AddFrame(54, Vector2.Zero, 255, new Vector3(16.0f), new Vector3(100.0f))
                 .EndFrameSet()
                 .BeginFrameSet(65, 71)
-                .AddFrame(65, new Vector2(0, 0))
-                .AddFrame(71, new Vector2(0, 0))
-                .AddFrame(65, alpha: 255)
-                .AddFrame(71, alpha: 255)
-                .AddFrame(65, addColor: new Vector3(16, 16, 16), multiplyColor: new Vector3(100, 100, 100))
-                .AddFrame(71, addColor: new Vector3(0,  0,  0),  multiplyColor: new Vector3(100, 100, 100))
+                .AddFrame(65, Vector2.Zero, 255, new Vector3(16.0f), new Vector3(100.0f))
+                .AddFrame(71, Vector2.Zero, 255, Vector3.Zero,       new Vector3(100.0f))
                 .EndFrameSet()
                 .Build()
         );
 
-        ProgressNode.AddTimeline
+        progressContainer.AddTimeline
         (
             new TimelineBuilder()
                 .BeginFrameSet(1, 83)
@@ -237,57 +194,52 @@ public unsafe class HoldButtonNode : ComponentNode<AtkComponentHoldButton, AtkUl
                 .Build()
         );
 
-        FrameNode.AddTimeline
+        progressImageNode.AddTimeline
+        (
+            new TimelineBuilder()
+                .BeginFrameSet(1, 60)
+                .AddFrame(1, addColor: Vector3.Zero, multiplyColor: new Vector3(100.0f))
+                .EndFrameSet()
+                .BeginFrameSet(61, 73)
+                .AddFrame(61, addColor: Vector3.Zero, multiplyColor: new Vector3(100.0f))
+                .EndFrameSet()
+                .BeginFrameSet(74, 83)
+                .AddFrame(74, addColor: Vector3.Zero,                        multiplyColor: new Vector3(100.0f))
+                .AddFrame(76, addColor: new Vector3(150.0f, 150.0f, 100.0f), multiplyColor: new Vector3(100.0f))
+                .AddFrame(83, addColor: new Vector3(20.0f),                  multiplyColor: new Vector3(100.0f))
+                .EndFrameSet()
+                .Build()
+        );
+
+        frameNode.AddTimeline
         (
             new TimelineBuilder()
                 .BeginFrameSet(1, 10)
-                .AddFrame(1, new Vector2(0, 0))
-                .AddFrame(1, alpha: 255)
-                .AddFrame(1, addColor: new Vector3(0, 0, 0), multiplyColor: new Vector3(100, 100, 100))
+                .AddFrame(1, Vector2.Zero, 255, Vector3.Zero, new Vector3(100.0f))
                 .EndFrameSet()
                 .BeginFrameSet(11, 17)
-                .AddFrame(11, new Vector2(0, 0))
-                .AddFrame(13, new Vector2(0, 0))
-                .AddFrame(11, alpha: 255)
-                .AddFrame(13, alpha: 255)
-                .AddFrame(11, addColor: new Vector3(0, 0, 0), multiplyColor: new Vector3(100, 100, 100))
-                .AddFrame(13, addColor: new Vector3(0, 0, 0), multiplyColor: new Vector3(95,  95,  95))
+                .AddFrame(11, Vector2.Zero, 255, Vector3.Zero, new Vector3(100.0f))
+                .AddFrame(13, Vector2.Zero, 255, Vector3.Zero, new Vector3(95.0f))
                 .EndFrameSet()
                 .BeginFrameSet(18, 26)
-                .AddFrame(18, new Vector2(0, 0))
-                .AddFrame(18, alpha: 255)
-                .AddFrame(18, addColor: new Vector3(0, 0, 0), multiplyColor: new Vector3(95, 95, 95))
+                .AddFrame(18, Vector2.Zero, 255, Vector3.Zero, new Vector3(95.0f))
                 .EndFrameSet()
                 .BeginFrameSet(27, 36)
-                .AddFrame(27, new Vector2(0, 0))
-                .AddFrame(27, alpha: 178)
-                .AddFrame(27, addColor: new Vector3(0, 0, 0), multiplyColor: new Vector3(50, 50, 50))
+                .AddFrame(27, Vector2.Zero, 178, Vector3.Zero, new Vector3(50.0f))
                 .EndFrameSet()
                 .BeginFrameSet(37, 46)
-                .AddFrame(37, new Vector2(0, 0))
-                .AddFrame(37, alpha: 255)
-                .AddFrame(37, addColor: new Vector3(0, 0, 0), multiplyColor: new Vector3(95, 95, 95))
+                .AddFrame(37, Vector2.Zero, 255, Vector3.Zero, new Vector3(95.0f))
                 .EndFrameSet()
                 .BeginFrameSet(47, 53)
-                .AddFrame(47, new Vector2(0, 0))
-                .AddFrame(53, new Vector2(0, 0))
-                .AddFrame(47, alpha: 255)
-                .AddFrame(53, alpha: 255)
-                .AddFrame(47, addColor: new Vector3(0, 0, 0), multiplyColor: new Vector3(95,  95,  95))
-                .AddFrame(53, addColor: new Vector3(0, 0, 0), multiplyColor: new Vector3(100, 100, 100))
+                .AddFrame(47, Vector2.Zero, 255, Vector3.Zero, new Vector3(95.0f))
+                .AddFrame(53, Vector2.Zero, 255, Vector3.Zero, new Vector3(100.0f))
                 .EndFrameSet()
                 .BeginFrameSet(54, 64)
-                .AddFrame(54, new Vector2(0, 0))
-                .AddFrame(54, alpha: 255)
-                .AddFrame(54, addColor: new Vector3(0, 0, 0), multiplyColor: new Vector3(95, 95, 95))
+                .AddFrame(54, Vector2.Zero, 255, Vector3.Zero, new Vector3(95.0f))
                 .EndFrameSet()
                 .BeginFrameSet(65, 71)
-                .AddFrame(65, new Vector2(0, 0))
-                .AddFrame(71, new Vector2(0, 0))
-                .AddFrame(65, alpha: 255)
-                .AddFrame(71, alpha: 255)
-                .AddFrame(65, addColor: new Vector3(0, 0, 0), multiplyColor: new Vector3(95,  95,  95))
-                .AddFrame(71, addColor: new Vector3(0, 0, 0), multiplyColor: new Vector3(100, 100, 100))
+                .AddFrame(65, Vector2.Zero, 255, Vector3.Zero, new Vector3(95.0f))
+                .AddFrame(71, Vector2.Zero, 255, Vector3.Zero, new Vector3(100.0f))
                 .EndFrameSet()
                 .Build()
         );
@@ -295,47 +247,21 @@ public unsafe class HoldButtonNode : ComponentNode<AtkComponentHoldButton, AtkUl
         TextNode.AddTimeline
         (
             new TimelineBuilder()
-                .BeginFrameSet(1, 10)
-                .AddFrame(1, new Vector2(16, 8))
-                .AddFrame(1, alpha: 255)
-                .AddFrame(1, addColor: new Vector3(0, 0, 0), multiplyColor: new Vector3(100, 100, 100))
-                .EndFrameSet()
-                .BeginFrameSet(11, 17)
-                .AddFrame(11, new Vector2(16, 8))
-                .AddFrame(11, alpha: 255)
-                .AddFrame(11, addColor: new Vector3(0, 0, 0), multiplyColor: new Vector3(100, 100, 100))
-                .EndFrameSet()
-                .BeginFrameSet(18, 26)
-                .AddFrame(18, new Vector2(16, 9))
-                .AddFrame(18, alpha: 255)
-                .AddFrame(18, addColor: new Vector3(0, 0, 0), multiplyColor: new Vector3(100, 100, 100))
-                .EndFrameSet()
-                .BeginFrameSet(27, 36)
-                .AddFrame(27, new Vector2(16, 8))
-                .AddFrame(27, alpha: 153)
-                .AddFrame(27, addColor: new Vector3(0, 0, 0), multiplyColor: new Vector3(80, 80, 80))
-                .EndFrameSet()
-                .BeginFrameSet(37, 46)
-                .AddFrame(37, new Vector2(16, 8))
-                .AddFrame(37, alpha: 255)
-                .AddFrame(37, addColor: new Vector3(0, 0, 0), multiplyColor: new Vector3(100, 100, 100))
-                .EndFrameSet()
-                .BeginFrameSet(47, 53)
-                .AddFrame(47, new Vector2(16, 8))
-                .AddFrame(47, alpha: 255)
-                .AddFrame(47, addColor: new Vector3(0, 0, 0), multiplyColor: new Vector3(100, 100, 100))
-                .EndFrameSet()
-                .BeginFrameSet(54, 64)
-                .AddFrame(54, new Vector2(16, 8))
-                .AddFrame(54, alpha: 255)
-                .AddFrame(54, addColor: new Vector3(0, 0, 0), multiplyColor: new Vector3(100, 100, 100))
-                .EndFrameSet()
-                .BeginFrameSet(65, 71)
-                .AddFrame(65, new Vector2(16, 8))
-                .AddFrame(65, alpha: 255)
-                .AddFrame(65, addColor: new Vector3(0, 0, 0), multiplyColor: new Vector3(100, 100, 100))
-                .EndFrameSet()
+                .BeginFrameSet(1,  10).AddFrame(1, new Vector2(16.0f,  8.0f), 255, Vector3.Zero, new Vector3(100.0f)).EndFrameSet()
+                .BeginFrameSet(11, 17).AddFrame(11, new Vector2(16.0f, 8.0f), 255, Vector3.Zero, new Vector3(100.0f)).EndFrameSet()
+                .BeginFrameSet(18, 26).AddFrame(18, new Vector2(16.0f, 9.0f), 255, Vector3.Zero, new Vector3(100.0f)).EndFrameSet()
+                .BeginFrameSet(27, 36).AddFrame(27, new Vector2(16.0f, 8.0f), 153, Vector3.Zero, new Vector3(80.0f)).EndFrameSet()
+                .BeginFrameSet(37, 46).AddFrame(37, new Vector2(16.0f, 8.0f), 255, Vector3.Zero, new Vector3(100.0f)).EndFrameSet()
+                .BeginFrameSet(47, 53).AddFrame(47, new Vector2(16.0f, 8.0f), 255, Vector3.Zero, new Vector3(100.0f)).EndFrameSet()
+                .BeginFrameSet(54, 64).AddFrame(54, new Vector2(16.0f, 8.0f), 255, Vector3.Zero, new Vector3(100.0f)).EndFrameSet()
+                .BeginFrameSet(65, 71).AddFrame(65, new Vector2(16.0f, 8.0f), 255, Vector3.Zero, new Vector3(100.0f)).EndFrameSet()
                 .Build()
         );
     }
+
+    #region 常量
+
+    private const string HOLD_BUTTON_TEXTURE = "ui/uld/LongPressButtonA.tex";
+
+    #endregion
 }

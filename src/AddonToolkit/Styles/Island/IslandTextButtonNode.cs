@@ -3,7 +3,7 @@ using AddonToolkit.Nodes;
 namespace AddonToolkit.Styles.Island;
 
 /// <summary>使用无人岛棕色纹理和固定白色文字的按钮，保留原生按钮的全部交互状态。</summary>
-public sealed class IslandTextButtonNode : TextButtonNode
+public sealed class IslandTextButtonNode : ButtonNode
 {
     /// <summary>创建无人岛按钮，默认高度为 32；调用方设置宽度、文字和点击动作。</summary>
     /// <param name="style">提供按钮文字样式的无人岛风格。</param>

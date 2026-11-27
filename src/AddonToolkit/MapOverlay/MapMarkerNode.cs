@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Numerics;
 using Dalamud.Interface.Textures.TextureWraps;
 using Dalamud.Plugin.Services;
@@ -18,10 +17,10 @@ namespace AddonToolkit.MapOverlay;
 /// </summary>
 public unsafe class MapMarkerNode : ResNode
 {
-    private const NodeFlags       InteractiveNodeFlags = NodeFlags.HasCollision | NodeFlags.RespondToMouse | NodeFlags.EmitsEvents;
-    private       IconImageNode?  iconNode;
-    private       ImGuiImageNode? imGuiImageNode;
-    private       bool            interactionRegistered;
+    private const NodeFlags  InteractiveNodeFlags = NodeFlags.HasCollision | NodeFlags.RespondToMouse | NodeFlags.EmitsEvents;
+    private       ImageNode? iconNode;
+    private       ImageNode? imGuiImageNode;
+    private       bool       interactionRegistered;
 
     private Action?          onClick;
     private Action?          onRightClick;
@@ -131,7 +130,7 @@ public unsafe class MapMarkerNode : ResNode
             imGuiImageNode?.Dispose();
             imGuiImageNode = null;
 
-            iconNode = new IconImageNode
+            iconNode = new ImageNode
             {
                 IconId     = value.Value,
                 FitTexture = true
@@ -161,7 +160,7 @@ public unsafe class MapMarkerNode : ResNode
             imGuiImageNode?.Dispose();
             imGuiImageNode = null;
 
-            imGuiImageNode = new ImGuiImageNode
+            imGuiImageNode = new ImageNode
             {
                 FitTexture = true
             };
@@ -190,7 +189,7 @@ public unsafe class MapMarkerNode : ResNode
             imGuiImageNode?.Dispose();
             imGuiImageNode = null;
 
-            imGuiImageNode = new ImGuiImageNode
+            imGuiImageNode = new ImageNode
             {
                 TexturePath = value,
                 FitTexture  = true

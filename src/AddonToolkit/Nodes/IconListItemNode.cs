@@ -6,25 +6,11 @@ using FFXIVClientStructs.FFXIV.Component.GUI;
 
 namespace AddonToolkit.Nodes;
 
-/// <summary>
-///     为带图标、名称、附加信息和编号的数据提供可复用的虚拟列表项布局。
-/// </summary>
-/// <typeparam name="T">列表项表示的数据类型。</typeparam>
-public abstract class IconListItemNode<T> : ListItemWithFocusNav<T>, IListItemNode
+public class IconListItemNode<T> : ListItemNode<T>, IListItemNode
 {
-    protected readonly IconImageNode IconNode;
-    protected readonly TextNode      LabelTextNode;
-    protected readonly TextNode      SubLabelTextNode;
-    protected readonly TextNode      IDTextNode;
-
-    /// <summary>
-    ///     获取带图标列表项的高度。
-    /// </summary>
-    public static float ItemHeight => ROW_HEIGHT;
-
-    protected IconListItemNode()
+    public IconListItemNode()
     {
-        IconNode = new IconImageNode
+        IconNode = new ImageNode
         {
             Size       = new Vector2(ICON_SIZE),
             FitTexture = true
@@ -47,7 +33,6 @@ public abstract class IconListItemNode<T> : ListItemWithFocusNav<T>, IListItemNo
         IDTextNode = new TextNode
         {
             FontSize      = 10,
-            TextFlags     = TextFlags.Ellipsis,
             AlignmentType = AlignmentType.Right,
             TextColorID   = 3
         };
@@ -92,15 +77,30 @@ public abstract class IconListItemNode<T> : ListItemWithFocusNav<T>, IListItemNo
         AddNode(layout);
     }
 
+    public static float ItemHeight => ROW_HEIGHT;
+
+    public ImageNode IconNode { get; }
+
+    public TextNode LabelTextNode { get; }
+
+    public TextNode SubLabelTextNode { get; }
+
+    public TextNode IDTextNode { get; }
+
+    protected override void SetNodeData(T itemData)
+    {
+        if (ReferenceData is Action<IconListItemNode<T>, T> binder)
+            binder(this, itemData);
+    }
+
     #region 常量
 
-    private const float ROW_HEIGHT      = 32;
-    private const float ICON_SIZE       = 28;
-    private const float LINE_HEIGHT     = 16;
-    private const float CONTENT_SPACING = 4;
-
-    private const float NAME_RATIO = 9;
-    private const float ID_RATIO   = 1;
+    private const float ROW_HEIGHT      = 32.0f;
+    private const float ICON_SIZE       = 28.0f;
+    private const float LINE_HEIGHT     = 16.0f;
+    private const float CONTENT_SPACING = 4.0f;
+    private const float NAME_RATIO      = 9.0f;
+    private const float ID_RATIO        = 1.0f;
 
     #endregion
 }

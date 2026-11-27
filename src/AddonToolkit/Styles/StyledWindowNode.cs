@@ -1,6 +1,7 @@
 using ButtonBase = AddonToolkit.Nodes.ButtonBase;
 using System.Numerics;
 using FFXIVClientStructs.FFXIV.Component.GUI;
+using AddonToolkit.BaseTypes.ComponentNode;
 using AddonToolkit.Nodes;
 using AddonToolkit.Timelines;
 
@@ -96,7 +97,7 @@ public sealed unsafe class StyledWindowNode : WindowNodeBase
     public WindowFrameNode Frame { get; }
 
     /// <summary>包含当前标题栏高度的推荐最小窗口尺寸。</summary>
-    public Vector2 MinimumSize => style.MinimumSize + new Vector2(0, HeaderHeight);
+    public override Vector2 MinimumSize => style.MinimumSize + new Vector2(0, HeaderHeight);
 
     /// <summary>当前窗口内容区域在外框内的起点，已避开标题栏。</summary>
     public override Vector2 ContentStartPosition => Frame.ContentStartPosition + new Vector2(0, HeaderHeight);

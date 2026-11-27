@@ -92,14 +92,14 @@ public sealed unsafe class InputNumericAddon : NativeAddon
         InputNode = new NumericInputNode();
         InputNode.AttachNode(this);
 
-        ConfirmButton = new TextButtonNode
+        ConfirmButton = new ButtonNode
         {
             Size    = new(100.0f, 28.0f),
             OnClick = () => Select(InputNumericAddonResult.Confirmed)
         };
         ConfirmButton.AttachNode(this);
 
-        CancelButton = new TextButtonNode
+        CancelButton = new ButtonNode
         {
             Size    = new(100.0f, 28.0f),
             OnClick = () => Select(InputNumericAddonResult.Cancelled)
@@ -226,7 +226,7 @@ public sealed unsafe class InputNumericAddon : NativeAddon
 
     private static void SetButtonText
     (
-        TextButtonNode    button,
+        ButtonNode        button,
         ReadOnlySeString? text,
         uint              defaultTextID
     )
@@ -269,8 +269,8 @@ public sealed unsafe class InputNumericAddon : NativeAddon
 
     private TextNode?         PromptNode    { get; set; }
     private NumericInputNode? InputNode     { get; set; }
-    private TextButtonNode?   ConfirmButton { get; set; }
-    private TextButtonNode?   CancelButton  { get; set; }
+    private ButtonNode?       ConfirmButton { get; set; }
+    private ButtonNode?       CancelButton  { get; set; }
 
     #region 常量
 

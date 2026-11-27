@@ -2,17 +2,14 @@ using System.Numerics;
 using FFXIVClientStructs.FFXIV.Client.System.Input;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.Addons;
+using AddonToolkit.Internal.Parts;
 using Lumina.Text.ReadOnly;
 
 namespace AddonToolkit.Nodes;
 
-/// <summary>
-///     A node representing a colored square, and a label, all of which are clickable to open a color picker window.
-/// </summary>
 public class ColorEditNode : CustomComponentNode
 {
-    private readonly TextNode labelNode;
-
+    private readonly TextNode        labelNode;
     private readonly ColorSquareNode squareNode;
 
     private ColorPickerAddon? colorPicker;

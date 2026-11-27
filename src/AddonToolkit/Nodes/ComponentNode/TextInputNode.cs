@@ -8,34 +8,25 @@ using FFXIVClientStructs.FFXIV.Component.GUI;
 using InteropGenerator.Runtime;
 using AddonToolkit.BaseTypes.ComponentNode;
 using AddonToolkit.Enums;
+using AddonToolkit.Internal.Parts;
 using AddonToolkit.Timelines;
 using Lumina.Data.Parsing.Uld;
 using Lumina.Text.ReadOnly;
 
 namespace AddonToolkit.Nodes;
 
-/// <summary>
-///     Implementation of the games TextInputNode and its associated component.
-/// </summary>
 public unsafe class TextInputNode : ComponentNode<AtkComponentTextInput, AtkUldComponentDataTextInput>
 {
     private readonly AtkComponentInputBase.CallbackDelegate pinnedCallbackFunction;
-    private          int                                    focusVersion;
+    private readonly CursorNode                             cursorNode;
+    private readonly TextInputSelectionListNode             selectionListNode;
 
-    /// <summary>
-    ///     Constructs a new <see cref="TextInputNode" />
-    /// </summary>
-    public TextInputNode() : this(false)
-    {
-    }
+    private int   focusVersion;
+    private float minimumHeight;
+    private float lastHeight;
+    private bool  isUpdatingHeight;
 
-    /// <summary>
-    ///     Constructs a text input with native single-line or multiline settings.
-    /// </summary>
-    protected TextInputNode
-    (
-        bool multiLine
-    )
+    public TextInputNode(bool multiLine = false)
     {
         SetInternalComponentType(ComponentType.TextInput);
 
@@ -83,22 +74,22 @@ public unsafe class TextInputNode : ComponentNode<AtkComponentTextInput, AtkUldC
         };
         CurrentTextNode.AttachNode(this);
 
-        SelectionListNode = new TextInputSelectionListNode
+        selectionListNode = new TextInputSelectionListNode
         {
             NodeId   = 4,
             Position = new Vector2(0.0f,   22.0f),
             Size     = new Vector2(186.0f, 208.0f)
         };
-        SelectionListNode.AttachNode(this);
+        selectionListNode.AttachNode(this);
 
-        CursorNode = new CursorNode
+        cursorNode = new CursorNode
         {
             NodeId   = 2,
             Position = new Vector2(10.0f, 2.0f),
             Size     = new Vector2(4.0f,  24.0f),
             OriginY  = 4.0f
         };
-        CursorNode.AttachNode(this);
+        cursorNode.AttachNode(this);
 
         PlaceholderTextNode = new TextNode
         {
@@ -112,19 +103,19 @@ public unsafe class TextInputNode : ComponentNode<AtkComponentTextInput, AtkUldC
 
         Data->Nodes[0]  = CurrentTextNode.NodeId;
         Data->Nodes[1]  = BackgroundNode.NodeId;
-        Data->Nodes[2]  = CursorNode.NodeId;
-        Data->Nodes[3]  = SelectionListNode.NodeId;
-        Data->Nodes[4]  = SelectionListNode.Buttons[8].NodeId;
-        Data->Nodes[5]  = SelectionListNode.Buttons[7].NodeId;
-        Data->Nodes[6]  = SelectionListNode.Buttons[6].NodeId;
-        Data->Nodes[7]  = SelectionListNode.Buttons[5].NodeId;
-        Data->Nodes[8]  = SelectionListNode.Buttons[4].NodeId;
-        Data->Nodes[9]  = SelectionListNode.Buttons[3].NodeId;
-        Data->Nodes[10] = SelectionListNode.Buttons[2].NodeId;
-        Data->Nodes[11] = SelectionListNode.Buttons[1].NodeId;
-        Data->Nodes[12] = SelectionListNode.Buttons[0].NodeId;
-        Data->Nodes[13] = SelectionListNode.LabelNode.NodeId;
-        Data->Nodes[14] = SelectionListNode.BackgroundNode.NodeId;
+        Data->Nodes[2]  = cursorNode.NodeId;
+        Data->Nodes[3]  = selectionListNode.NodeId;
+        Data->Nodes[4]  = selectionListNode.Buttons[8].NodeId;
+        Data->Nodes[5]  = selectionListNode.Buttons[7].NodeId;
+        Data->Nodes[6]  = selectionListNode.Buttons[6].NodeId;
+        Data->Nodes[7]  = selectionListNode.Buttons[5].NodeId;
+        Data->Nodes[8]  = selectionListNode.Buttons[4].NodeId;
+        Data->Nodes[9]  = selectionListNode.Buttons[3].NodeId;
+        Data->Nodes[10] = selectionListNode.Buttons[2].NodeId;
+        Data->Nodes[11] = selectionListNode.Buttons[1].NodeId;
+        Data->Nodes[12] = selectionListNode.Buttons[0].NodeId;
+        Data->Nodes[13] = selectionListNode.LabelNode.NodeId;
+        Data->Nodes[14] = selectionListNode.BackgroundNode.NodeId;
         Data->Nodes[15] = TextLimitsNode.NodeId;
 
         Data->CandidateColor = new ByteColor { R = 66 };
@@ -162,7 +153,8 @@ public unsafe class TextInputNode : ComponentNode<AtkComponentTextInput, AtkUldC
                 (pinnedCallbackFunction);
 
         ShowLimitText = false;
-
+        minimumHeight = Height;
+        lastHeight    = Height;
     }
 
     /// <summary>
@@ -181,35 +173,69 @@ public unsafe class TextInputNode : ComponentNode<AtkComponentTextInput, AtkUldC
         Data->FocusColor                        = focusColor;
     }
 
-    /// <summary>
-    ///     Not intended for public use, but it's here if you absolutely need it.
-    /// </summary>
     public TextNode CurrentTextNode { get; }
 
-    /// <summary>
-    ///     Not intended for public use, but it's here if you absolutely need it.
-    /// </summary>
-    public CursorNode CursorNode { get; }
+    public ResNode CursorNode => cursorNode;
 
-    /// <summary>
-    ///     Not intended for public use, but it's here if you absolutely need it.
-    /// </summary>
     public NineGridNode FocusBorderNode { get; }
 
-    /// <summary>
-    ///     Not intended for public use, but it's here if you absolutely need it.
-    /// </summary>
-    public TextInputSelectionListNode SelectionListNode { get; }
-
-    /// <summary>
-    ///     Not intended for public use, but it's here if you absolutely need it.
-    /// </summary>
     public TextNode TextLimitsNode { get; }
 
-    /// <summary>
-    ///     Not intended for public use, but it's here if you absolutely need it.
-    /// </summary>
     public TextNode PlaceholderTextNode { get; }
+
+    public bool AutoUpdateHeight
+    {
+        get;
+        set
+        {
+            if (field == value)
+                return;
+
+            field         = value;
+            minimumHeight = Height;
+            UpdateHeightForContent();
+        }
+    }
+
+    public Action<float>? HeightChanged { get; set; }
+
+    public override Vector2 PreferredSize => new(152.0f, 28.0f);
+
+    public override Vector2 MinimumSize => new(40.0f, 22.0f);
+
+    public void ApplySearchPlaceholder()
+    {
+        PlaceholderStringId = 325;
+        SheetType           = NodeData.SheetType.Addon;
+        Component->UldManager.SetupText();
+    }
+
+    public void UpdateHeightForContent()
+    {
+        if (!AutoUpdateHeight ||
+            isUpdatingHeight)
+            return;
+
+        var textHeight    = CurrentTextNode.GetTextDrawSize(false).Y;
+        var contentHeight = MathF.Ceiling(MathF.Max(minimumHeight, MathF.Max(textHeight, CurrentTextNode.LineSpacing) + 20.0f));
+        contentHeight = MathF.Min(contentHeight, ushort.MaxValue);
+
+        if (MathF.Abs(Height - contentHeight) < 0.5f)
+            return;
+
+        isUpdatingHeight = true;
+
+        try
+        {
+            Height = contentHeight;
+        }
+        finally
+        {
+            isUpdatingHeight = false;
+        }
+
+        HeightChanged?.Invoke(Height);
+    }
 
     /// <summary>
     ///     Gets whether this node is being focused.
@@ -493,12 +519,12 @@ public unsafe class TextInputNode : ComponentNode<AtkComponentTextInput, AtkUldC
         }
     }
 
-    /// <summary>
-    ///     Updates the input's presentation after its text changes.
-    /// </summary>
-    protected virtual void OnTextChanged() => UpdatePlaceholderVisibility();
+    protected virtual void OnTextChanged()
+    {
+        UpdatePlaceholderVisibility();
+        UpdateHeightForContent();
+    }
 
-    /// <inheritdoc />
     protected override void OnSizeChanged()
     {
         base.OnSizeChanged();
@@ -508,7 +534,14 @@ public unsafe class TextInputNode : ComponentNode<AtkComponentTextInput, AtkUldC
         PlaceholderTextNode.Size = Vector2.Max(new Vector2(Width - 20.0f, Height - 10.0f), Vector2.Zero);
         TextLimitsNode.Size      = Vector2.Max(new Vector2(Width + 18.0f, Height - 9.0f),  Vector2.Zero);
         CurrentTextNode.Size     = PlaceholderTextNode.Size;
-        SelectionListNode.Y      = Height - 6.0f;
+        selectionListNode.Y      = Height - 6.0f;
+
+        if (!isUpdatingHeight &&
+            MathF.Abs(Height - lastHeight) >= 0.5f)
+            minimumHeight = Height;
+
+        lastHeight = Height;
+        UpdateHeightForContent();
     }
 
     /// <inheritdoc />

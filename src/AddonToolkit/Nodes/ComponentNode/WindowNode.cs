@@ -1,7 +1,9 @@
 using System.Numerics;
-using FFXIVClientStructs.FFXIV.Component.GUI;
+using AddonToolkit.BaseTypes.ComponentNode;
 using AddonToolkit.Enums;
+using AddonToolkit.Internal.Parts;
 using AddonToolkit.Timelines;
+using FFXIVClientStructs.FFXIV.Component.GUI;
 using Lumina.Text.ReadOnly;
 
 namespace AddonToolkit.Nodes;
@@ -122,8 +124,9 @@ public unsafe class WindowNode : WindowNodeBase
         };
         DividingLineNode.AttachNode(HeaderContainerNode);
 
-        CloseButtonNode = new TextureButtonNode
+        CloseButtonNode = new ButtonNode
         {
+            Style    = ButtonStyle.None,
             NodeId   = 7,
             Size     = new Vector2(28.0f, 28.0f),
             Position = new Vector2(0.0f,  6.0f),
@@ -138,8 +141,9 @@ public unsafe class WindowNode : WindowNodeBase
         };
         CloseButtonNode.AttachNode(HeaderContainerNode);
 
-        ConfigurationButtonNode = new TextureButtonNode
+        ConfigurationButtonNode = new ButtonNode
         {
+            Style    = ButtonStyle.None,
             NodeId   = 6,
             Size     = new Vector2(16.0f, 16.0f),
             Position = new Vector2(0.0f,  8.0f),
@@ -153,8 +157,9 @@ public unsafe class WindowNode : WindowNodeBase
         };
         ConfigurationButtonNode.AttachNode(HeaderContainerNode);
 
-        InformationButtonNode = new TextureButtonNode
+        InformationButtonNode = new ButtonNode
         {
+            Style    = ButtonStyle.None,
             NodeId   = 5,
             Size     = new Vector2(16.0f, 16.0f),
             Position = new Vector2(0.0f,  8.0f),
@@ -232,25 +237,19 @@ public unsafe class WindowNode : WindowNodeBase
     /// </summary>
     public ImageNode BackgroundImageNode { get; }
 
-    /// <summary>
-    ///     Not intended for public use, but it's here if you absolutely need it.
-    /// </summary>
-    public WindowBackgroundTextureNode BackgroundTextureNode { get; }
+    public NineGridNode BackgroundTextureNode { get; }
+
+    public NineGridNode BorderTextureNode { get; }
 
     /// <summary>
     ///     Not intended for public use, but it's here if you absolutely need it.
     /// </summary>
-    public WindowBackgroundTextureNode BorderTextureNode { get; }
+    public ButtonNode CloseButtonNode { get; }
 
     /// <summary>
     ///     Not intended for public use, but it's here if you absolutely need it.
     /// </summary>
-    public TextureButtonNode CloseButtonNode { get; }
-
-    /// <summary>
-    ///     Not intended for public use, but it's here if you absolutely need it.
-    /// </summary>
-    public TextureButtonNode ConfigurationButtonNode { get; }
+    public ButtonNode ConfigurationButtonNode { get; }
 
     /// <summary>
     ///     Not intended for public use, but it's here if you absolutely need it.
@@ -270,7 +269,7 @@ public unsafe class WindowNode : WindowNodeBase
     /// <summary>
     ///     Not intended for public use, but it's here if you absolutely need it.
     /// </summary>
-    public TextureButtonNode InformationButtonNode { get; }
+    public ButtonNode InformationButtonNode { get; }
 
     /// <summary>
     ///     Not intended for public use, but it's here if you absolutely need it.

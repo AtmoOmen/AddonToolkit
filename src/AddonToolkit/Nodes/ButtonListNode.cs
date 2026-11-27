@@ -6,13 +6,38 @@ using FFXIVClientStructs.FFXIV.Component.GUI;
 
 namespace AddonToolkit.Nodes;
 
-public abstract class ButtonListNode : CustomComponentNode;
-
-public abstract unsafe class ButtonListNode<T> : ButtonListNode
+public unsafe class ButtonListNode<T> : CustomComponentNode
 {
+    private ButtonNode? selectedButtonNode;
+    private bool        isFocusSet;
+
+    public ButtonListNode()
+    {
+        BackgroundNode = new NineGridNode
+        {
+            TexturePath        = "ui/uld/ListB.tex",
+            TextureCoordinates = Vector2.Zero,
+            TextureSize        = new Vector2(32.0f, 32.0f),
+            TopOffset          = 10.0f,
+            BottomOffset       = 12.0f,
+            LeftOffset         = 10.0f,
+            RightOffset        = 10.0f
+        };
+        BackgroundNode.AttachNode(this);
+
+        ScrollingListNode = new ScrollingNode
+        {
+            Padding     = new LayoutEdges(4.0f, 2.0f, 0.0f, 0.0f),
+            ItemSpacing = 3.0f
+        };
+        ScrollingListNode.AttachNode(this);
+
+        BuildTimelines();
+    }
+
     public NineGridNode BackgroundNode { get; }
 
-    public ScrollingNode<FlexLayoutNode> ScrollingListNode { get; }
+    public ScrollingNode ScrollingListNode { get; }
 
     public T? SelectedOption { get; set; }
 
@@ -25,6 +50,8 @@ public abstract unsafe class ButtonListNode<T> : ButtonListNode
             RebuildNodeList();
         }
     }
+
+    public Func<T, string>? LabelProvider { get; set; }
 
     public Action<T>? OnOptionSelected { get; set; }
 
@@ -40,10 +67,11 @@ public abstract unsafe class ButtonListNode<T> : ButtonListNode
 
     public bool AutoResizeHeight { get; set; }
 
+    protected float ButtonNodeHeight { get; set; } = 22.0f;
+
     public void Show()
     {
         IsVisible = true;
-
         AddDrawFlags(DrawFlags.RenderOnTop);
 
         if (ParentAddon is not null)
@@ -53,7 +81,6 @@ public abstract unsafe class ButtonListNode<T> : ButtonListNode
     public void Hide()
     {
         IsVisible = false;
-
         RemoveDrawFlags(DrawFlags.RenderOnTop);
 
         if (ParentAddon is not null)
@@ -92,73 +119,35 @@ public abstract unsafe class ButtonListNode<T> : ButtonListNode
         }
     }
 
-    protected ButtonListNode()
-    {
-        BackgroundNode = new NineGridNode
-        {
-            TexturePath        = "ui/uld/ListB.tex",
-            TextureCoordinates = new Vector2(0.0f,  0.0f),
-            TextureSize        = new Vector2(32.0f, 32.0f),
-            TopOffset          = 10,
-            BottomOffset       = 12,
-            LeftOffset         = 10,
-            RightOffset        = 10
-        };
-        BackgroundNode.AttachNode(this);
-
-        ScrollingListNode = new ScrollingNode<FlexLayoutNode>
-        {
-            ContentNode =
-            {
-                Orientation = LayoutOrientation.Vertical,
-                Padding     = LayoutEdges.FromTop(2),
-                ItemSpacing = 3,
-                AutoSize    = LayoutAutoSize.Height
-            },
-            AutoHideScrollBar = true
-        };
-        ScrollingListNode.AttachNode(this);
-
-        BuildTimelines();
-    }
-
     protected override void OnSizeChanged()
     {
         base.OnSizeChanged();
 
-        BackgroundNode.Size = Size;
-
-        ScrollingListNode.Size     = new Vector2(Width - 8.0f, Height - 14.0f);
-        ScrollingListNode.Position = new Vector2(2.0f,         4.0f);
-
-        ScrollingListNode.ContentNode.Position = new Vector2(4.0f, 0.0f);
-        ScrollingListNode.RecalculateSizes();
-
-        foreach (var node in ScrollingListNode.ContentNode.Nodes)
-            node.Width = Width - 16.0f;
+        BackgroundNode.Size        = Size;
+        ScrollingListNode.Size     = Vector2.Max(Vector2.Zero, new Vector2(Width - 8.0f, Height - 14.0f));
+        ScrollingListNode.Position = new Vector2(2.0f, 4.0f);
     }
 
     protected override void Dispose(bool disposing, bool isNativeDestructor)
     {
-        if (disposing)
-        {
-            if (isFocusSet && !isNativeDestructor)
-            {
-                if (ParentAddon is not null)
-                    ClearFocusable(ParentAddon);
-            }
+        if (!disposing)
+            return;
 
-            base.Dispose(disposing, isNativeDestructor);
-        }
+        if (isFocusSet          &&
+            !isNativeDestructor &&
+            ParentAddon is not null)
+            ClearFocusable(ParentAddon);
+
+        base.Dispose(disposing, isNativeDestructor);
     }
 
-    protected float ButtonNodeHeight { get; set; } = 22.0f;
+    protected virtual string GetLabelForOption(T option) =>
+        LabelProvider?.Invoke(option) ?? option?.ToString() ?? string.Empty;
 
-    protected abstract string GetLabelForOption(T option);
-
-    protected virtual void OnOptionClick(ListButtonNode listButton, T option)
+    protected virtual void OnOptionClick(ButtonNode listButton, T option)
     {
-        if (Options is null) return;
+        if (Options is null)
+            return;
 
         selectedButtonNode?.Selected = false;
         selectedButtonNode           = listButton;
@@ -170,24 +159,26 @@ public abstract unsafe class ButtonListNode<T> : ButtonListNode
 
     private void RebuildNodeList()
     {
-        ScrollingListNode.ContentNode.Clear();
-
-        foreach (var option in Options ?? [])
+        using (ScrollingListNode.SuspendLayout())
         {
-            var newButton = new ListButtonNode
-            {
-                Size   = new Vector2(Width - 16.0f, ButtonNodeHeight),
-                String = GetLabelForOption(option)
-            };
+            ScrollingListNode.Clear();
 
-            newButton.OnClick = () => OnOptionClick(newButton, option);
-            ScrollingListNode.ContentNode.AddNode(newButton);
+            foreach (var option in Options ?? [])
+            {
+                var newButton = new ButtonNode
+                {
+                    Style  = ButtonStyle.ListItem,
+                    Height = ButtonNodeHeight,
+                    String = GetLabelForOption(option)
+                };
+
+                newButton.OnClick = () => OnOptionClick(newButton, option);
+                ScrollingListNode.AddNode(newButton);
+            }
         }
 
         if (AutoResizeHeight)
-            Height = ScrollingListNode.ContentNode.Nodes.Sum(nodes => nodes.Height) + 24.0f;
-        else
-            ScrollingListNode.RecalculateSizes();
+            Height = ScrollingListNode.Nodes.Sum(node => node.Height) + 24.0f;
     }
 
     private void BuildTimelines() =>
@@ -204,12 +195,4 @@ public abstract unsafe class ButtonListNode<T> : ButtonListNode
                 .EndFrameSet()
                 .Build()
         );
-
-    private ListButtonNode? selectedButtonNode;
-    private bool            isFocusSet;
-}
-
-public class TextButtonListNode : ButtonListNode<string>
-{
-    protected override string GetLabelForOption(string option) => option;
 }

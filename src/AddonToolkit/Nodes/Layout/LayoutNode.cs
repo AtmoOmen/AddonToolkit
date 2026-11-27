@@ -4,6 +4,7 @@ using AddonToolkit.BaseTypes.ComponentNode;
 using AddonToolkit.Classes;
 using AddonToolkit.Enums;
 using AddonToolkit.Interfaces;
+using AddonToolkit.Presets;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 
 namespace AddonToolkit.Nodes;
@@ -13,11 +14,12 @@ namespace AddonToolkit.Nodes;
 /// </summary>
 public abstract class LayoutNode : ResNode, ILayoutNode, IChildLayoutObserver
 {
-    private bool    isUpdatingLayout;
-    private bool    layoutDirty;
-    private bool    pendingLayoutAfterResume;
-    private int     suspendDepth;
-    private Vector2 lastLayoutSize;
+    private bool      isUpdatingLayout;
+    private bool      layoutDirty;
+    private bool      pendingLayoutAfterResume;
+    private int       suspendDepth;
+    private Vector2   lastLayoutSize;
+    private NodeBase? backgroundNode;
 
     /// <summary>
     ///     获取受管理的子节点集合。
@@ -74,6 +76,42 @@ public abstract class LayoutNode : ResNode, ILayoutNode, IChildLayoutObserver
     }
 
     /// <inheritdoc />
+    public NodeBase? BackgroundNode
+    {
+        get => backgroundNode;
+        set
+        {
+            if (ReferenceEquals(backgroundNode, value))
+                return;
+
+            if (backgroundNode is { IsDisposed: false } oldBackground)
+                oldBackground.Dispose();
+
+            backgroundNode = value;
+
+            if (backgroundNode is null)
+                return;
+
+            backgroundNode.AttachNode(this, NodePosition.AsFirstChild);
+            RequestBackgroundUpdate();
+        }
+    }
+
+    /// <inheritdoc />
+    public LayoutEdges BackgroundMargin
+    {
+        get;
+        set
+        {
+            if (field == value)
+                return;
+
+            field = value;
+            RequestBackgroundUpdate();
+        }
+    }
+
+    /// <inheritdoc />
     public int NavIndex
     {
         get;
@@ -117,6 +155,36 @@ public abstract class LayoutNode : ResNode, ILayoutNode, IChildLayoutObserver
     }
 
     /// <inheritdoc />
+    public NineGridNode SetBackground(BackgroundType type = BackgroundType.GoldFrame)
+    {
+        if (backgroundNode is NineGridNode { IsDisposed: false } existing)
+        {
+            NodePresets.ApplyBackground(existing, type);
+            return existing;
+        }
+
+        var node = NodePresets.CreateBackground(type);
+        BackgroundNode = node;
+        return node;
+    }
+
+    /// <inheritdoc />
+    public NodeBase? DetachBackground()
+    {
+        var current = backgroundNode;
+
+        if (current is null)
+            return null;
+
+        backgroundNode = null;
+
+        if (!current.IsDisposed)
+            current.DetachNode();
+
+        return current;
+    }
+
+    /// <inheritdoc />
     public virtual void AddNode(NodeBase? node, LayoutItemOptions options = default)
     {
         if (node is null)
@@ -144,8 +212,8 @@ public abstract class LayoutNode : ResNode, ILayoutNode, IChildLayoutObserver
         NodeList.Insert(clampedIndex, node);
         OptionList.Insert(clampedIndex, options);
 
-        node.AttachNode(this);
         OnChildInserted(clampedIndex, node);
+        AttachChildNode(clampedIndex, node);
         RequestLayout();
     }
 
@@ -323,6 +391,8 @@ public abstract class LayoutNode : ResNode, ILayoutNode, IChildLayoutObserver
                 if (!layoutDirty)
                     break;
             }
+
+            UpdateBackgroundBounds();
         }
         finally
         {
@@ -366,6 +436,42 @@ public abstract class LayoutNode : ResNode, ILayoutNode, IChildLayoutObserver
         }
 
         RecalculateLayout();
+    }
+
+    /// <summary>
+    ///     仅更新背景节点的位置与尺寸；处于挂起作用域时延后至恢复布局后执行。
+    /// </summary>
+    protected void RequestBackgroundUpdate()
+    {
+        if (suspendDepth > 0)
+        {
+            pendingLayoutAfterResume = true;
+            return;
+        }
+
+        UpdateBackgroundBounds();
+    }
+
+    /// <summary>
+    ///     按容器当前外框与 <see cref="BackgroundMargin" /> 同步背景节点的位置与尺寸。
+    /// </summary>
+    protected void UpdateBackgroundBounds()
+    {
+        if (backgroundNode is null)
+            return;
+
+        if (backgroundNode.IsDisposed)
+        {
+            backgroundNode = null;
+            return;
+        }
+
+        var bgX      = MathF.Round(BackgroundMargin.Left);
+        var bgY      = MathF.Round(BackgroundMargin.Top);
+        var bgWidth  = MathF.Max(0, Width  - BackgroundMargin.HorizontalTotal);
+        var bgHeight = MathF.Max(0, Height - BackgroundMargin.VerticalTotal);
+
+        ApplyChildBounds(backgroundNode, bgX, bgY, bgWidth, bgHeight, true, true);
     }
 
     /// <summary>
@@ -595,6 +701,12 @@ public abstract class LayoutNode : ResNode, ILayoutNode, IChildLayoutObserver
     }
 
     /// <summary>
+    ///     将新插入的内容子节点挂载至容器的原生节点树；子类可覆写以控制渲染层序。
+    /// </summary>
+    protected virtual void AttachChildNode(int index, NodeBase node) =>
+        node.AttachNode(this);
+
+    /// <summary>
     ///     子类覆写以同步维护与子节点索引绑定的扩展数据。
     /// </summary>
     protected virtual void OnChildInserted(int index, NodeBase node)
@@ -613,6 +725,17 @@ public abstract class LayoutNode : ResNode, ILayoutNode, IChildLayoutObserver
     /// </summary>
     protected virtual void OnChildrenReordered(int[] oldIndexOrder)
     {
+    }
+
+    /// <inheritdoc />
+    protected override void Dispose
+    (
+        bool disposing,
+        bool isNativeDestructor
+    )
+    {
+        backgroundNode = null;
+        base.Dispose(disposing, isNativeDestructor);
     }
 
     private void ResumeLayout()

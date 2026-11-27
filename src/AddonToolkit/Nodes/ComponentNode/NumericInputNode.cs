@@ -1,9 +1,11 @@
 using System.Numerics;
+using AddonToolkit.BaseTypes.ComponentNode;
+using AddonToolkit.Enums;
+using AddonToolkit.Internal.Parts;
+using AddonToolkit.Timelines;
 using FFXIVClientStructs.FFXIV.Client.Graphics;
 using FFXIVClientStructs.FFXIV.Client.System.String;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using AddonToolkit.BaseTypes.ComponentNode;
-using AddonToolkit.Timelines;
 
 namespace AddonToolkit.Nodes;
 
@@ -38,8 +40,9 @@ public unsafe class NumericInputNode : ComponentNode<AtkComponentNumericInput, A
         };
         BackgroundNode.AttachNode(this);
 
-        AddButton = new TextureButtonNode
+        AddButton = new ButtonNode
         {
+            Style              = ButtonStyle.None,
             NodeId             = 7,
             TexturePath        = "ui/uld/NumericStepperB.tex",
             TextureCoordinates = new Vector2(28.0f, 0.0f),
@@ -48,8 +51,9 @@ public unsafe class NumericInputNode : ComponentNode<AtkComponentNumericInput, A
         };
         AddButton.AttachNode(this);
 
-        SubtractButton = new TextureButtonNode
+        SubtractButton = new ButtonNode
         {
+            Style              = ButtonStyle.None,
             NodeId             = 6,
             TexturePath        = "ui/uld/NumericStepperB.tex",
             TextureCoordinates = new Vector2(0.0f,  0.0f),
@@ -119,10 +123,7 @@ public unsafe class NumericInputNode : ComponentNode<AtkComponentNumericInput, A
     /// </summary>
     public NineGridNode BackgroundNode { get; }
 
-    /// <summary>
-    ///     Not intended for public use, but it's here if you absolutely need it.
-    /// </summary>
-    public CursorNode CursorNode { get; }
+    public ResNode CursorNode { get; }
 
     /// <summary>
     ///     Not intended for public use, but it's here if you absolutely need it.
@@ -203,17 +204,20 @@ public unsafe class NumericInputNode : ComponentNode<AtkComponentNumericInput, A
     /// </summary>
     public Action<int>? OnValueUpdate { get; set; }
 
-    /// <inheritdoc />
+    public override Vector2 PreferredSize => new(120.0f, 24.0f);
+
+    public override Vector2 MinimumSize => new(64.0f, 20.0f);
+
     protected override void OnSizeChanged()
     {
         base.OnSizeChanged();
 
-        ValueTextNode.Size   = new Vector2(Width - 58.0f, Height / 2.0f);
-        FocusBorderNode.Size = new Vector2(Width - 40.0f, Height + 4.0f);
+        ValueTextNode.Size   = new Vector2(MathF.Max(0.0f, Width - 58.0f), MathF.Max(0.0f, Height * 0.5f));
+        FocusBorderNode.Size = new Vector2(MathF.Max(0.0f, Width - 40.0f), Height + 4.0f);
 
-        BackgroundNode.Width = Width - 46.0f;
-        AddButton.X          = Width - 50.0f;
-        SubtractButton.X     = Width - 28.0f;
+        BackgroundNode.Width = MathF.Max(0.0f, Width - 46.0f);
+        AddButton.X          = MathF.Max(0.0f, Width - 50.0f);
+        SubtractButton.X     = MathF.Max(0.0f, Width - 28.0f);
     }
 
     /// <inheritdoc />

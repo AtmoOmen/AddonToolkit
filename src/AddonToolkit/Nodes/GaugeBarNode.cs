@@ -1,7 +1,6 @@
 using System.Numerics;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.BaseTypes.ComponentNode;
-using AddonToolkit.Enums;
 
 namespace AddonToolkit.Nodes;
 
@@ -173,14 +172,27 @@ public unsafe class GaugeBarNode : ComponentNode<AtkComponentGaugeBar, AtkUldCom
     )
         => Component->SetGaugeValue(newValue, 0, true);
 
-    /// <inheritdoc />
+    public override Vector2 PreferredSize => new(240.0f, 16.0f);
+
+    public override Vector2 MinimumSize => new(32.0f, 8.0f);
+
     protected override void OnSizeChanged()
     {
         base.OnSizeChanged();
 
-        BackdropNode.Size = new Vector2(Width, 16.0f);
-        BorderNode.Size   = new Vector2(Width, 12.0f);
-        FillNode.Size     = new Vector2(Width, 12.0f);
+        var barHeight   = MathF.Max(4.0f, Height);
+        var innerHeight = MathF.Max(2.0f, barHeight - 4.0f);
+        var innerY      = (barHeight - innerHeight) * 0.5f;
+
+        BackdropNode.Size   = new Vector2(Width, barHeight);
+        BorderNode.Size     = new Vector2(Width, innerHeight);
+        BorderNode.Y        = innerY;
+        FillNode.Size       = new Vector2(Width, innerHeight);
+        FillNode.Y          = innerY;
+        IncreaseNode.Height = innerHeight;
+        IncreaseNode.Y      = innerY;
+        DecreaseNode.Height = innerHeight;
+        DecreaseNode.Y      = innerY;
 
         if (Width <= (ushort)Component->MarginX)
             Component->MaxFillPositionX = 0;

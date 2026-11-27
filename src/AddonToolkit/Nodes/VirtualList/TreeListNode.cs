@@ -91,7 +91,7 @@ public unsafe class TreeListNode<T, TU> : ResNode, ILayoutUpdatable where TU : L
         set
         {
             field = value;
-            OnDataChanged(value.Count is 0);
+            OnDataChanged();
         }
     } = [];
 
@@ -171,8 +171,6 @@ public unsafe class TreeListNode<T, TU> : ResNode, ILayoutUpdatable where TU : L
     /// </summary>
     public void Update()
     {
-        NoResultsTextNodeContainer.IsVisible = !NoResultsTextNode.String.IsEmpty && Sections.Count is 0;
-
         PopulateNodes();
 
         foreach (var node in entryNodes)
@@ -205,10 +203,8 @@ public unsafe class TreeListNode<T, TU> : ResNode, ILayoutUpdatable where TU : L
         RecalculateLayout();
     }
 
-    private void OnDataChanged(bool isEmpty)
+    private void OnDataChanged()
     {
-        NoResultsTextNodeContainer.IsVisible = isEmpty;
-
         RebuildNodes();
 
         if (AutoResetScroll)
@@ -392,6 +388,10 @@ public unsafe class TreeListNode<T, TU> : ResNode, ILayoutUpdatable where TU : L
 
     private void PopulateNodes()
     {
+        var showNoResults = Sections.Count is 0;
+        NoResultsTextNodeContainer.IsVisible = showNoResults;
+        NoResultsTextNode.IsVisible          = showNoResults;
+
         var headerIndex = 0;
         var entryIndex  = 0;
 

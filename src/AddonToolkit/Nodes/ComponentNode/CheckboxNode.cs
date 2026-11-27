@@ -156,19 +156,29 @@ public unsafe class CheckboxNode : ComponentNode<AtkComponentCheckBox, AtkUldCom
         }
     }
 
-    /// <inheritdoc />
+    public override Vector2 PreferredSize => new(MathF.Max(Width, 100.0f), 20.0f);
+
+    public override Vector2 MinimumSize => new(20.0f, 16.0f);
+
     protected override void OnSizeChanged()
     {
         base.OnSizeChanged();
 
-        BoxBackground.Size = new Vector2(Height, Height) - new Vector2(4.0f, 4.0f);
-        BoxForeground.Size = new Vector2(Height, Height) - new Vector2(4.0f, 4.0f);
+        var boxSize = MathF.Max(12.0f, MathF.Min(Height - 4.0f, 16.0f));
+        var boxY    = MathF.Max(0.0f,  (Height - boxSize) * 0.5f);
 
+        BoxBackground.Size     = new Vector2(boxSize, boxSize);
+        BoxBackground.Position = new Vector2(0.0f,    boxY);
+
+        BoxForeground.Size     = new Vector2(boxSize, boxSize);
+        BoxForeground.Position = new Vector2(0.0f,    boxY);
+
+        var labelX = boxSize + 4.0f;
         Label.Height = Height;
-        Label.X      = Height;
+        Label.X      = labelX;
 
         if (DisableAutoResize)
-            Label.Width = Width - Height;
+            Label.Width = MathF.Max(0.0f, Width - labelX);
     }
 
     private void ClickHandler()
@@ -212,34 +222,34 @@ public unsafe class CheckboxNode : ComponentNode<AtkComponentCheckBox, AtkUldCom
         BoxBackground.AddTimeline
         (
             new TimelineBuilder()
-                .AddFrameSetWithFrame(1, 10, 1, new Vector2(0.0f, 2.0f), 255, multiplyColor: new Vector3(100.0f))
+                .AddFrameSetWithFrame(1, 10, 1, alpha: 255, multiplyColor: new Vector3(100.0f))
                 .BeginFrameSet(11, 20)
-                .AddFrame(11, new Vector2(0.0f, 2.0f), 255, multiplyColor: new Vector3(100.0f))
-                .AddFrame(13, new Vector2(0.0f, 2.0f), 255, new Vector3(16.0f), new Vector3(100.0f))
+                .AddFrame(11, alpha: 255, multiplyColor: new Vector3(100.0f))
+                .AddFrame(13, alpha: 255, addColor: new Vector3(16.0f), multiplyColor: new Vector3(100.0f))
                 .EndFrameSet()
-                .AddFrameSetWithFrame(21, 30, 21, new Vector2(0.0f, 2.0f), 255, new Vector3(16.0f), new Vector3(100.0f))
-                .AddFrameSetWithFrame(31, 40, 31, new Vector2(0.0f, 2.0f), 102, multiplyColor: new Vector3(80.0f))
-                .AddFrameSetWithFrame(41, 50, 41, new Vector2(0.0f, 2.0f), 255, new Vector3(16.0f), new Vector3(100.0f))
+                .AddFrameSetWithFrame(21, 30, 21, alpha: 255, addColor: new Vector3(16.0f), multiplyColor: new Vector3(100.0f))
+                .AddFrameSetWithFrame(31, 40, 31, alpha: 102, multiplyColor: new Vector3(80.0f))
+                .AddFrameSetWithFrame(41, 50, 41, alpha: 255, addColor: new Vector3(16.0f), multiplyColor: new Vector3(100.0f))
                 .BeginFrameSet(51, 60)
-                .AddFrame(51, new Vector2(0.0f, 2.0f), 255, new Vector3(16.0f), new Vector3(100.0f))
-                .AddFrame(60, new Vector2(0.0f, 2.0f), 255, multiplyColor: new Vector3(100.0f))
+                .AddFrame(51, alpha: 255, addColor: new Vector3(16.0f), multiplyColor: new Vector3(100.0f))
+                .AddFrame(60, alpha: 255, multiplyColor: new Vector3(100.0f))
                 .EndFrameSet()
-                .AddFrameSetWithFrame(61, 70, 61, new Vector2(0.0f, 2.0f), 255, multiplyColor: new Vector3(100.0f))
+                .AddFrameSetWithFrame(61, 70, 61, alpha: 255, multiplyColor: new Vector3(100.0f))
                 .BeginFrameSet(71, 80)
-                .AddFrame(71, new Vector2(0.0f, 2.0f), 255, multiplyColor: new Vector3(100.0f))
-                .AddFrame(73, new Vector2(0.0f, 2.0f), 255, new Vector3(16.0f), new Vector3(100.0f))
+                .AddFrame(71, alpha: 255, multiplyColor: new Vector3(100.0f))
+                .AddFrame(73, alpha: 255, addColor: new Vector3(16.0f), multiplyColor: new Vector3(100.0f))
                 .EndFrameSet()
-                .AddFrameSetWithFrame(81,  90,  81,  new Vector2(0.0f, 2.0f), 255, new Vector3(16.0f), new Vector3(100.0f))
-                .AddFrameSetWithFrame(91,  100, 91,  new Vector2(0.0f, 2.0f), 102, multiplyColor: new Vector3(80.0f))
-                .AddFrameSetWithFrame(101, 110, 101, new Vector2(0.0f, 2.0f), 255, new Vector3(16.0f), new Vector3(100.0f))
+                .AddFrameSetWithFrame(81,  90,  81,  alpha: 255, addColor: new Vector3(16.0f), multiplyColor: new Vector3(100.0f))
+                .AddFrameSetWithFrame(91,  100, 91,  alpha: 102, multiplyColor: new Vector3(80.0f))
+                .AddFrameSetWithFrame(101, 110, 101, alpha: 255, addColor: new Vector3(16.0f), multiplyColor: new Vector3(100.0f))
                 .BeginFrameSet(111, 115)
-                .AddFrame(111, new Vector2(0.0f, 2.0f), 255, new Vector3(16.0f), new Vector3(100.0f))
-                .AddFrame(115, new Vector2(0.0f, 2.0f), 255, multiplyColor: new Vector3(100.0f))
+                .AddFrame(111, alpha: 255, addColor: new Vector3(16.0f), multiplyColor: new Vector3(100.0f))
+                .AddFrame(115, alpha: 255, multiplyColor: new Vector3(100.0f))
                 .EndFrameSet()
-                .AddFrameSetWithFrame(116, 125, 116, new Vector2(0.0f, 2.0f), addColor: new Vector3(16.0f), multiplyColor: new Vector3(100.0f))
-                .AddFrameSetWithFrame(126, 135, 126, new Vector2(0.0f, 2.0f), 255,                          new Vector3(16.0f), new Vector3(100.0f))
-                .AddFrameSetWithFrame(136, 145, 126, new Vector2(0.0f, 2.0f), 255,                          multiplyColor: new Vector3(100.0f))
-                .AddFrameSetWithFrame(146, 155, 146, new Vector2(0.0f, 2.0f), 255,                          multiplyColor: new Vector3(100.0f))
+                .AddFrameSetWithFrame(116, 125, 116, addColor: new Vector3(16.0f), multiplyColor: new Vector3(100.0f))
+                .AddFrameSetWithFrame(126, 135, 126, alpha: 255,                   addColor: new Vector3(16.0f), multiplyColor: new Vector3(100.0f))
+                .AddFrameSetWithFrame(136, 145, 136, alpha: 255,                   multiplyColor: new Vector3(100.0f))
+                .AddFrameSetWithFrame(146, 155, 146, alpha: 255,                   multiplyColor: new Vector3(100.0f))
                 .Build()
         );
 

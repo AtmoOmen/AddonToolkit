@@ -26,7 +26,7 @@ public abstract class UIStyle
     public abstract WindowFrameNode CreateFrame();
 
     /// <summary>创建带有完整交互状态的风格文字按钮，调用方设置尺寸、文字与点击动作。</summary>
-    public abstract TextButtonNode CreateButton();
+    public abstract ButtonNode CreateButton();
 
     /// <summary>创建风格关闭按钮，窗口组件负责接收其原生关闭事件。</summary>
     public abstract ButtonBase CreateCloseButton();

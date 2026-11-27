@@ -26,4 +26,12 @@ public abstract unsafe partial class NodeBase
         ResNode->Timeline  = timeline.InternalTimeline;
         timeline.OwnerNode = ResNode;
     }
+
+    public void ClearTimeline()
+    {
+        var timeline = Timeline;
+        Timeline          = null;
+        ResNode->Timeline = null;
+        timeline?.Dispose();
+    }
 }

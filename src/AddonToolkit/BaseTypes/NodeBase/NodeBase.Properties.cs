@@ -150,6 +150,10 @@ public abstract unsafe partial class NodeBase
         }
     }
 
+    public virtual Vector2 PreferredSize => Size;
+
+    public virtual Vector2 MinimumSize => Vector2.Zero;
+
     /// <summary>
     ///     Gets this node's bounds.
     /// </summary>
@@ -278,6 +282,10 @@ public abstract unsafe partial class NodeBase
             var previousVisible = ResNode->Visible;
             ResNode->Visible = value;
 
+            if (!value &&
+                AtkStage.Instance()->TooltipManager.TargetNode == ResNode)
+                HideTooltip();
+
             if (lastIsVisible is null ||
                 lastIsVisible != value)
             {
@@ -339,8 +347,8 @@ public abstract unsafe partial class NodeBase
     /// </remarks>
     public virtual float Alpha
     {
-        get => ResNode->Color.A;
-        set => ResNode->SetAlpha((byte)(value * 255.0f));
+        get => ResNode->Color.A / 255.0f;
+        set => ResNode->SetAlpha((byte)(Math.Clamp(value, 0.0f, 1.0f) * 255.0f));
     }
 
     /// <summary>

@@ -1,40 +1,30 @@
 using System.Numerics;
 using AddonToolkit.BaseTypes;
+using AddonToolkit.Classes;
+using AddonToolkit.Enums;
 using AddonToolkit.Interfaces;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 
 namespace AddonToolkit.Nodes;
 
 /// <summary>
-///     为任意节点提供垂直或水平滚动与裁剪能力的容器节点。
+///     提供视口裁剪、滚动条排布与内置弹性内容布局的滚动容器节点。
 /// </summary>
-public class ScrollingNode<T> : ResNode, ILayoutUpdatable where T : NodeBase, new()
+public unsafe class ScrollingNode : ResNode, ILayoutUpdatable, IControllerNavigable
 {
-    private bool isUpdatingScrollLayout;
+    private readonly ResNode       viewportNode;
+    private readonly CollisionNode collisionNode;
+
+    private bool isUpdatingLayout;
+    private bool pendingLayoutAfterResume;
+    private int  suspendDepth;
 
     /// <summary>
-    ///     创建带默认内容节点的滚动容器。
+    ///     创建滚动容器节点，默认采用垂直滚动、超出时自动显示滚动条并预留滚动条占位。
     /// </summary>
-    public ScrollingNode() : this
-    (
-        new T
-        {
-            NodeFlags = NodeFlags.AnchorTop  |
-                        NodeFlags.AnchorLeft |
-                        NodeFlags.Visible    |
-                        NodeFlags.Enabled    |
-                        NodeFlags.EmitsEvents
-        }
-    )
+    public ScrollingNode()
     {
-    }
-
-    /// <summary>
-    ///     使用已构造的内容节点创建滚动容器，容器负责该节点的挂载与释放。
-    /// </summary>
-    public unsafe ScrollingNode(T contentNode)
-    {
-        ClippingContentNode = new ResNode
+        viewportNode = new ResNode
         {
             NodeFlags = NodeFlags.AnchorTop  |
                         NodeFlags.AnchorLeft |
@@ -43,9 +33,9 @@ public class ScrollingNode<T> : ResNode, ILayoutUpdatable where T : NodeBase, ne
                         NodeFlags.Clip       |
                         NodeFlags.EmitsEvents
         };
-        ClippingContentNode.AttachNode(this);
+        viewportNode.AttachNode(this);
 
-        ScrollingCollisionNode = new CollisionNode
+        collisionNode = new CollisionNode
         {
             NodeFlags = NodeFlags.AnchorTop      |
                         NodeFlags.AnchorLeft     |
@@ -55,11 +45,21 @@ public class ScrollingNode<T> : ResNode, ILayoutUpdatable where T : NodeBase, ne
                         NodeFlags.RespondToMouse |
                         NodeFlags.EmitsEvents
         };
-        ScrollingCollisionNode.AttachNode(ClippingContentNode);
+        collisionNode.AttachNode(viewportNode);
 
-        ContentNode = contentNode;
-        ContentNode.AttachNode(ClippingContentNode);
-        ContentNode.OnSizeUpdated += HandleContentSizeUpdated;
+        ContentNode = new FlexLayoutNode
+        {
+            NodeFlags = NodeFlags.AnchorTop  |
+                        NodeFlags.AnchorLeft |
+                        NodeFlags.Visible    |
+                        NodeFlags.Enabled    |
+                        NodeFlags.EmitsEvents,
+            Orientation = LayoutOrientation.Vertical,
+            CrossAlign  = LayoutAlignment.Stretch,
+            AutoSize    = LayoutAutoSize.Height
+        };
+        ContentNode.AttachNode(viewportNode);
+        ContentNode.OnSizeUpdated = HandleContentSizeUpdated;
 
         ScrollBarNode = new ScrollBarNode
         {
@@ -70,46 +70,167 @@ public class ScrollingNode<T> : ResNode, ILayoutUpdatable where T : NodeBase, ne
                         NodeFlags.Enabled        |
                         NodeFlags.RespondToMouse |
                         NodeFlags.EmitsEvents,
-            IsAcceptingMouseWheelEvents = true
+            IsAcceptingMouseWheelEvents = true,
+            Visibility                  = ScrollBarVisibility.Auto
         };
         ScrollBarNode.AttachNode(this);
 
-        ClippingContentNode.AddLinkedEvent(ScrollBarNode, 5, AtkEventType.MouseWheel);
-        ScrollingCollisionNode.AddLinkedEvent(ScrollBarNode, 5, AtkEventType.MouseWheel);
+        viewportNode.AddLinkedEvent(ScrollBarNode, 5, AtkEventType.MouseWheel);
+        collisionNode.AddLinkedEvent(ScrollBarNode, 5, AtkEventType.MouseWheel);
         ContentNode.AddLinkedEvent(ScrollBarNode, 5, AtkEventType.MouseWheel);
+
+        ScrollBarNode.SetContentNodes(ContentNode, collisionNode);
     }
 
     /// <summary>
-    ///     内部滚动碰撞节点。
+    ///     获取内部承载内容的弹性布局节点。
     /// </summary>
-    public CollisionNode ScrollingCollisionNode { get; }
+    public FlexLayoutNode ContentNode { get; }
 
     /// <summary>
-    ///     内部裁剪容器节点。
-    /// </summary>
-    public ResNode ClippingContentNode { get; }
-
-    /// <summary>
-    ///     内部滚动条节点。
+    ///     获取内部滚动条节点。
     /// </summary>
     public ScrollBarNode ScrollBarNode { get; }
 
     /// <summary>
-    ///     滚动容器承载的内容节点。
+    ///     获取当前内容区中的所有子节点只读视图。
     /// </summary>
-    public T ContentNode { get; }
+    public IReadOnlyList<NodeBase> Nodes => ContentNode.Nodes;
 
     /// <summary>
-    ///     内容未超出滚动区域时是否自动隐藏滚动条。
+    ///     通过对象初始化器批量添加初始子节点。
     /// </summary>
-    public bool AutoHideScrollBar
+    public ICollection<NodeBase> InitialNodes
     {
-        get => ScrollBarNode.HideWhenDisabled;
-        set => ScrollBarNode.HideWhenDisabled = value;
+        set => AddNodes(value);
     }
 
     /// <summary>
-    ///     单次滚轮滚动的像素步长。
+    ///     获取当前内容可视区域尺寸（已扣除滚动条及间距占位）。
+    /// </summary>
+    public Vector2 ViewportSize => viewportNode.Size;
+
+    /// <summary>
+    ///     获取当前内容可视区域宽度（已扣除垂直滚动条及间距占位）。
+    /// </summary>
+    public float ViewportWidth => viewportNode.Width;
+
+    /// <summary>
+    ///     获取当前内容可视区域高度（已扣除水平滚动条及间距占位）。
+    /// </summary>
+    public float ViewportHeight => viewportNode.Height;
+
+    /// <summary>
+    ///     获取内容节点的实际总尺寸。
+    /// </summary>
+    public Vector2 ContentSize => ContentNode.Size;
+
+    /// <summary>
+    ///     获取或设置滚动方向，默认为垂直滚动。
+    /// </summary>
+    public LayoutOrientation Orientation
+    {
+        get;
+        set
+        {
+            if (field == value)
+                return;
+
+            field = value;
+
+            var isHorizontal = value is LayoutOrientation.Horizontal;
+            ScrollBarNode.ScrollPosition = 0;
+            ContentNode.Position         = Vector2.Zero;
+            ContentNode.Orientation      = value;
+            ContentNode.AutoSize = isHorizontal ?
+                                       LayoutAutoSize.Width :
+                                       LayoutAutoSize.Height;
+            ScrollBarNode.IsHorizontalMode = isHorizontal;
+            ScrollBarNode.SetContentNodes(ContentNode, collisionNode);
+
+            RequestLayout();
+        }
+    } = LayoutOrientation.Vertical;
+
+    /// <summary>
+    ///     获取或设置滚动条的显示策略，默认为超出时自动显示。
+    /// </summary>
+    public ScrollBarVisibility ScrollBarVisibility
+    {
+        get => ScrollBarNode.Visibility;
+        set
+        {
+            if (ScrollBarNode.Visibility == value)
+                return;
+
+            ScrollBarNode.Visibility = value;
+            RequestLayout();
+        }
+    }
+
+    /// <summary>
+    ///     获取或设置在自动隐藏滚动条模式下是否始终预留滚动条空间，默认为 true 以保持内容区宽度稳定。
+    /// </summary>
+    public bool ReserveScrollBarSpace
+    {
+        get;
+        set
+        {
+            if (field == value)
+                return;
+
+            field = value;
+            RequestLayout();
+        }
+    } = true;
+
+    /// <summary>
+    ///     获取或设置可视区域与滚动条之间的间距，默认为 4 像素。
+    /// </summary>
+    public float ScrollBarSpacing
+    {
+        get;
+        set
+        {
+            var clamped = MathF.Max(0f, value);
+
+            if (field.Equals(clamped))
+                return;
+
+            field = clamped;
+            RequestLayout();
+        }
+    } = DEFAULT_SCROLL_BAR_SPACING;
+
+    /// <summary>
+    ///     获取或设置内容区的四向内边距。
+    /// </summary>
+    public LayoutEdges Padding
+    {
+        get => ContentNode.Padding;
+        set => ContentNode.Padding = value;
+    }
+
+    /// <summary>
+    ///     获取或设置内容区相邻子节点之间的间距。
+    /// </summary>
+    public float ItemSpacing
+    {
+        get => ContentNode.ItemSpacing;
+        set => ContentNode.ItemSpacing = value;
+    }
+
+    /// <summary>
+    ///     获取或设置内容区子节点沿交叉轴的默认对齐方式，默认为拉伸填满视口。
+    /// </summary>
+    public LayoutAlignment CrossAlign
+    {
+        get => ContentNode.CrossAlign;
+        set => ContentNode.CrossAlign = value;
+    }
+
+    /// <summary>
+    ///     获取或设置单次滚轮滚动的像素步长。
     /// </summary>
     public int ScrollSpeed
     {
@@ -118,128 +239,391 @@ public class ScrollingNode<T> : ResNode, ILayoutUpdatable where T : NodeBase, ne
     }
 
     /// <summary>
-    ///     获取或设置是否为水平滚动模式。
+    ///     获取或设置当前滚动位置，写入时自动夹紧至有效范围。
     /// </summary>
-    public bool IsHorizontalMode
+    public float ScrollPosition
     {
-        get => ScrollBarNode.IsHorizontalMode;
-        set
-        {
-            if (ScrollBarNode.IsHorizontalMode == value)
-                return;
-
-            ScrollBarNode.IsHorizontalMode = value;
-            RecalculateLayout();
-        }
+        get => ScrollBarNode.ScrollPosition;
+        set => ScrollBarNode.ScrollPosition = value;
     }
+
+    /// <summary>
+    ///     获取当前最大可滚动位置。
+    /// </summary>
+    public int ScrollMaxPosition => ScrollBarNode.ScrollMaxPosition;
+
+    /// <summary>
+    ///     获取当前内容是否超出可视区域并可滚动。
+    /// </summary>
+    public bool CanScroll => ScrollBarNode.ScrollMaxPosition > 0;
+
+    /// <summary>
+    ///     获取当前滚动条是否可见。
+    /// </summary>
+    public bool IsScrollBarVisible => ScrollBarNode.IsVisible;
+
+    /// <summary>
+    ///     获取或设置滚动位置变更时触发的回调。
+    /// </summary>
+    public Action<int>? OnScrollChanged
+    {
+        get => ScrollBarNode.OnValueChanged;
+        set => ScrollBarNode.OnValueChanged = value;
+    }
+
+    /// <inheritdoc />
+    public int NavIndex
+    {
+        get => ContentNode.NavIndex;
+        set => ContentNode.NavIndex = value;
+    }
+
+    /// <inheritdoc />
+    public int NavLeft
+    {
+        get => ContentNode.NavLeft;
+        set => ContentNode.NavLeft = value;
+    }
+
+    /// <inheritdoc />
+    public int NavRight
+    {
+        get => ContentNode.NavRight;
+        set => ContentNode.NavRight = value;
+    }
+
+    /// <inheritdoc />
+    public int NavUp
+    {
+        get => ContentNode.NavUp;
+        set => ContentNode.NavUp = value;
+    }
+
+    /// <inheritdoc />
+    public int NavDown
+    {
+        get => ContentNode.NavDown;
+        set => ContentNode.NavDown = value;
+    }
+
+    /// <summary>
+    ///     挂起内容布局与滚动参数重算直至返回句柄释放，用于批量更新防抖。
+    /// </summary>
+    public IDisposable SuspendLayout()
+    {
+        suspendDepth++;
+        pendingLayoutAfterResume = true;
+        return new SuspendScope(this, ContentNode.SuspendLayout());
+    }
+
+    /// <summary>
+    ///     按指定类型筛选内容区中的子节点。
+    /// </summary>
+    public IEnumerable<T> GetNodes<T>() where T : NodeBase =>
+        ContentNode.GetNodes<T>();
+
+    /// <summary>
+    ///     向内容区末尾添加子节点。
+    /// </summary>
+    public void AddNode(NodeBase? node, LayoutItemOptions options = default) =>
+        ContentNode.AddNode(node, options);
+
+    /// <summary>
+    ///     向内容区批量添加子节点。
+    /// </summary>
+    public void AddNodes(IEnumerable<NodeBase> nodes)
+    {
+        using var scope = SuspendLayout();
+        ContentNode.AddNodes(nodes);
+    }
+
+    /// <summary>
+    ///     在指定索引处插入子节点。
+    /// </summary>
+    public void InsertNode(int index, NodeBase? node, LayoutItemOptions options = default) =>
+        ContentNode.InsertNode(index, node, options);
+
+    /// <summary>
+    ///     替换指定子节点的布局参数。
+    /// </summary>
+    public void SetItemOptions(NodeBase node, LayoutItemOptions options) =>
+        ContentNode.SetItemOptions(node, options);
+
+    /// <summary>
+    ///     基于当前配置更新指定子节点的布局参数。
+    /// </summary>
+    public void UpdateItemOptions(NodeBase node, Func<LayoutItemOptions, LayoutItemOptions> updater) =>
+        ContentNode.UpdateItemOptions(node, updater);
+
+    /// <summary>
+    ///     获取指定子节点的布局参数。
+    /// </summary>
+    public LayoutItemOptions GetItemOptions(NodeBase node) =>
+        ContentNode.GetItemOptions(node);
+
+    /// <summary>
+    ///     向内容区添加固定尺寸的空白占位节点。
+    /// </summary>
+    public ResNode AddSpacer(float size = 0) =>
+        ContentNode.AddSpacer(size);
+
+    /// <summary>
+    ///     将指定子节点从内容区分离但不释放。
+    /// </summary>
+    public bool DetachChild(NodeBase node) =>
+        ContentNode.DetachChild(node);
+
+    /// <summary>
+    ///     移除并释放指定子节点。
+    /// </summary>
+    public void RemoveNode(NodeBase node) =>
+        ContentNode.RemoveNode(node);
+
+    /// <summary>
+    ///     批量移除并释放多个子节点。
+    /// </summary>
+    public void RemoveNodes(IEnumerable<NodeBase> nodes)
+    {
+        using var scope = SuspendLayout();
+        ContentNode.RemoveNodes(nodes);
+    }
+
+    /// <summary>
+    ///     清空并释放内容区中的所有子节点，并重置滚动位置。
+    /// </summary>
+    public void Clear()
+    {
+        using var scope = SuspendLayout();
+        ScrollBarNode.ScrollPosition = 0;
+        ContentNode.Clear();
+    }
+
+    /// <summary>
+    ///     按比较器对内容区子节点重新排序。
+    /// </summary>
+    public void ReorderNodes(Comparison<NodeBase> comparison) =>
+        ContentNode.ReorderNodes(comparison);
 
     /// <summary>
     ///     滚动至起始位置。
     /// </summary>
     public void ScrollToStart() =>
-        ScrollBarNode.ScrollPosition = 0;
+        ScrollPosition = 0;
 
     /// <summary>
     ///     滚动至末尾位置。
     /// </summary>
     public void ScrollToEnd() =>
-        ScrollBarNode.ScrollPosition = ScrollBarNode.ScrollMaxPosition;
+        ScrollPosition = ScrollMaxPosition;
 
     /// <summary>
-    ///     滚动至顶部。
+    ///     按相对像素偏移量调整当前滚动位置。
     /// </summary>
-    public void ScrollToTop() =>
-        ScrollBarNode.ScrollPosition = 0;
+    public void ScrollBy(float delta) =>
+        ScrollPosition += delta;
 
     /// <summary>
-    ///     滚动至底部。
+    ///     将指定子节点滚动至可视区域内。
     /// </summary>
-    public void ScrollToBottom() =>
-        ScrollBarNode.ScrollPosition = ScrollBarNode.ScrollMaxPosition;
-
-    /// <summary>
-    ///     重新计算容器尺寸与滚动条参数。
-    /// </summary>
-    public void RecalculateSizes() =>
-        RecalculateLayout();
-
-    /// <inheritdoc />
-    public void RecalculateLayout()
+    public void ScrollToNode(NodeBase node)
     {
-        if (isUpdatingScrollLayout ||
-            IsDisposed)
+        if (IsDisposed ||
+            node.IsDisposed)
             return;
 
-        isUpdatingScrollLayout = true;
+        var isHorizontal = Orientation is LayoutOrientation.Horizontal;
+        var nodeStart = isHorizontal ?
+                            node.X :
+                            node.Y;
+        var nodeSpan = isHorizontal ?
+                           node.Width :
+                           node.Height;
+        var nodeEnd = nodeStart + nodeSpan;
+        var viewportSpan = isHorizontal ?
+                               ViewportWidth :
+                               ViewportHeight;
+        var current = ScrollPosition;
 
-        try
-        {
-            ClippingContentNode.Size    = Size;
-            ScrollingCollisionNode.Size = Size;
-
-            var oldPosition = ScrollBarNode.ScrollPosition;
-            ScrollBarNode.ScrollPosition = 0;
-
-            if (IsHorizontalMode)
-            {
-                ScrollBarNode.Size     = new Vector2(Width, SCROLL_BAR_THICKNESS);
-                ScrollBarNode.Position = new Vector2(0,     Height - SCROLL_BAR_THICKNESS);
-            }
-            else
-            {
-                ScrollBarNode.Size     = new Vector2(SCROLL_BAR_THICKNESS,         Height);
-                ScrollBarNode.Position = new Vector2(Width - SCROLL_BAR_THICKNESS, 0);
-            }
-
-            if (IsHorizontalMode)
-                ContentNode.Height = Height;
-            else
-                ContentNode.Width = Width;
-
-            if (ContentNode is ILayoutUpdatable layoutNode)
-                layoutNode.RecalculateLayout();
-
-            ScrollBarNode.SetContentNodes(ContentNode, ScrollingCollisionNode);
-
-            if (!IsHorizontalMode &&
-                ScrollBarNode.IsVisible)
-            {
-                ContentNode.Width = MathF.Max(0, Width - ScrollBarNode.Width - SCROLL_BAR_GAP);
-
-                if (ContentNode is ILayoutUpdatable layoutWithBar)
-                    layoutWithBar.RecalculateLayout();
-
-                ScrollBarNode.SetContentNodes(ContentNode, ScrollingCollisionNode);
-            }
-
-            ScrollBarNode.ScrollPosition = Math.Clamp(oldPosition, 0, ScrollBarNode.ScrollMaxPosition);
-        }
-        finally
-        {
-            isUpdatingScrollLayout = false;
-        }
+        if (nodeStart < current)
+            ScrollPosition = nodeStart;
+        else if (nodeEnd > current + viewportSpan)
+            ScrollPosition = nodeEnd - viewportSpan;
     }
+
+    /// <inheritdoc />
+    public void RecalculateLayout() =>
+        RecalculateLayoutInternal(true);
 
     /// <inheritdoc />
     protected override void OnSizeChanged()
     {
         base.OnSizeChanged();
-        RecalculateLayout();
+        RequestLayout();
+    }
+
+    private void RequestLayout()
+    {
+        if (suspendDepth > 0)
+        {
+            pendingLayoutAfterResume = true;
+            return;
+        }
+
+        RecalculateLayoutInternal(true);
     }
 
     private void HandleContentSizeUpdated()
     {
-        if (isUpdatingScrollLayout ||
+        if (isUpdatingLayout ||
             IsDisposed)
             return;
 
-        RecalculateLayout();
+        if (suspendDepth > 0)
+        {
+            pendingLayoutAfterResume = true;
+            return;
+        }
+
+        RecalculateLayoutInternal(false);
+    }
+
+    private void RecalculateLayoutInternal(bool forceContentLayout)
+    {
+        if (IsDisposed ||
+            isUpdatingLayout)
+            return;
+
+        isUpdatingLayout = true;
+
+        try
+        {
+            var isHorizontal = Orientation is LayoutOrientation.Horizontal;
+
+            ApplyScrollBarBounds(isHorizontal);
+
+            var alwaysReserveBar = ScrollBarVisibility is ScrollBarVisibility.Always ||
+                                   (ScrollBarVisibility is ScrollBarVisibility.Auto &&
+                                    ReserveScrollBarSpace);
+
+            var initialViewport = ComputeViewportSize(isHorizontal, alwaysReserveBar);
+            ApplyViewportAndContentLayout(initialViewport, isHorizontal, forceContentLayout);
+
+            ScrollBarNode.UpdateScrollParams();
+
+            if (ScrollBarVisibility is ScrollBarVisibility.Auto &&
+                !ReserveScrollBarSpace                          &&
+                ScrollBarNode.IsVisible)
+            {
+                var shrunkViewport = ComputeViewportSize(isHorizontal, true);
+                ApplyViewportAndContentLayout(shrunkViewport, isHorizontal, true);
+                ScrollBarNode.UpdateScrollParams();
+            }
+        }
+        finally
+        {
+            isUpdatingLayout = false;
+        }
+    }
+
+    private void ApplyScrollBarBounds(bool isHorizontal)
+    {
+        var barSize = isHorizontal ?
+                          new Vector2(Width,                SCROLL_BAR_THICKNESS) :
+                          new Vector2(SCROLL_BAR_THICKNESS, Height);
+        var barPosition = isHorizontal ?
+                              new Vector2(0f, MathF.Max(0f, Height - SCROLL_BAR_THICKNESS)) :
+                              new Vector2(MathF.Max(0f,     Width  - SCROLL_BAR_THICKNESS), 0f);
+
+        if (ScrollBarNode.Size != barSize)
+            ScrollBarNode.Size = barSize;
+
+        if (ScrollBarNode.Position != barPosition)
+            ScrollBarNode.Position = barPosition;
+    }
+
+    private Vector2 ComputeViewportSize(bool isHorizontal, bool reserveBar)
+    {
+        var gutter = reserveBar ?
+                         SCROLL_BAR_THICKNESS + ScrollBarSpacing :
+                         0f;
+
+        return isHorizontal ?
+                   new Vector2(Width, MathF.Max(0f, Height - gutter)) :
+                   new Vector2(MathF.Max(0f,        Width  - gutter), Height);
+    }
+
+    private void ApplyViewportAndContentLayout
+    (
+        Vector2 viewportSize,
+        bool    isHorizontal,
+        bool    forceContentLayout
+    )
+    {
+        if (viewportNode.Size != viewportSize)
+            viewportNode.Size = viewportSize;
+
+        if (collisionNode.Size != viewportSize)
+            collisionNode.Size = viewportSize;
+
+        var contentCrossChanged = false;
+
+        if (isHorizontal)
+        {
+            if (!ContentNode.Height.Equals(viewportSize.Y))
+            {
+                ContentNode.Height  = viewportSize.Y;
+                contentCrossChanged = true;
+            }
+        }
+        else if (!ContentNode.Width.Equals(viewportSize.X))
+        {
+            ContentNode.Width   = viewportSize.X;
+            contentCrossChanged = true;
+        }
+
+        if (forceContentLayout ||
+            contentCrossChanged)
+            ContentNode.RecalculateLayout();
+    }
+
+    private void ResumeLayout()
+    {
+        if (suspendDepth <= 0)
+            return;
+
+        suspendDepth--;
+
+        if (suspendDepth is 0 &&
+            pendingLayoutAfterResume)
+        {
+            pendingLayoutAfterResume = false;
+            RecalculateLayoutInternal(false);
+        }
+    }
+
+    private sealed class SuspendScope
+    (
+        ScrollingNode owner,
+        IDisposable   contentScope
+    ) : IDisposable
+    {
+        private bool disposed;
+
+        public void Dispose()
+        {
+            if (disposed)
+                return;
+
+            disposed = true;
+            contentScope.Dispose();
+            owner.ResumeLayout();
+        }
     }
 
     #region 常量
 
-    private const float SCROLL_BAR_THICKNESS = 8;
-    private const float SCROLL_BAR_GAP       = 2;
+    private const float SCROLL_BAR_THICKNESS       = 8f;
+    private const float DEFAULT_SCROLL_BAR_SPACING = 4f;
 
     #endregion
 }

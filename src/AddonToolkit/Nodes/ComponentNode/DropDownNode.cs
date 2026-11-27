@@ -16,8 +16,8 @@ namespace AddonToolkit.Nodes;
 /// <typeparam name="T">Data type this dropdown node is representing.</typeparam>
 public unsafe class DropDownNode<T> : CustomComponentNode
 {
-    private readonly ReadOnlySeString     defaultPlaceholder;
-    private readonly List<ListButtonNode> popupButtons = [];
+    private readonly ReadOnlySeString defaultPlaceholder;
+    private readonly List<ButtonNode> popupButtons = [];
 
     private bool hasSelection;
 
@@ -102,9 +102,8 @@ public unsafe class DropDownNode<T> : CustomComponentNode
 
         PopupScrollbarNode = new ScrollBarNode
         {
-            OnValueChanged   = OnScrollUpdate,
-            ScrollSpeed      = (int)ITEM_HEIGHT,
-            HideWhenDisabled = true
+            OnValueChanged = OnScrollUpdate,
+            ScrollSpeed    = (int)ITEM_HEIGHT
         };
         PopupScrollbarNode.AttachNode(PopupContainerNode);
 
@@ -306,7 +305,7 @@ public unsafe class DropDownNode<T> : CustomComponentNode
     }
 
     private CustomComponentNode PopupContainerNode  { get; }
-    private NineGridNode  PopupBackgroundNode { get; }
+    private NineGridNode        PopupBackgroundNode { get; }
     private ScrollBarNode       PopupScrollbarNode  { get; }
     private FlexLayoutNode      PopupButtonListNode { get; }
 
@@ -529,8 +528,9 @@ public unsafe class DropDownNode<T> : CustomComponentNode
 
             for (var i = 0; i < buttonCount; i++)
             {
-                var buttonNode = new ListButtonNode
+                var buttonNode = new ButtonNode
                 {
+                    Style  = ButtonStyle.ListItem,
                     Height = ITEM_HEIGHT
                 };
                 buttonNode.AddEvent(AtkEventType.MouseWheel,    OnMouseWheel);
@@ -585,7 +585,7 @@ public unsafe class DropDownNode<T> : CustomComponentNode
             buttonNode.IsVisible = true;
 
             var option = Options[optionIndex];
-            buttonNode.String  = GetLabelFunction?.Invoke(option) ?? UNSET_LABEL;
+            buttonNode.String  = ResolveLabel(option);
             buttonNode.OnClick = () => OnPopupButtonClicked(optionIndex);
         }
 
@@ -612,7 +612,20 @@ public unsafe class DropDownNode<T> : CustomComponentNode
         if (!ShowPreview) return;
 
         if (selectedOption is { } option)
-            LabelNode.String = GetLabelFunction?.Invoke(option) ?? UNSET_LABEL;
+            LabelNode.String = ResolveLabel(option);
+    }
+
+    private ReadOnlySeString ResolveLabel(T option)
+    {
+        if (GetLabelFunction is not null)
+            return GetLabelFunction(option);
+
+        return option switch
+        {
+            string text    => text,
+            Enum enumValue => enumValue.GetDescription(AddonToolkitLibrary.ResourceManager, AddonToolkitLibrary.CurrentCulture),
+            _              => option?.ToString() ?? string.Empty
+        };
     }
 
     private void OnPopupButtonClicked
@@ -1058,18 +1071,17 @@ public unsafe class DropDownNode<T> : CustomComponentNode
 
     #region 常量
 
-    private const int    DEFAULT_MAX_LIST_OPTIONS        = 5;
-    private const float  ITEM_HEIGHT                     = 22.0f;
-    private const float  LIST_CONTENT_HORIZONTAL_PADDING = 24.0f;
-    private const float  LIST_CONTENT_OFFSET_X           = 8.0f;
-    private const float  LIST_CONTENT_OFFSET_Y           = 6.0f;
-    private const float  POPUP_HORIZONTAL_INSET          = 4.0f;
-    private const float  POPUP_VERTICAL_OFFSET           = 3.0f;
-    private const float  POPUP_VERTICAL_PADDING          = 18.0f;
-    private const float  SCROLLBAR_RIGHT_OFFSET          = 14.0f;
-    private const float  SCROLLBAR_TOP_OFFSET            = 4.5f;
-    private const float  SCROLLBAR_WIDTH                 = 8.0f;
-    private const string UNSET_LABEL                     = "DropDownNode.GetLabelFunction was not set.";
+    private const int   DEFAULT_MAX_LIST_OPTIONS        = 5;
+    private const float ITEM_HEIGHT                     = 22.0f;
+    private const float LIST_CONTENT_HORIZONTAL_PADDING = 24.0f;
+    private const float LIST_CONTENT_OFFSET_X           = 8.0f;
+    private const float LIST_CONTENT_OFFSET_Y           = 6.0f;
+    private const float POPUP_HORIZONTAL_INSET          = 4.0f;
+    private const float POPUP_VERTICAL_OFFSET           = 3.0f;
+    private const float POPUP_VERTICAL_PADDING          = 18.0f;
+    private const float SCROLLBAR_RIGHT_OFFSET          = 14.0f;
+    private const float SCROLLBAR_TOP_OFFSET            = 4.5f;
+    private const float SCROLLBAR_WIDTH                 = 8.0f;
 
     #endregion
 }

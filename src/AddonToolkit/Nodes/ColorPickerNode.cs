@@ -1,20 +1,15 @@
 using System.Numerics;
-using Dalamud.Interface;
 using AddonToolkit.Internal.Classes;
+using AddonToolkit.Internal.Parts;
+using Dalamud.Interface;
 
 namespace AddonToolkit.Nodes;
 
-/// <summary>
-///     A Color Picker Node, includes Color Ring, Alpha Slider, and text color input.
-/// </summary>
 public class ColorPickerNode : ResNode
 {
     private int  batchDepth;
     private bool previewDirty;
 
-    /// <summary>
-    ///     Constructs a <see cref="ColorPickerNode" /> instance.
-    /// </summary>
     public ColorPickerNode()
     {
         ColorRingNode = new ColorRingWithSquareNode
@@ -57,24 +52,12 @@ public class ColorPickerNode : ResNode
         }
     }
 
-    /// <summary>
-    ///     Not intended for public use, but it's here if you absolutely need it.
-    /// </summary>
-    public ColorRingWithSquareNode ColorRingNode { get; }
+    internal ColorRingWithSquareNode ColorRingNode { get; }
 
-    /// <summary>
-    ///     Not intended for public use, but it's here if you absolutely need it.
-    /// </summary>
-    public AlphaBarNode AlphaBarNode { get; }
+    internal AlphaBarNode AlphaBarNode { get; }
 
-    /// <summary>
-    ///     Not intended for public use, but it's here if you absolutely need it.
-    /// </summary>
-    public ColorPreviewWithInput ColorPreviewWithInput { get; }
+    internal ColorPreviewWithInput ColorPreviewWithInput { get; }
 
-    /// <summary>
-    ///     Gets the current HSVA color.
-    /// </summary>
     public ColorHelpers.HsvaColor CurrentColor { get; private set; }
 
     /// <summary>

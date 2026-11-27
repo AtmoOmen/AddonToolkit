@@ -1,5 +1,6 @@
 using System.Numerics;
 using AddonToolkit.Interfaces;
+using AddonToolkit.Internal.Parts;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using Lumina.Data.Parsing.Uld;
 
@@ -25,9 +26,8 @@ public unsafe class ListNode<T, TU> : ResNode, IControllerNavigable, ILayoutUpda
 
         ScrollBarNode = new ScrollBarNode
         {
-            OnValueChanged   = OnScrollUpdate,
-            ScrollSpeed      = (int)itemHeight,
-            HideWhenDisabled = true
+            OnValueChanged = OnScrollUpdate,
+            ScrollSpeed    = (int)itemHeight
         };
         ScrollBarNode.AttachNode(this);
 
@@ -49,15 +49,9 @@ public unsafe class ListNode<T, TU> : ResNode, IControllerNavigable, ILayoutUpda
         AddNodeFlags(NodeFlags.HasCollision);
     }
 
-    /// <summary>
-    ///     向上翻页的手柄导航哨兵节点。
-    /// </summary>
-    public ListNavNode? UpwardsNavNode { get; private set; }
+    internal ListNavNode? UpwardsNavNode { get; private set; }
 
-    /// <summary>
-    ///     向下翻页的手柄导航哨兵节点。
-    /// </summary>
-    public ListNavNode? DownwardsNavNode { get; private set; }
+    internal ListNavNode? DownwardsNavNode { get; private set; }
 
     /// <summary>
     ///     内部滚动条节点。
@@ -170,8 +164,6 @@ public unsafe class ListNode<T, TU> : ResNode, IControllerNavigable, ILayoutUpda
                 RecalculateScroll();
             }
 
-            NoResultsTextNodeContainer.IsVisible = value.Count is 0 && ShowNoResultsPlaceholder;
-
             if (AutoResetScroll)
                 ResetScroll();
         }
@@ -226,10 +218,6 @@ public unsafe class ListNode<T, TU> : ResNode, IControllerNavigable, ILayoutUpda
     /// </summary>
     public void Update()
     {
-        NoResultsTextNodeContainer.IsVisible = !NoResultsTextNode.String.IsEmpty &&
-                                               OptionsList.Count is 0            &&
-                                               ShowNoResultsPlaceholder;
-
         PopulateNodes();
 
         foreach (var node in nodeList)
@@ -343,8 +331,8 @@ public unsafe class ListNode<T, TU> : ResNode, IControllerNavigable, ILayoutUpda
 
             node.OnStateChanged = () =>
             {
-                if (node.ItemData is { } itemData)
-                    OnItemStateChanged?.Invoke(node, itemData);
+                if (node is { HasItemData: true, ItemData: { } data })
+                    OnItemStateChanged?.Invoke(node, data);
             };
 
             node.AttachNode(this);
@@ -354,6 +342,11 @@ public unsafe class ListNode<T, TU> : ResNode, IControllerNavigable, ILayoutUpda
 
     private void PopulateNodes()
     {
+        var showNoResults = OptionsList.Count is 0 &&
+                            ShowNoResultsPlaceholder;
+        NoResultsTextNodeContainer.IsVisible = showNoResults;
+        NoResultsTextNode.IsVisible          = showNoResults;
+
         var visibilityChanged = false;
 
         for (var nodeIndex = 0; nodeIndex < nodeList.Count; nodeIndex++)
@@ -372,7 +365,8 @@ public unsafe class ListNode<T, TU> : ResNode, IControllerNavigable, ILayoutUpda
             }
             else
             {
-                node.IsVisible           = false;
+                node.ClearData();
+                node.IsSelected          = false;
                 node.ShowClickableCursor = false;
             }
         }
@@ -395,11 +389,8 @@ public unsafe class ListNode<T, TU> : ResNode, IControllerNavigable, ILayoutUpda
 
         foreach (var node in nodeList)
         {
-            if (node.ItemData is null &&
-                !AllowMultipleSelection)
-                node.IsSelected = false;
-            else
-                node.IsSelected = SelectedItems.Any(selectedItem => node.ItemData.AreEqual(selectedItem));
+            node.IsSelected = node.HasItemData &&
+                              SelectedItems.Any(selectedItem => node.ItemData.AreEqual(selectedItem));
         }
     }
 

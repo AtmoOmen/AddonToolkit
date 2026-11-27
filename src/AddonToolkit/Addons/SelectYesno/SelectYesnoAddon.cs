@@ -85,14 +85,14 @@ public sealed unsafe class SelectYesnoAddon : NativeAddon
         PromptNode.AddTextFlags(TextFlags.WordWrap, TextFlags.MultiLine);
         PromptNode.AttachNode(this);
 
-        PrimaryButton = new TextButtonNode
+        PrimaryButton = new ButtonNode
         {
             Size    = new(100.0f, 28.0f),
             OnClick = () => Select(SelectYesnoAddonResult.Yes)
         };
         PrimaryButton.AttachNode(this);
 
-        SecondaryButton = new TextButtonNode
+        SecondaryButton = new ButtonNode
         {
             Size    = new(100.0f, 28.0f),
             OnClick = () => Select(SelectYesnoAddonResult.No)
@@ -196,7 +196,7 @@ public sealed unsafe class SelectYesnoAddon : NativeAddon
         var buttonLeft = (400.0f - totalButtonWidth) / 2.0f;
         var buttonY    = height - buttonHeight - 18.0f;
 
-        var visibleButtons = new List<TextButtonNode>(buttonCount);
+        var visibleButtons = new List<ButtonNode>(buttonCount);
         if (showPrimary)
             visibleButtons.Add(PrimaryButton);
         if (showSecondary)
@@ -254,7 +254,7 @@ public sealed unsafe class SelectYesnoAddon : NativeAddon
 
     private static void SetButtonText
     (
-        TextButtonNode    button,
+        ButtonNode        button,
         ReadOnlySeString? text,
         uint              defaultTextID
     )
@@ -292,7 +292,7 @@ public sealed unsafe class SelectYesnoAddon : NativeAddon
     private readonly SelectYesnoAddonOptions options;
     private          bool                    hasResult;
 
-    private TextNode?       PromptNode      { get; set; }
-    private TextButtonNode? PrimaryButton   { get; set; }
-    private TextButtonNode? SecondaryButton { get; set; }
+    private TextNode?   PromptNode      { get; set; }
+    private ButtonNode? PrimaryButton   { get; set; }
+    private ButtonNode? SecondaryButton { get; set; }
 }

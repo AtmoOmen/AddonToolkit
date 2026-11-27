@@ -99,21 +99,21 @@ public sealed unsafe class InputStringAddon : NativeAddon
         };
         LabelNode.AttachNode(this);
 
-        InputNode = new TextMultiLineInputNode();
+        InputNode = new TextInputNode(true);
         InputNode.AttachNode(this);
 
         InputNode.OnInputComplete = _ => Select(InputStringAddonResult.Confirmed);
         InputNode.OnEscapeEntered = () => Select(InputStringAddonResult.Cancelled);
         InputNode.HeightChanged   = _ => UpdateInputLayout();
 
-        ConfirmButton = new TextButtonNode
+        ConfirmButton = new ButtonNode
         {
             Size    = new(BUTTON_WIDTH, BUTTON_HEIGHT),
             OnClick = () => Select(InputStringAddonResult.Confirmed)
         };
         ConfirmButton.AttachNode(this);
 
-        CancelButton = new TextButtonNode
+        CancelButton = new ButtonNode
         {
             Size    = new(BUTTON_WIDTH, BUTTON_HEIGHT),
             OnClick = () => Select(InputStringAddonResult.Cancelled)
@@ -262,7 +262,7 @@ public sealed unsafe class InputStringAddon : NativeAddon
 
     private static void SetButtonText
     (
-        TextButtonNode    button,
+        ButtonNode        button,
         ReadOnlySeString? text,
         uint              defaultTextID
     )
@@ -304,11 +304,11 @@ public sealed unsafe class InputStringAddon : NativeAddon
     private readonly InputStringAddonOptions options;
     private          bool                    hasResult;
 
-    private TextNode?               PromptNode    { get; set; }
-    private TextNode?               LabelNode     { get; set; }
-    private TextMultiLineInputNode? InputNode     { get; set; }
-    private TextButtonNode?         ConfirmButton { get; set; }
-    private TextButtonNode?         CancelButton  { get; set; }
+    private TextNode?      PromptNode    { get; set; }
+    private TextNode?      LabelNode     { get; set; }
+    private TextInputNode? InputNode     { get; set; }
+    private ButtonNode?    ConfirmButton { get; set; }
+    private ButtonNode?    CancelButton  { get; set; }
 
     #region 常量
 

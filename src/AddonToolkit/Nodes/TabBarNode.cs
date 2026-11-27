@@ -4,26 +4,18 @@ using AddonToolkit.Classes;
 using AddonToolkit.Interfaces;
 using AddonToolkit.Timelines;
 using Lumina.Text.ReadOnly;
+using AddonToolkit.Enums;
 
 namespace AddonToolkit.Nodes;
 
-/// <summary>
-///     Custom implementation of a tab bar.
-/// </summary>
 public class TabBarNode : ResNode, IControllerNavigable, ILayoutUpdatable
 {
-    private readonly List<TabBarRadioButtonNode> radioButtons = [];
+    private readonly List<RadioButtonNode> radioButtons = [];
 
-    /// <summary>
-    ///     Constructs a new <see cref="TabBarNode" />
-    /// </summary>
     public TabBarNode() =>
         BuildTimelines();
 
-    /// <summary>
-    ///     Gets a read only collection of the tab buttons contained in this bar.
-    /// </summary>
-    public IReadOnlyList<TabBarRadioButtonNode> TabButtons => radioButtons;
+    public IReadOnlyList<RadioButtonNode> TabButtons => radioButtons;
 
     /// <summary>
     ///     获取当前选中页签的索引；未选中任何页签时返回 -1。
@@ -258,7 +250,7 @@ public class TabBarNode : ResNode, IControllerNavigable, ILayoutUpdatable
         TabBarEntry entry
     )
     {
-        var newButton = new TabBarRadioButtonNode
+        var newButton = new RadioButtonNode(RadioButtonStyle.Tab)
         {
             Height      = Height,
             String      = entry.Label,
@@ -298,7 +290,7 @@ public class TabBarNode : ResNode, IControllerNavigable, ILayoutUpdatable
         bool              isEnabled = true
     )
     {
-        var newButton = new TabBarRadioButtonNode
+        var newButton = new RadioButtonNode(RadioButtonStyle.Tab)
         {
             Height      = Height,
             String      = label,
@@ -373,7 +365,7 @@ public class TabBarNode : ResNode, IControllerNavigable, ILayoutUpdatable
 
     private void ClickHandler
     (
-        TabBarRadioButtonNode button
+        RadioButtonNode button
     )
     {
         if (!button.IsEnabled)

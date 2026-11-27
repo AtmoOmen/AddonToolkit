@@ -1,15 +1,15 @@
 using AddonToolkit.BaseTypes.ComponentNode;
 using AddonToolkit.Classes;
+using FFXIVClientStructs.FFXIV.Client.System.Input;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using Lumina.Text.ReadOnly;
 
 namespace AddonToolkit.Nodes;
 
-/// <summary>
-///     基于游戏原生基础组件构建的自定义复合组件节点。
-/// </summary>
-public class CustomComponentNode : ComponentNode<AtkComponentBase, AtkUldComponentDataBase>
+public unsafe class CustomComponentNode : ComponentNode<AtkComponentBase, AtkUldComponentDataBase>
 {
+    private bool navInputRegistered;
+
     public CustomComponentNode() =>
         InitializeComponentEvents();
 
@@ -35,5 +35,74 @@ public class CustomComponentNode : ComponentNode<AtkComponentBase, AtkUldCompone
     {
         get => CollisionNode.InventoryItemTooltip;
         set => CollisionNode.InventoryItemTooltip = value;
+    }
+
+    public Action? OnSelected
+    {
+        get;
+        set
+        {
+            field = value;
+            EnsureNavInputRegistered();
+        }
+    }
+
+    public Action? OnHoverStart
+    {
+        get;
+        set
+        {
+            field = value;
+            EnsureNavInputRegistered();
+        }
+    }
+
+    public Action? OnHoverEnd
+    {
+        get;
+        set
+        {
+            field = value;
+            EnsureNavInputRegistered();
+        }
+    }
+
+    private void EnsureNavInputRegistered()
+    {
+        if (navInputRegistered)
+            return;
+
+        navInputRegistered = true;
+        AddEvent(AtkEventType.InputReceived, HandleNavInput);
+    }
+
+    private void HandleNavInput
+    (
+        AtkEventListener* thisPtr,
+        AtkEventType      eventType,
+        int               eventParam,
+        AtkEvent*         atkEvent,
+        AtkEventData*     atkEventData
+    )
+    {
+        if (eventType is not AtkEventType.InputReceived)
+            return;
+
+        var inputState = atkEventData->InputData.State;
+
+        switch ((InputId)atkEventData->InputData.InputId)
+        {
+            case InputId.OK when inputState is InputState.Down:
+                OnSelected?.Invoke();
+                break;
+
+            case InputId.DOWN or InputId.UP when inputState is InputState.Down:
+                OnHoverEnd?.Invoke();
+                break;
+
+            case InputId.DOWN or InputId.UP when inputState is InputState.Up:
+                OnHoverStart?.Invoke();
+                break;
+        }
     }
 }

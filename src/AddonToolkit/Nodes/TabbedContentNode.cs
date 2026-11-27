@@ -56,7 +56,7 @@ public class TabbedContentNode : ResNode, ILayoutUpdatable, IControllerNavigable
     /// <summary>
     ///     获取所有页签按钮的只读集合。
     /// </summary>
-    public IReadOnlyList<TabBarRadioButtonNode> TabButtons => TabBar.TabButtons;
+    public IReadOnlyList<RadioButtonNode> TabButtons => TabBar.TabButtons;
 
     /// <summary>
     ///     获取所有页签内容节点的只读集合。
@@ -89,7 +89,7 @@ public class TabbedContentNode : ResNode, ILayoutUpdatable, IControllerNavigable
     /// <summary>
     ///     获取当前激活页签对应的页签按钮节点。
     /// </summary>
-    public TabBarRadioButtonNode? ActiveTabButton =>
+    public RadioButtonNode? ActiveTabButton =>
         selectedIndex >= 0 &&
         selectedIndex < TabBar.TabButtons.Count ?
             TabBar.TabButtons[selectedIndex] :
@@ -557,7 +557,7 @@ public class TabbedContentNode : ResNode, ILayoutUpdatable, IControllerNavigable
             NavIndex is 0)
             return;
 
-        var enabledTabs = new List<TabBarRadioButtonNode>(TabBar.TabButtons.Count);
+        var enabledTabs = new List<RadioButtonNode>(TabBar.TabButtons.Count);
 
         foreach (var tabButton in TabBar.TabButtons)
         {

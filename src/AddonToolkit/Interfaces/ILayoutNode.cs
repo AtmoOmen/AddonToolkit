@@ -1,6 +1,7 @@
 using AddonToolkit.BaseTypes;
 using AddonToolkit.Classes;
 using AddonToolkit.Enums;
+using AddonToolkit.Nodes;
 
 namespace AddonToolkit.Interfaces;
 
@@ -28,6 +29,26 @@ public interface ILayoutNode : ILayoutUpdatable, IControllerNavigable
     ///     获取或设置容器按内容自动调整自身尺寸的方向。
     /// </summary>
     LayoutAutoSize AutoSize { get; set; }
+
+    /// <summary>
+    ///     获取或设置贴合容器外框且位于所有内容子节点之下的背景节点，不受 <see cref="Padding" /> 影响。
+    /// </summary>
+    NodeBase? BackgroundNode { get; set; }
+
+    /// <summary>
+    ///     获取或设置背景节点相对容器外框的四向边距，支持负值向外扩展。
+    /// </summary>
+    LayoutEdges BackgroundMargin { get; set; }
+
+    /// <summary>
+    ///     应用预设九宫格背景；若当前背景已是九宫格节点则原地更新，否则新建并绑定。
+    /// </summary>
+    NineGridNode SetBackground(BackgroundType type = BackgroundType.GoldFrame);
+
+    /// <summary>
+    ///     将当前背景节点从容器中分离但不释放，返回被分离的节点。
+    /// </summary>
+    NodeBase? DetachBackground();
 
     /// <summary>
     ///     通过对象初始化器批量添加初始子节点。

@@ -3,6 +3,7 @@ using AddonToolkit.BaseTypes;
 using AddonToolkit.Classes;
 using AddonToolkit.Enums;
 using AddonToolkit.Nodes;
+using AddonToolkit.Presets;
 using Dalamud.Interface;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using Lumina.Data.Parsing.Uld;
@@ -80,13 +81,12 @@ public class ColorPickerAddon : NativeAddon
     public ColorHelpers.HsvaColor InitialHsvaColor { get; set; }
         = ColorHelpers.RgbaToHsv(new Vector4(1.0f, 0.0f, 0.0f, 1.0f));
 
-    private ColorPickerNode?           ColorPicker         { get; set; }
-    private HorizontalLineNode?        HorizontalLine      { get; set; }
-    private TextButtonNode?            ConfirmButton       { get; set; }
-    private ColorSquareTextButtonNode? DefaultColorPreview { get; set; }
-    private TextButtonNode?            CancelButton        { get; set; }
+    private ColorPickerNode? ColorPicker         { get; set; }
+    private NineGridNode?    HorizontalLine      { get; set; }
+    private ButtonNode?      ConfirmButton       { get; set; }
+    private ButtonNode?      DefaultColorPreview { get; set; }
+    private ButtonNode?      CancelButton        { get; set; }
 
-    /// <inheritdoc />
     protected override unsafe void OnSetup
     (
         AtkUnitBase*   addon,
@@ -114,10 +114,8 @@ public class ColorPickerAddon : NativeAddon
 
             ColorPicker.SetColor(initialRgba);
 
-            HorizontalLine = new HorizontalLineNode
-            {
-                Height = 2.0f
-            };
+            HorizontalLine        = NodePresets.CreateHorizontalLine();
+            HorizontalLine.Height = 2.0f;
             rootLayer.AddNode
             (
                 HorizontalLine,
@@ -128,7 +126,7 @@ public class ColorPickerAddon : NativeAddon
                 }
             );
 
-            ConfirmButton = new TextButtonNode
+            ConfirmButton = new ButtonNode
             {
                 Size      = new Vector2(100.0f, 24.0f),
                 TextId    = 572,
@@ -147,14 +145,14 @@ public class ColorPickerAddon : NativeAddon
 
             if (DefaultHsvaColor is { } defaultColor)
             {
-                DefaultColorPreview = new ColorSquareTextButtonNode
+                DefaultColorPreview = new ButtonNode
                 {
-                    Size             = new Vector2(100.0f, 24.0f),
-                    TextId           = 1311,
-                    SheetType        = NodeData.SheetType.Addon,
-                    OnClick          = OnDefaultClicked,
-                    DefaultHsvaColor = defaultColor
+                    Size      = new Vector2(100.0f, 24.0f),
+                    TextId    = 1311,
+                    SheetType = NodeData.SheetType.Addon,
+                    OnClick   = OnDefaultClicked
                 };
+                DefaultColorPreview.LabelNode.TextColor = ColorHelpers.HsvToRgb(defaultColor);
                 rootLayer.AddNode
                 (
                     DefaultColorPreview,
@@ -166,7 +164,7 @@ public class ColorPickerAddon : NativeAddon
                 );
             }
 
-            CancelButton = new TextButtonNode
+            CancelButton = new ButtonNode
             {
                 Size      = new Vector2(100.0f, 24.0f),
                 TextId    = 2,
