@@ -10,7 +10,7 @@ namespace AddonToolkit.Nodes;
 /// <summary>
 ///     Custom implementation of a tab bar.
 /// </summary>
-public class TabBarNode : ResNode, IControllerNavigable
+public class TabBarNode : ResNode, IControllerNavigable, ILayoutUpdatable
 {
     private readonly List<TabBarRadioButtonNode> radioButtons = [];
 
@@ -23,8 +23,12 @@ public class TabBarNode : ResNode, IControllerNavigable
     /// <summary>
     ///     Gets a read only collection of the tab buttons contained in this bar.
     /// </summary>
-    public IReadOnlyList<TabBarRadioButtonNode> TabButtons
-        => radioButtons;
+    public IReadOnlyList<TabBarRadioButtonNode> TabButtons => radioButtons;
+
+    /// <summary>
+    ///     获取当前选中页签的索引；未选中任何页签时返回 -1。
+    /// </summary>
+    public int SelectedIndex => radioButtons.FindIndex(button => button.IsSelected);
 
     /// <summary>
     ///     Sets the initial nodes that this list will use.
@@ -39,7 +43,18 @@ public class TabBarNode : ResNode, IControllerNavigable
     }
 
     /// <inheritdoc />
-    public int NavIndex { get; set; }
+    public int NavIndex
+    {
+        get;
+        set
+        {
+            if (field == value)
+                return;
+
+            field = value;
+            RecalculateLayout();
+        }
+    }
 
     /// <inheritdoc />
     public int NavLeft { get; set; }
@@ -48,10 +63,43 @@ public class TabBarNode : ResNode, IControllerNavigable
     public int NavRight { get; set; }
 
     /// <inheritdoc />
-    public int NavUp { get; set; }
+    public int NavUp
+    {
+        get;
+        set
+        {
+            if (field == value)
+                return;
+
+            field = value;
+            RecalculateLayout();
+        }
+    }
 
     /// <inheritdoc />
-    public int NavDown { get; set; }
+    public int NavDown
+    {
+        get;
+        set
+        {
+            if (field == value)
+                return;
+
+            field = value;
+            RecalculateLayout();
+        }
+    }
+
+    /// <summary>
+    ///     按索引选中对应页签。
+    /// </summary>
+    public void SelectTab(int index)
+    {
+        if ((uint)index >= (uint)radioButtons.Count)
+            return;
+
+        ClickHandler(radioButtons[index]);
+    }
 
     /// <summary>
     ///     Selects the tab matching the given label.
@@ -62,10 +110,33 @@ public class TabBarNode : ResNode, IControllerNavigable
     )
     {
         var button = radioButtons.FirstOrDefault(button => button.String == label);
-        if (button is null) return;
+
+        if (button is null)
+            return;
 
         ClickHandler(button);
     }
+
+    /// <summary>
+    ///     按索引设置页签的启用状态。
+    /// </summary>
+    public void SetTabEnabled(int index, bool isEnabled)
+    {
+        if ((uint)index >= (uint)radioButtons.Count)
+            return;
+
+        var button = radioButtons[index];
+        button.IsEnabled = isEnabled;
+        button.MultiplyColor = isEnabled ?
+                                   Vector3.One :
+                                   DisabledMultiplyColor;
+    }
+
+    /// <summary>
+    ///     按索引禁用对应页签。
+    /// </summary>
+    public void DisableTab(int index) =>
+        SetTabEnabled(index, false);
 
     /// <summary>
     ///     Disables a tab matching the given label, the tab won't be selectable or interactable.
@@ -76,11 +147,19 @@ public class TabBarNode : ResNode, IControllerNavigable
     )
     {
         var button = radioButtons.FirstOrDefault(button => button.String == label);
-        if (button is null) return;
+
+        if (button is null)
+            return;
 
         button.IsEnabled     = false;
-        button.MultiplyColor = new Vector3(0.6f, 0.6f, 0.6f);
+        button.MultiplyColor = DisabledMultiplyColor;
     }
+
+    /// <summary>
+    ///     按索引启用对应页签。
+    /// </summary>
+    public void EnableTab(int index) =>
+        SetTabEnabled(index, true);
 
     /// <summary>
     ///     Enables a tab matching the given label.
@@ -91,7 +170,9 @@ public class TabBarNode : ResNode, IControllerNavigable
     )
     {
         var button = radioButtons.FirstOrDefault(button => button.String == label);
-        if (button is null) return;
+
+        if (button is null)
+            return;
 
         button.IsEnabled     = true;
         button.MultiplyColor = Vector3.One;
@@ -107,13 +188,29 @@ public class TabBarNode : ResNode, IControllerNavigable
     )
     {
         var button = radioButtons.FirstOrDefault(button => button.String == label);
-        if (button is null) return;
+
+        if (button is null)
+            return;
 
         button.IsEnabled = !button.IsEnabled;
 
         button.MultiplyColor = button.IsEnabled ?
                                    Vector3.One :
-                                   new Vector3(0.6f, 0.6f, 0.6f);
+                                   DisabledMultiplyColor;
+    }
+
+    /// <summary>
+    ///     按索引移除对应页签。
+    /// </summary>
+    public void RemoveTab(int index)
+    {
+        if ((uint)index >= (uint)radioButtons.Count)
+            return;
+
+        var button = radioButtons[index];
+        button.Dispose();
+        radioButtons.RemoveAt(index);
+        RecalculateLayout();
     }
 
     /// <summary>
@@ -126,7 +223,9 @@ public class TabBarNode : ResNode, IControllerNavigable
     )
     {
         var button = radioButtons.FirstOrDefault(button => button.String == label);
-        if (button is null) return;
+
+        if (button is null)
+            return;
 
         button.Dispose();
         radioButtons.Remove(button);
@@ -161,14 +260,16 @@ public class TabBarNode : ResNode, IControllerNavigable
     {
         var newButton = new TabBarRadioButtonNode
         {
-            Height        = Height,
-            String        = entry.Label,
-            TextId        = entry.TextId,
-            SheetType     = entry.SheetType,
-            OnClick       = entry.OnClick,
-            IsEnabled     = true,
-            TextTooltip   = entry.Tooltip ?? string.Empty,
-            MultiplyColor = Vector3.One
+            Height      = Height,
+            String      = entry.Label,
+            TextId      = entry.TextId,
+            SheetType   = entry.SheetType,
+            OnClick     = entry.OnClick,
+            IsEnabled   = entry.IsEnabled,
+            TextTooltip = entry.Tooltip ?? string.Empty,
+            MultiplyColor = entry.IsEnabled ?
+                                Vector3.One :
+                                DisabledMultiplyColor
         };
 
         newButton.AddEvent(AtkEventType.ButtonClick, () => ClickHandler(newButton));
@@ -176,8 +277,12 @@ public class TabBarNode : ResNode, IControllerNavigable
         radioButtons.Add(newButton);
         newButton.AttachNode(this);
 
-        if (radioButtons.Count is 1)
+        if (radioButtons.Count is 1 &&
+            entry.IsEnabled)
+        {
+            newButton.IsChecked  = true;
             newButton.IsSelected = true;
+        }
 
         RecalculateLayout();
     }
@@ -202,7 +307,7 @@ public class TabBarNode : ResNode, IControllerNavigable
             TextTooltip = tooltip ?? string.Empty,
             MultiplyColor = isEnabled ?
                                 Vector3.One :
-                                new Vector3(0.6f, 0.6f, 0.6f)
+                                DisabledMultiplyColor
         };
 
         newButton.AddEvent(AtkEventType.ButtonClick, () => ClickHandler(newButton));
@@ -210,28 +315,18 @@ public class TabBarNode : ResNode, IControllerNavigable
         radioButtons.Add(newButton);
         newButton.AttachNode(this);
 
-        if (radioButtons.Count is 1)
+        if (radioButtons.Count is 1 &&
+            isEnabled)
+        {
+            newButton.IsChecked  = true;
             newButton.IsSelected = true;
+        }
 
         RecalculateLayout();
     }
 
-    private void ClickHandler
-    (
-        TabBarRadioButtonNode button
-    )
-    {
-        foreach (var radioButton in radioButtons)
-        {
-            radioButton.IsChecked  = false;
-            radioButton.IsSelected = false;
-        }
-
-        button.IsChecked  = true;
-        button.IsSelected = true;
-    }
-
-    private void RecalculateLayout()
+    /// <inheritdoc />
+    public void RecalculateLayout()
     {
         if (radioButtons.Count is 0 ||
             Width  <= 0             ||
@@ -240,7 +335,7 @@ public class TabBarNode : ResNode, IControllerNavigable
 
         var step = Width / radioButtons.Count;
 
-        foreach (var index in Enumerable.Range(0, radioButtons.Count))
+        for (var index = 0; index < radioButtons.Count; index++)
         {
             var button = radioButtons[index];
 
@@ -256,10 +351,10 @@ public class TabBarNode : ResNode, IControllerNavigable
             else if (index == radioButtons.Count - 1)
                 button.Width = step + 2.5f;
 
-            button.NavIndex = NavIndex + index;
-
             if (NavIndex is not 0)
             {
+                button.NavIndex = NavIndex + index;
+
                 if (index is 0)
                     button.NavLeft = radioButtons.Count - 1 + NavIndex;
                 else
@@ -269,11 +364,29 @@ public class TabBarNode : ResNode, IControllerNavigable
                     button.NavRight = NavIndex;
                 else
                     button.NavRight = index + 1 + NavIndex;
-            }
 
-            button.NavUp   = NavUp;
-            button.NavDown = NavDown;
+                button.NavUp   = NavUp;
+                button.NavDown = NavDown;
+            }
         }
+    }
+
+    private void ClickHandler
+    (
+        TabBarRadioButtonNode button
+    )
+    {
+        if (!button.IsEnabled)
+            return;
+
+        foreach (var radioButton in radioButtons)
+        {
+            radioButton.IsChecked  = false;
+            radioButton.IsSelected = false;
+        }
+
+        button.IsChecked  = true;
+        button.IsSelected = true;
     }
 
     private void BuildTimelines() =>
@@ -286,4 +399,10 @@ public class TabBarNode : ResNode, IControllerNavigable
                 .EndFrameSet()
                 .Build()
         );
+
+    #region 常量
+
+    private static readonly Vector3 DisabledMultiplyColor = new(0.6f, 0.6f, 0.6f);
+
+    #endregion
 }
