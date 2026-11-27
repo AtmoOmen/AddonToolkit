@@ -1,7 +1,6 @@
 using System.Numerics;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.BaseTypes.ComponentNode;
-using AddonToolkit.Nodes.Simplified;
 using AddonToolkit.Timelines;
 
 namespace AddonToolkit.Nodes;
@@ -21,7 +20,7 @@ public unsafe class SliderNode : ComponentNode<AtkComponentSlider, AtkUldCompone
         SliderBackgroundButtonNode = new SliderBackgroundButtonNode();
         SliderBackgroundButtonNode.AttachNode(this);
 
-        ProgressTextureNode = new SimpleNineGridNode
+        ProgressTextureNode = new NineGridNode
         {
             TexturePath        = "ui/uld/SliderGaugeHorizontalA.tex",
             TextureCoordinates = new Vector2(16.0f, 8.0f),

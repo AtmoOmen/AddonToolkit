@@ -3,14 +3,13 @@ using Dalamud.Interface;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.Classes;
 using AddonToolkit.Enums;
-using AddonToolkit.Nodes.Simplified;
 
 namespace AddonToolkit.Nodes;
 
 /// <summary>
 ///     ColorGradiant Square with color ring around it. Not intended for external use.
 /// </summary>
-public unsafe class ColorRingWithSquareNode : SimpleComponentNode
+public unsafe class ColorRingWithSquareNode : CustomComponentNode
 {
     private readonly ViewportEventListener eventListener;
 

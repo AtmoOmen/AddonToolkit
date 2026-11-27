@@ -3,7 +3,6 @@ using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.BaseTypes.ComponentNode;
 using AddonToolkit.Classes;
 using AddonToolkit.Enums;
-using AddonToolkit.Nodes.Simplified;
 using AddonToolkit.Timelines;
 using Lumina.Text.ReadOnly;
 
@@ -21,7 +20,7 @@ public unsafe class DragDropNode : ComponentNode<AtkComponentDragDrop, AtkUldCom
     {
         SetInternalComponentType(ComponentType.DragDrop);
 
-        DragDropBackgroundNode = new SimpleImageNode
+        DragDropBackgroundNode = new ImageNode
         {
             NodeId             = 3,
             Size               = new Vector2(DRAG_DROP_SIZE),
@@ -65,7 +64,7 @@ public unsafe class DragDropNode : ComponentNode<AtkComponentDragDrop, AtkUldCom
     /// <summary>
     ///     Not intended for public use, but it's here if you absolutely need it.
     /// </summary>
-    public SimpleImageNode DragDropBackgroundNode { get; }
+    public ImageNode DragDropBackgroundNode { get; }
 
     /// <summary>
     ///     Not intended for public use, but it's here if you absolutely need it.

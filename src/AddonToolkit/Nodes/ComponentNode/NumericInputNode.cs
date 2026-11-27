@@ -3,7 +3,6 @@ using FFXIVClientStructs.FFXIV.Client.Graphics;
 using FFXIVClientStructs.FFXIV.Client.System.String;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.BaseTypes.ComponentNode;
-using AddonToolkit.Nodes.Simplified;
 using AddonToolkit.Timelines;
 
 namespace AddonToolkit.Nodes;
@@ -27,7 +26,7 @@ public unsafe class NumericInputNode : ComponentNode<AtkComponentNumericInput, A
     {
         SetInternalComponentType(ComponentType.NumericInput);
 
-        BackgroundNode = new SimpleNineGridNode
+        BackgroundNode = new NineGridNode
         {
             NodeId             = 8,
             Position           = new Vector2(0.0f, 3.0f),
@@ -71,7 +70,7 @@ public unsafe class NumericInputNode : ComponentNode<AtkComponentNumericInput, A
         };
         ValueTextNode.AttachNode(this);
 
-        FocusBorderNode = new SimpleNineGridNode
+        FocusBorderNode = new NineGridNode
         {
             NodeId             = 4,
             TexturePath        = "ui/uld/TextInputA.tex",

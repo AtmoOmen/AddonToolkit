@@ -1,12 +1,11 @@
 using System.Numerics;
-using AddonToolkit.Nodes.Simplified;
 
 namespace AddonToolkit.Nodes;
 
 /// <summary>
 ///     Specialization of a NineGridNode to represent a 4px thick horizontal line.
 /// </summary>
-public class HorizontalLineNode : SimpleNineGridNode
+public class HorizontalLineNode : NineGridNode
 {
     /// <summary>
     ///     Constructs a new <see cref="HorizontalLineNode" />

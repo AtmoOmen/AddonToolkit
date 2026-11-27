@@ -1,28 +1,21 @@
 using System.Numerics;
+using AddonToolkit.BaseTypes;
+using AddonToolkit.Enums;
 using Dalamud.Plugin.Services;
 using Dalamud.Utility;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using AddonToolkit.BaseTypes;
-using AddonToolkit.Classes;
-using AddonToolkit.Enums;
 using Lumina.Text.Payloads;
 using Lumina.Text.ReadOnly;
 
 namespace AddonToolkit.Nodes;
 
 /// <summary>
-///     Implementation of the games CounterNode.
+///     游戏原生计数器节点实现。
 /// </summary>
-public unsafe class CounterNode : NodeBase<AtkCounterNode>
+public unsafe class CounterNode : PartsNodeBase<AtkCounterNode>
 {
-    /// <summary>
-    ///     Constructs a new <see cref="CounterNode" />
-    /// </summary>
     public CounterNode() : base(NodeType.Counter)
     {
-        PartsList = new PartsList();
-        PartsList.Add(new Part());
-
         Node->PartsList = PartsList.InternalPartsList;
 
         NumberWidth   = 10;
@@ -33,83 +26,48 @@ public unsafe class CounterNode : NodeBase<AtkCounterNode>
         Font          = CounterFont.MoneyFont;
     }
 
-    /// <summary>
-    ///     Not intended for public use, but it's here if you absolutely need it.
-    /// </summary>
-    public PartsList PartsList { get; }
-
-    /// <summary>
-    ///     Gets or sets the width of each digit.
-    /// </summary>
     public uint NumberWidth
     {
         get => Node->NumberWidth;
         set => Node->NumberWidth = (byte)value;
     }
 
-    /// <summary>
-    ///     Gets or sets the width of the numeric separator.
-    /// </summary>
     public uint CommaWidth
     {
         get => Node->CommaWidth;
         set => Node->CommaWidth = (byte)value;
     }
 
-    /// <summary>
-    ///     Gets or sets the width of spaces.
-    /// </summary>
     public uint SpaceWidth
     {
         get => Node->SpaceWidth;
         set => Node->SpaceWidth = (byte)value;
     }
 
-    /// <summary>
-    ///     Gets or sets the text alignment.
-    /// </summary>
     public AlignmentType TextAlignment
     {
         get => (AlignmentType)Node->TextAlign;
         set => Node->TextAlign = (ushort)value;
     }
 
-    /// <summary>
-    ///     The width of the counter itself.
-    /// </summary>
     public float CounterWidth
     {
         get => Node->CounterWidth;
         set => Node->CounterWidth = value;
     }
 
-    /// <summary>
-    ///     Gets or sets the number displayed.
-    /// </summary>
-    /// <remarks>
-    ///     The value is actually saved as a string, so this incurs parsing costs.
-    /// </remarks>
     public int Number
     {
         get => int.Parse(Node->NodeText.ToString());
         set => Node->SetText(ParseNumber(value));
     }
 
-    /// <summary>
-    ///     Gets or sets the string displayed.
-    /// </summary>
     public ReadOnlySeString String
     {
         get => Node->NodeText.AsSpan();
         set => Node->SetText(ParseString(value));
     }
 
-    /// <summary>
-    ///     Gets or sets the font used for the counter.
-    /// </summary>
-    /// <remarks>
-    ///     Defaults to MoneyFont.
-    /// </remarks>
     public CounterFont Font
     {
         get;
@@ -117,93 +75,25 @@ public unsafe class CounterNode : NodeBase<AtkCounterNode>
         {
             field = value;
 
-            var fontPath = string.Empty;
-            var partSize = Vector2.Zero;
-
-            switch (value)
+            var (fontPath, partSize) = value switch
             {
-                case CounterFont.MoneyFont:
-                    fontPath = "ui/uld/Money_Number.tex";
-                    partSize = new Vector2(22.0f, 22.0f);
-                    break;
+                CounterFont.MoneyFont   => ("ui/uld/Money_Number.tex", new Vector2(22.0f,   22.0f)),
+                CounterFont.ChocoboRace => ("ui/uld/RaceChocoboNum.tex", new Vector2(30.0f, 60.0f)),
+                CounterFont.Emj         => ("ui/uld/Emj_Number.tex", new Vector2(15.0f,     30.0f)),
+                _                       => (string.Empty, Vector2.Zero)
+            };
 
-                case CounterFont.ChocoboRace:
-                    fontPath = "ui/uld/RaceChocoboNum.tex";
-                    partSize = new Vector2(30.0f, 60.0f);
-                    break;
-
-                case CounterFont.Emj:
-                    fontPath = "ui/uld/Emj_Number.tex";
-                    partSize = new Vector2(15.0f, 30.0f);
-                    break;
-            }
-
-            if (fontPath != string.Empty && partSize != Vector2.Zero)
+            if (fontPath != string.Empty &&
+                partSize != Vector2.Zero)
             {
-                PartsList[0]->Width  = (ushort)partSize.X;
-                PartsList[0]->Height = (ushort)partSize.Y;
-                PartsList[0]->LoadTexture(fontPath);
+                TextureSize = partSize;
+                LoadTexture(fontPath);
             }
         }
     }
 
-    /// <summary>
-    ///     Gets or sets the texture path for the font used by this counter node.
-    /// </summary>
-    protected string TexturePath
-    {
-        get => PartsList[0]->LoadedPath;
-        set => PartsList[0]->LoadTexture(value);
-    }
-
-    /// <summary>
-    ///     Gets or sets the texture coordinates used for the font used by this counter node.
-    /// </summary>
-    protected Vector2 TextureCoordinates
-    {
-        get => new(PartsList[0]->U, PartsList[0]->V);
-        set
-        {
-            PartsList[0]->U = (ushort)value.X;
-            PartsList[0]->V = (ushort)value.Y;
-        }
-    }
-
-    /// <summary>
-    ///     Gets or sets the texture size of the font texture used by this counter node.
-    /// </summary>
-    protected Vector2 TextureSize
-    {
-        get => new(PartsList[0]->Width, PartsList[0]->Height);
-        set
-        {
-            PartsList[0]->Width  = (ushort)value.X;
-            PartsList[0]->Height = (ushort)value.Y;
-        }
-    }
-
-    /// <inheritdoc />
-    protected override void Dispose
-    (
-        bool disposing,
-        bool isNativeDestructor
-    )
-    {
-        if (disposing)
-        {
-            PartsList.Dispose();
-            Node->PartsList = null;
-
-            base.Dispose(disposing, isNativeDestructor);
-        }
-    }
-
-    /// <inheritdoc />
-    protected override void OnColorThemeChanged()
-    {
-        base.OnColorThemeChanged();
-        PartsList.RefreshColorTheme();
-    }
+    protected override void ClearNativePartsList() =>
+        Node->PartsList = null;
 
     private static ReadOnlySeString ParseString
     (
@@ -219,18 +109,13 @@ public unsafe class CounterNode : NodeBase<AtkCounterNode>
         int value
     )
     {
-        using var rentedBuilder = new RentedSeStringBuilder();
-
-        // <kilo(lnum1,\,)>
-        var evaluatedString = ISeStringEvaluator.Instance().EvaluateFromAddon(18, [value]);
+        using var rentedBuilder   = new RentedSeStringBuilder();
+        var       evaluatedString = ISeStringEvaluator.Instance().EvaluateFromAddon(18, [value]);
 
         foreach (var payload in evaluatedString)
         {
             switch (payload.Type)
             {
-
-                // Fix for French thousands separators.
-                // The game calls FormatAddonText2 that does this.
                 case ReadOnlySePayloadType.Macro when payload.MacroCode is MacroCode.NonBreakingSpace:
                     rentedBuilder.Append(' ');
                     break;

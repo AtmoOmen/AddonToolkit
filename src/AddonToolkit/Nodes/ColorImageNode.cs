@@ -1,26 +1,19 @@
 using System.Numerics;
 using Dalamud.Interface;
-using AddonToolkit.Nodes.Simplified;
 
 namespace AddonToolkit.Nodes;
 
 /// <summary>
-///     Specialized implementation of an <see cref="SimpleImageNode" /> that represents a single solid color.
+///     以纯色填充显示的图像节点。
 /// </summary>
-public unsafe class ColorImageNode : SimpleImageNode
+public unsafe class ColorImageNode : ImageNode
 {
-    /// <summary>
-    ///     Constructs a <see cref="ColorImageNode" /> instance.
-    /// </summary>
-    public ColorImageNode() =>
+    public ColorImageNode()
+    {
+        EnsureCurrentPart();
         FitTexture = true;
+    }
 
-    /// <summary>
-    ///     The color this node should show.
-    /// </summary>
-    /// <remarks>
-    ///     Does some funny business with AddColor and Color to make the node appear the desired color.
-    /// </remarks>
     public new Vector4 Color
     {
         get => new(AddColor.X, AddColor.Y, AddColor.Z, ResNode->Color.A / 255.0f);
@@ -31,12 +24,6 @@ public unsafe class ColorImageNode : SimpleImageNode
         }
     }
 
-    /// <summary>
-    ///     The color this node should show.
-    /// </summary>
-    /// <remarks>
-    ///     Does some funny business with AddColor and Color to make the node appear the desired color.
-    /// </remarks>
     public new ColorHelpers.HsvaColor ColorHsva
     {
         get => ColorHelpers.RgbaToHsv(Color);

@@ -1,46 +1,27 @@
 using System.Numerics;
-using AddonToolkit.Classes;
-using AddonToolkit.Nodes.Simplified;
 
 namespace AddonToolkit.Nodes;
 
 /// <summary>
-///     A specialization of an ImageNode intended for displaying game icons via IconId.
+///     用于按图标 ID 显示游戏图标的图像节点。
 /// </summary>
-/// <remarks>This node is not intended to be used with multiple <see cref="Part" />'s.</remarks>
-public unsafe class IconImageNode : SimpleImageNode
+public unsafe class IconImageNode : ImageNode
 {
-    /// <summary>
-    ///     Constructs a new <see cref="IconImageNode" />
-    /// </summary>
     public IconImageNode() =>
         TextureSize = new Vector2(32.0f, 32.0f);
 
-    /// <summary>
-    ///     Gets or sets the displayed Icon.
-    /// </summary>
     public uint IconId
     {
         get;
         set
         {
-            if (value != field)
-            {
-                field = value;
-                PartsList[0]->LoadIcon(value);
-            }
+            if (value == field)
+                return;
+
+            field = value;
+            LoadIcon(value);
         }
     }
 
-    /// <summary>
-    ///     Gets if the texture is loaded.
-    /// </summary>
-    public bool IsTextureReady
-        => PartsList[0]->IsTextureReady;
-
-    /// <summary>
-    ///     Gets the currently loaded iconId
-    /// </summary>
-    public uint? LoadedIconId
-        => Node->GetIconID();
+    public uint? LoadedIconId => Node->GetIconID();
 }

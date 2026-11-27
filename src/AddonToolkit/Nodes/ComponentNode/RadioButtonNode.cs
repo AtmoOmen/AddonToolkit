@@ -2,7 +2,6 @@ using System.Numerics;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.BaseTypes.ComponentNode;
 using AddonToolkit.Enums;
-using AddonToolkit.Nodes.Simplified;
 using AddonToolkit.Timelines;
 using Lumina.Text.ReadOnly;
 
@@ -17,7 +16,7 @@ public unsafe class RadioButtonNode : ComponentNode<AtkComponentRadioButton, Atk
     {
         SetInternalComponentType(ComponentType.RadioButton);
 
-        UnselectedImageNode = new SimpleImageNode
+        UnselectedImageNode = new ImageNode
         {
             NodeId             = 4,
             TexturePath        = "ui/uld/RadioButtonA.tex",
@@ -28,7 +27,7 @@ public unsafe class RadioButtonNode : ComponentNode<AtkComponentRadioButton, Atk
         };
         UnselectedImageNode.AttachNode(this);
 
-        SelectedImageNode = new SimpleImageNode
+        SelectedImageNode = new ImageNode
         {
             NodeId             = 3,
             TexturePath        = "ui/uld/RadioButtonA.tex",

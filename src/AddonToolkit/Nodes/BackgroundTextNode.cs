@@ -1,7 +1,6 @@
 using System.Numerics;
 using AddonToolkit.Classes;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using AddonToolkit.Nodes.Simplified;
 using Lumina.Text.ReadOnly;
 
 namespace AddonToolkit.Nodes;
@@ -20,7 +19,7 @@ public class BackgroundTextNode : LayerLayoutNode
     {
         using var scope = SuspendLayout();
 
-        BackgroundTextureNode = new SimpleNineGridNode
+        BackgroundTextureNode = new NineGridNode
         {
             TexturePath        = "ui/uld/ToolTipS.tex",
             TextureCoordinates = new Vector2(0.0f,  0.0f),

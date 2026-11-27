@@ -2,7 +2,6 @@ using System.Numerics;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.BaseTypes.ComponentNode;
 using AddonToolkit.Enums;
-using AddonToolkit.Nodes.Simplified;
 using AddonToolkit.Timelines;
 using Lumina.Text.ReadOnly;
 
@@ -20,7 +19,7 @@ public unsafe class CheckboxNode : ComponentNode<AtkComponentCheckBox, AtkUldCom
     {
         SetInternalComponentType(ComponentType.CheckBox);
 
-        BoxBackground = new SimpleImageNode
+        BoxBackground = new ImageNode
         {
             TexturePath        = "ui/uld/CheckBoxA.tex",
             TextureCoordinates = new Vector2(0.0f,  0.0f),
@@ -31,7 +30,7 @@ public unsafe class CheckboxNode : ComponentNode<AtkComponentCheckBox, AtkUldCom
         };
         BoxBackground.AttachNode(this);
 
-        BoxForeground = new SimpleImageNode
+        BoxForeground = new ImageNode
         {
             TexturePath        = "ui/uld/CheckBoxA.tex",
             TextureCoordinates = new Vector2(16.0f, 0.0f),

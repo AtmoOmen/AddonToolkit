@@ -1,50 +1,47 @@
 using System.Diagnostics.CodeAnalysis;
 using FFXIVClientStructs.FFXIV.Client.Graphics.Kernel;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using AddonToolkit.Nodes.Simplified;
 
 namespace AddonToolkit.Nodes;
 
 /// <summary>
-///     WARNING: This is a non-owning texture image node.
-///     This node is meant to reference a texture that is owned elsewhere.
+///     引用外部持有的内核纹理指针的图像节点。
 /// </summary>
-/// <remarks>
-///     This node is experimental, use at your own risk.
-/// </remarks>
 [Experimental("AddonToolkitExperimental_TextureImageNode")]
-public unsafe class TextureImageNode : SimpleImageNode
+public unsafe class TextureImageNode : ImageNode
 {
-    /// <summary>
-    ///     Sets the used texture of this node to the set texture.
-    /// </summary>
-    /// <remarks>
-    ///     If this texture somehow gets disposed by this node, memory leaks, and other undefined behavior may occur.
-    /// </remarks>
     public void SetTexture
     (
         Texture* texture
     )
     {
-        var asset = PartsList[0]->UldAsset;
-        asset->AtkTexture.KernelTexture = texture;
-        asset->AtkTexture.TextureType   = TextureType.KernelTexture;
+        var part = EnsureCurrentPart();
+        if (part is null ||
+            part->UldAsset is null)
+            return;
+
+        part->UldAsset->AtkTexture.KernelTexture = texture;
+        part->UldAsset->AtkTexture.TextureType   = TextureType.KernelTexture;
     }
 
-    /// <inheritdoc />
     protected override void Dispose
     (
         bool disposing,
         bool isNativeDestructor
     )
     {
-        if (disposing)
-        {
-            var asset = PartsList[0]->UldAsset;
-            asset->AtkTexture.KernelTexture = null;
-            asset->AtkTexture.TextureType   = 0;
+        if (!disposing)
+            return;
 
-            base.Dispose(disposing, isNativeDestructor);
+        var part = CurrentPart;
+
+        if (part is not null &&
+            part->UldAsset is not null)
+        {
+            part->UldAsset->AtkTexture.KernelTexture = null;
+            part->UldAsset->AtkTexture.TextureType   = 0;
         }
+
+        base.Dispose(disposing, isNativeDestructor);
     }
 }

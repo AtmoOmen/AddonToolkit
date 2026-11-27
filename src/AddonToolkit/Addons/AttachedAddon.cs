@@ -7,7 +7,6 @@ using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.BaseTypes;
 using AddonToolkit.Enums;
 using AddonToolkit.Nodes;
-using AddonToolkit.Nodes.Simplified;
 using OmenTools.Extensions;
 using AddonToolkit.Styles;
 
@@ -101,7 +100,7 @@ public abstract class AttachedAddon : NativeAddon
     private TaskCompletionSource openCompletion = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
     private WindowBackgroundTextureNode? backgroundTexture;
-    private SimpleImageNode?             backgroundImage;
+    private ImageNode?             backgroundImage;
 
     private bool isDisposed;
     private bool isClosing;
@@ -247,7 +246,7 @@ public abstract class AttachedAddon : NativeAddon
             };
             backgroundTexture.AttachNode(this, NodePosition.AsFirstChild);
 
-            backgroundImage = new SimpleImageNode
+            backgroundImage = new ImageNode
             {
                 IsVisible          = true,
                 WrapMode           = WrapMode.Stretch,

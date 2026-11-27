@@ -1,7 +1,6 @@
 using System.Numerics;
 using AddonToolkit.Classes;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using AddonToolkit.Nodes.Simplified;
 
 namespace AddonToolkit.Nodes;
 
@@ -17,7 +16,7 @@ public abstract class SelectableNode : LayerLayoutNode
     {
         using var scope = SuspendLayout();
 
-        HoveredBackgroundNode = new SimpleNineGridNode
+        HoveredBackgroundNode = new NineGridNode
         {
             TexturePath        = "ui/uld/ListItemA.tex",
             TextureCoordinates = new Vector2(0.0f,  22.0f),
@@ -37,7 +36,7 @@ public abstract class SelectableNode : LayerLayoutNode
             }
         );
 
-        SelectedBackgroundNode = new SimpleNineGridNode
+        SelectedBackgroundNode = new NineGridNode
         {
             TexturePath        = "ui/uld/ListItemA.tex",
             TextureCoordinates = new Vector2(0.0f,  0.0f),

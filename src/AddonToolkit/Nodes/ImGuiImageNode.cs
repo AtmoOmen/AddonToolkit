@@ -1,116 +1,84 @@
 using Dalamud.Interface.Textures.TextureWraps;
 using Dalamud.Plugin.Services;
-using AddonToolkit.Classes;
-using AddonToolkit.Nodes.Simplified;
 
 namespace AddonToolkit.Nodes;
 
 /// <summary>
-///     A simple image node that allows you to load an IDalamudTextureWrap texture into a native image node.
-///     This node creates a single <see cref="Part" />.
+///     支持从文件系统或 Dalamud 纹理包装加载纹理的图像节点。
 /// </summary>
-/// <remarks>This node is not intended to be used with multiple <see cref="Part" />'s.</remarks>
-public class ImGuiImageNode : SimpleImageNode
+public class ImGuiImageNode : ImageNode
 {
-    /// <summary>
-    ///     When set loads the texture from either the game or from disk.
-    /// </summary>
     public override string TexturePath
     {
         get => base.TexturePath;
         set
         {
-
-            // If path represents a file system path, we need to load via ImGui.
             if (Path.IsPathRooted(value))
             {
-
-                // Start by hiding the node.
                 Alpha = 0.0f;
 
-                // Load the texture as a task
                 Task.Run
                 (async () =>
                     {
                         var newTexture = await ITextureProvider.Instance().GetFromFile(value).RentAsync();
                         DLog.Verbose($"从文件系统加载了纹理“{value}”。");
 
-                        // Once it's ready, load it into the node on the next frame.
                         await IFramework.Instance().Run
                         (() =>
                             {
                                 unsafe
                                 {
-                                    if (Node is not null)
-                                    {
-                                        LoadTexture(newTexture);
-                                        TextureSize = newTexture.Size;
-                                        Alpha       = 1.0f;
-                                        MarkDirty();
-                                    }
+                                    if (Node is null)
+                                        return;
+
+                                    LoadTexture(newTexture);
+                                    TextureSize = newTexture.Size;
+                                    Alpha       = 1.0f;
+                                    MarkDirty();
                                 }
                             }
                         );
                     }
                 );
             }
-
-            // else, the path is a game file, and the game itself can do its loading magic.
             else if (IDataManager.Instance().FileExists(value))
-            {
-                unsafe
-                {
-                    PartsList[0]->LoadTexture(value);
-                }
-            }
+                base.LoadTexture(value);
         }
     }
 
     private IDalamudTextureWrap? LoadedTexture { get; set; }
 
-    /// <summary>
-    ///     Takes ownership of passed in IDalamudTextureWrap, node automatically disposes texture when node is disposed.
-    /// </summary>
-    /// <remarks>
-    ///     Don't try to share this texture across nodes.
-    ///     If you need to have the same texture for multiple nodes use <see cref="TexturePath" />,
-    ///     or load one independent instance of <see cref="IDalamudTextureWrap" /> per node.
-    /// </remarks>
     public unsafe void LoadTexture
     (
         IDalamudTextureWrap texture
     )
     {
-
-        // Load new texture
-        PartsList[0]->LoadTexture(texture);
+        var part = EnsureCurrentPart();
+        if (part is not null)
+            part->LoadTexture(texture);
 
         if (LoadedTexture is not null)
             DLog.Verbose($"释放纹理“{LoadedTexture}”，准备加载“{texture}”。");
 
-        // Dispose any previously used texture
         LoadedTexture?.Dispose();
-
-        // Track currently used texture
         LoadedTexture = texture;
     }
 
-    /// <inheritdoc />
     protected override void Dispose
     (
         bool disposing,
         bool isNativeDestructor
     )
     {
-        if (disposing)
-        {
-            base.Dispose(disposing, isNativeDestructor);
+        if (!disposing)
+            return;
 
-            if (LoadedTexture is not null)
-                DLog.Verbose($"释放纹理“{LoadedTexture}”。");
+        base.Dispose(disposing, isNativeDestructor);
 
-            LoadedTexture?.Dispose();
-            LoadedTexture = null;
-        }
+        if (LoadedTexture is not null)
+            DLog.Verbose($"释放纹理“{LoadedTexture}”。");
+
+        LoadedTexture?.Dispose();
+        LoadedTexture = null;
     }
 }

@@ -1,17 +1,16 @@
 using System.Numerics;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.Nodes;
-using AddonToolkit.Nodes.Simplified;
 
 namespace AddonToolkit.Internal.Nodes;
 
-internal class ResizeNineGridNode : SimpleComponentNode
+internal class ResizeNineGridNode : CustomComponentNode
 {
     public readonly NineGridNode BorderNode;
 
     public ResizeNineGridNode()
     {
-        BorderNode = new SimpleNineGridNode
+        BorderNode = new NineGridNode
         {
             TexturePath        = "ui/uld/WindowA_line.tex",
             TextureCoordinates = new Vector2(2.0f,  1.0f),

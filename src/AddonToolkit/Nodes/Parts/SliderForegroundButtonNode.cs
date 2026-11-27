@@ -2,7 +2,6 @@ using System.Numerics;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.BaseTypes.ComponentNode;
 using AddonToolkit.Enums;
-using AddonToolkit.Nodes.Simplified;
 using AddonToolkit.Timelines;
 
 namespace AddonToolkit.Nodes;
@@ -19,7 +18,7 @@ public class SliderForegroundButtonNode : ComponentNode<AtkComponentButton, AtkU
     {
         SetInternalComponentType(ComponentType.Button);
 
-        HandleNode = new SimpleImageNode
+        HandleNode = new ImageNode
         {
             TexturePath        = "ui/uld/SliderGaugeHorizontalA.tex",
             TextureCoordinates = new Vector2(1.0f,  1.0f),

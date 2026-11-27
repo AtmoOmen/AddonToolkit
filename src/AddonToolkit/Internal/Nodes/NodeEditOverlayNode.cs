@@ -4,11 +4,10 @@ using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.Internal.Enums;
 using AddonToolkit.Nodes;
-using AddonToolkit.Nodes.Simplified;
 
 namespace AddonToolkit.Internal.Nodes;
 
-internal unsafe class NodeEditOverlayNode : SimpleComponentNode
+internal unsafe class NodeEditOverlayNode : CustomComponentNode
 {
     private readonly NineGridNode       backgroundNode;
     private readonly ResizeNineGridNode bottomEditNode;
@@ -20,7 +19,7 @@ internal unsafe class NodeEditOverlayNode : SimpleComponentNode
 
     public NodeEditOverlayNode()
     {
-        backgroundNode = new SimpleNineGridNode
+        backgroundNode = new NineGridNode
         {
             TexturePath        = "ui/uld/HUDLayout.tex",
             TextureSize        = new Vector2(44.0f, 32.0f),

@@ -1,6 +1,5 @@
 using AddonToolkit.Classes;
 using AddonToolkit.Nodes;
-using AddonToolkit.Nodes.Simplified;
 
 namespace AddonToolkit.Styles.Island;
 
@@ -8,9 +7,9 @@ namespace AddonToolkit.Styles.Island;
 public sealed class IslandWindowFrameNode : WindowFrameNode
 {
     private readonly NineGridNode    background;
-    private readonly SimpleImageNode watermark;
-    private readonly SimpleImageNode topDecoration;
-    private readonly SimpleImageNode bottomDecoration;
+    private readonly ImageNode watermark;
+    private readonly ImageNode topDecoration;
+    private readonly ImageNode bottomDecoration;
 
     /// <summary>创建无人岛外框及其独立拥有的装饰节点。</summary>
     /// <param name="style">提供内边距和最小尺寸的无人岛风格。</param>
@@ -80,7 +79,7 @@ public sealed class IslandWindowFrameNode : WindowFrameNode
             ]
         };
         background.AttachNode(this);
-        watermark = new SimpleImageNode
+        watermark = new ImageNode
         {
             TexturePath        = "ui/uld/Mji_Window.tex",
             TextureCoordinates = new(0, 168),
@@ -89,7 +88,7 @@ public sealed class IslandWindowFrameNode : WindowFrameNode
             Position           = new(Size.X - 262, 16)
         };
         watermark.AttachNode(this);
-        topDecoration = new SimpleImageNode
+        topDecoration = new ImageNode
         {
             TexturePath        = "ui/uld/Mji_Window.tex",
             TextureCoordinates = new(0, 106),

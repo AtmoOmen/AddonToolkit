@@ -1,6 +1,5 @@
 using System.Numerics;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using AddonToolkit.Nodes.Simplified;
 
 namespace AddonToolkit.Nodes;
 
@@ -15,7 +14,7 @@ public class TextInputSelectionListNode : ResNode
     /// </summary>
     public TextInputSelectionListNode()
     {
-        BackgroundNode = new SimpleNineGridNode
+        BackgroundNode = new NineGridNode
         {
             NodeId             = 15,
             Size               = new Vector2(186.0f, 208.0f),

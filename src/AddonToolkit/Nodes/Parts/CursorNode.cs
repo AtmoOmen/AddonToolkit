@@ -1,6 +1,5 @@
 using System.Numerics;
 using AddonToolkit.Enums;
-using AddonToolkit.Nodes.Simplified;
 using AddonToolkit.Timelines;
 
 namespace AddonToolkit.Nodes;
@@ -15,7 +14,7 @@ public class CursorNode : ResNode
     /// </summary>
     public CursorNode()
     {
-        CursorImageNode = new SimpleImageNode
+        CursorImageNode = new ImageNode
         {
             NodeId             = 3,
             TexturePath        = "ui/uld/TextInputA.tex",
@@ -41,5 +40,5 @@ public class CursorNode : ResNode
     /// <summary>
     ///     Not intended for public use, but it's here if you absolutely need it.
     /// </summary>
-    public SimpleImageNode CursorImageNode { get; }
+    public ImageNode CursorImageNode { get; }
 }

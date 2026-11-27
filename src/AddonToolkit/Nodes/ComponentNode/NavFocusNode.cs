@@ -1,13 +1,12 @@
 using FFXIVClientStructs.FFXIV.Client.System.Input;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using AddonToolkit.Nodes.Simplified;
 
 namespace AddonToolkit.Nodes;
 
 /// <summary>
 ///     A basic component node with callbacks for navigation events.
 /// </summary>
-public unsafe class NavFocusNode : SimpleComponentNode
+public unsafe class NavFocusNode : CustomComponentNode
 {
     /// <summary>
     ///     Constructs a new <see cref="NavFocusNode" />.

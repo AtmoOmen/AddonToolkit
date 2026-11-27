@@ -1,69 +1,24 @@
-using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.BaseTypes;
-using AddonToolkit.Classes;
+using FFXIVClientStructs.FFXIV.Component.GUI;
 
 namespace AddonToolkit.Nodes;
 
 /// <summary>
-///     Implementation of the games ClippingMaskNode.
+///     游戏原生裁剪遮罩节点实现。
 /// </summary>
-public unsafe class ClippingMaskNode : NodeBase<AtkClippingMaskNode>
+public unsafe class ClippingMaskNode : PartsNodeBase<AtkClippingMaskNode>
 {
-    /// <summary>
-    ///     Constructs a <see cref="ClippingMaskNode" /> instance.
-    /// </summary>
-    public ClippingMaskNode() : base(NodeType.ClippingMask)
-    {
-        PartsList = new PartsList();
-
+    public ClippingMaskNode() : base(NodeType.ClippingMask) =>
         Node->PartsList = PartsList.InternalPartsList;
-    }
 
-    /// <summary>
-    ///     Not intended for public use, but it's here if you absolutely need it.
-    /// </summary>
-    public PartsList PartsList { get; }
-
-    /// <summary>
-    ///     Gets or sets this node's PartId.
-    /// </summary>
     public ushort PartId
     {
         get => Node->PartId;
         set => Node->PartId = value;
     }
 
-    /// <summary>
-    ///     Adds a specified part to this node's PartsList.
-    /// </summary>
-    public AtkUldPart* AddPart
-    (
-        Part part
-    )
-        => PartsList.Add(part);
+    protected override int ActivePartIndex => PartId;
 
-    /// <summary>
-    ///     Adds multiple parts at once.
-    /// </summary>
-    public void AddPart
-    (
-        params Part[] parts
-    )
-        => PartsList.Add(parts);
-
-    /// <inheritdoc />
-    protected override void Dispose
-    (
-        bool disposing,
-        bool isNativeDestructor
-    )
-    {
-        if (disposing)
-        {
-            PartsList.Dispose();
-            Node->PartsList = null;
-
-            base.Dispose(disposing, isNativeDestructor);
-        }
-    }
+    protected override void ClearNativePartsList() =>
+        Node->PartsList = null;
 }

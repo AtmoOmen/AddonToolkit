@@ -1,7 +1,6 @@
 using System.Numerics;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.Enums;
-using AddonToolkit.Nodes.Simplified;
 using Lumina.Data.Parsing.Uld;
 using Lumina.Text.ReadOnly;
 
@@ -17,7 +16,7 @@ public unsafe class TextButtonNode : ButtonBase
     /// </summary>
     public TextButtonNode()
     {
-        BackgroundNode = new SimpleNineGridNode();
+        BackgroundNode = new NineGridNode();
         BackgroundNode.AttachNode(this);
 
         LabelNode = new TextNode
@@ -109,18 +108,16 @@ public unsafe class TextButtonNode : ButtonBase
 
     private void ApplyTexture()
     {
-        var backgroundNode = (SimpleNineGridNode)BackgroundNode;
-
         var (texturePath, textureSize, leftOffset, rightOffset) = TextureType switch
         {
             ButtonTextureType.ButtonB => ("ui/uld/ButtonB.tex", new Vector2(80.0f,  36.0f), 20.0f, 20.0f),
             _                         => ("ui/uld/ButtonA.tex", new Vector2(100.0f, 28.0f), 16.0f, 16.0f)
         };
 
-        backgroundNode.TexturePath = texturePath;
-        backgroundNode.TextureSize = textureSize;
-        backgroundNode.LeftOffset  = leftOffset;
-        backgroundNode.RightOffset = rightOffset;
+        BackgroundNode.TexturePath = texturePath;
+        BackgroundNode.TextureSize = textureSize;
+        BackgroundNode.LeftOffset  = leftOffset;
+        BackgroundNode.RightOffset = rightOffset;
 
         LoadThreePartTimelines(this, BackgroundNode, LabelNode, GetLabelLayout(TextureType).Position);
     }

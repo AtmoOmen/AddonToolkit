@@ -1,7 +1,6 @@
 using System.Numerics;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.BaseTypes.ComponentNode;
-using AddonToolkit.Nodes.Simplified;
 using AddonToolkit.Timelines;
 
 namespace AddonToolkit.Nodes;
@@ -18,7 +17,7 @@ public unsafe class ScrollBarForegroundButtonNode : ComponentNode<AtkComponentBu
     {
         SetInternalComponentType(ComponentType.Button);
 
-        ButtonTexture = new SimpleNineGridNode
+        ButtonTexture = new NineGridNode
         {
             TexturePath        = "ui/uld/ScrollBarA.tex",
             TextureCoordinates = new Vector2(0.0f, 0.0f),
@@ -41,7 +40,7 @@ public unsafe class ScrollBarForegroundButtonNode : ComponentNode<AtkComponentBu
     /// <summary>
     ///     Not intended for public use, but it's here if you absolutely need it.
     /// </summary>
-    public SimpleNineGridNode ButtonTexture { get; }
+    public NineGridNode ButtonTexture { get; }
 
     /// <summary>
     ///     Gets or sets whether this scroll bar thumb is displayed horizontally.

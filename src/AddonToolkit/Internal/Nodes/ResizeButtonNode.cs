@@ -3,11 +3,10 @@ using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.Enums;
 using AddonToolkit.Internal.Enums;
 using AddonToolkit.Nodes;
-using AddonToolkit.Nodes.Simplified;
 
 namespace AddonToolkit.Internal.Nodes;
 
-internal class ResizeButtonNode : SimpleComponentNode
+internal class ResizeButtonNode : CustomComponentNode
 {
     private readonly LayerLayoutNode layout;
 
@@ -19,7 +18,7 @@ internal class ResizeButtonNode : SimpleComponentNode
         ResizeDirection direction
     )
     {
-        UnselectedImageNode = new SimpleImageNode
+        UnselectedImageNode = new ImageNode
         {
             TexturePath        = "ui/uld/ChatLog.tex",
             TextureCoordinates = new Vector2(32.0f, 34.0f),
@@ -33,7 +32,7 @@ internal class ResizeButtonNode : SimpleComponentNode
                                  ImageNodeFlags.FlipH | ImageNodeFlags.FlipV
         };
 
-        SelectedImageNode = new SimpleImageNode
+        SelectedImageNode = new ImageNode
         {
             TexturePath        = "ui/uld/ChatLog.tex",
             TextureCoordinates = new Vector2(4.0f,  34.0f),

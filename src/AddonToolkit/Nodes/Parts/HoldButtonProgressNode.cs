@@ -1,6 +1,5 @@
 using System.Numerics;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using AddonToolkit.Nodes.Simplified;
 using AddonToolkit.Timelines;
 
 namespace AddonToolkit.Nodes;
@@ -15,7 +14,7 @@ public class HoldButtonProgressNode : ResNode
     /// </summary>
     public HoldButtonProgressNode()
     {
-        ImageNode = new SimpleNineGridNode
+        ImageNode = new NineGridNode
         {
             NodeId             = 4,
             TexturePath        = "ui/uld/LongPressButtonA.tex",
@@ -33,7 +32,7 @@ public class HoldButtonProgressNode : ResNode
     /// <summary>
     ///     Not intended for public use, but it's here if you absolutely need it.
     /// </summary>
-    public SimpleNineGridNode ImageNode { get; }
+    public NineGridNode ImageNode { get; }
 
     private void BuildTimelines()
     {

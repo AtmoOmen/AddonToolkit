@@ -1,50 +1,23 @@
 using System.Numerics;
-using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.BaseTypes;
-using AddonToolkit.Classes;
+using FFXIVClientStructs.FFXIV.Component.GUI;
 
 namespace AddonToolkit.Nodes;
 
 /// <summary>
-///     Implementation of the games NineGridNode.
+///     游戏原生九宫格节点实现。
 /// </summary>
-public unsafe class NineGridNode : NodeBase<AtkNineGridNode>
+public unsafe class NineGridNode : PartsNodeBase<AtkNineGridNode>
 {
-    /// <summary>
-    ///     Constructs a new <see cref="NineGridNode" />
-    /// </summary>
-    public NineGridNode() : base(NodeType.NineGrid)
-    {
-        PartsList = new PartsList();
-
+    public NineGridNode() : base(NodeType.NineGrid) =>
         Node->PartsList = PartsList.InternalPartsList;
-    }
 
-    /// <summary>
-    ///     Not intended for public use, but it's here if you absolutely need it.
-    /// </summary>
-    public PartsList PartsList { get; }
-
-    /// <summary>
-    ///     Sets the collection of parts to use for this node.
-    /// </summary>
-    public ICollection<Part> Parts
-    {
-        set => PartsList.Add([.. value]);
-    }
-
-    /// <summary>
-    ///     Gets or sets the PartId.
-    /// </summary>
     public uint PartId
     {
         get => Node->PartId;
         set => Node->PartId = value;
     }
 
-    /// <summary>
-    ///     Gets or sets the texture offsets used for fitting the ninegrid texture.
-    /// </summary>
     public Vector4 Offsets
     {
         get => new(Node->TopOffset, Node->BottomOffset, Node->LeftOffset, Node->RightOffset);
@@ -57,117 +30,44 @@ public unsafe class NineGridNode : NodeBase<AtkNineGridNode>
         }
     }
 
-    /// <summary>
-    ///     Gets or sets the top offset for the texture.
-    /// </summary>
     public float TopOffset
     {
         get => Node->TopOffset;
         set => Node->TopOffset = (short)value;
     }
 
-    /// <summary>
-    ///     Gets or sets the bottom offset for the texture.
-    /// </summary>
     public float BottomOffset
     {
         get => Node->BottomOffset;
         set => Node->BottomOffset = (short)value;
     }
 
-    /// <summary>
-    ///     Gets or sets the left offset for the texture.
-    /// </summary>
     public float LeftOffset
     {
         get => Node->LeftOffset;
         set => Node->LeftOffset = (short)value;
     }
 
-    /// <summary>
-    ///     Gets or sets the right offset for the texture.
-    /// </summary>
     public float RightOffset
     {
         get => Node->RightOffset;
         set => Node->RightOffset = (short)value;
     }
 
-    /// <summary>
-    ///     Gets or sets the blend mode.
-    /// </summary>
     public uint BlendMode
     {
         get => Node->BlendMode;
         set => Node->BlendMode = value;
     }
 
-    /// <summary>
-    ///     Gets or sets the parts render type.
-    /// </summary>
     public byte PartsRenderType
     {
         get => Node->PartsTypeRenderType;
         set => Node->PartsTypeRenderType = value;
     }
 
-    /// <summary>
-    ///     Adds a single part.
-    /// </summary>
-    public AtkUldPart* AddPart
-    (
-        Part part
-    )
-        => PartsList.Add(part);
+    protected override int ActivePartIndex => (int)PartId;
 
-    /// <summary>
-    ///     Adds a part from provided params.
-    /// </summary>
-    public void AddPart
-    (
-        string  path,
-        Vector2 position,
-        Vector2 size
-    )
-        => PartsList.Add
-        (
-            new Part
-            {
-                TexturePath        = path,
-                TextureCoordinates = position,
-                Size               = size
-            }
-        );
-
-    /// <summary>
-    ///     Adds multiple parts.
-    /// </summary>
-    public void AddPart
-    (
-        params Part[] parts
-    )
-        => PartsList.Add(parts);
-
-    /// <inheritdoc />
-    protected override void OnColorThemeChanged()
-    {
-        base.OnColorThemeChanged();
-        PartsList.RefreshColorTheme();
-    }
-
-    /// <inheritdoc />
-    protected override void Dispose
-    (
-        bool disposing,
-        bool isNativeDestructor
-    )
-    {
-        if (disposing)
-        {
-            PartsList.Dispose();
-            Node->PartsList = null;
-
-            base.Dispose(disposing, isNativeDestructor);
-        }
-    }
+    protected override void ClearNativePartsList() =>
+        Node->PartsList = null;
 }

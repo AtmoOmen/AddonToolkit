@@ -1,8 +1,7 @@
-using AddonToolkit.Nodes.Simplified;
 
 namespace AddonToolkit.Nodes;
 
-public class InfoMarkerNode : SimpleNineGridNode
+public class InfoMarkerNode : NineGridNode
 {
     public InfoMarkerNode()
     {

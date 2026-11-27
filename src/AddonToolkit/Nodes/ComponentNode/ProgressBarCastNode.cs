@@ -1,7 +1,6 @@
 using System.Drawing;
 using System.Numerics;
 using Dalamud.Interface;
-using AddonToolkit.Nodes.Simplified;
 
 namespace AddonToolkit.Nodes;
 
@@ -30,7 +29,7 @@ public unsafe class ProgressBarCastNode : ProgressNode
     /// </summary>
     public ProgressBarCastNode()
     {
-        BackgroundImageNode = new SimpleNineGridNode
+        BackgroundImageNode = new NineGridNode
         {
             TexturePath        = "ui/uld/Parameter_Gauge.tex",
             TextureSize        = new Vector2(160.0f, 20.0f),
@@ -40,7 +39,7 @@ public unsafe class ProgressBarCastNode : ProgressNode
         };
         BackgroundImageNode.AttachNode(this);
 
-        ProgressNode = new SimpleNineGridNode
+        ProgressNode = new NineGridNode
         {
             TexturePath        = "ui/uld/Parameter_Gauge.tex",
             TextureSize        = new Vector2(160.0f, 20.0f),
@@ -52,7 +51,7 @@ public unsafe class ProgressBarCastNode : ProgressNode
         };
         ProgressNode.AttachNode(this);
 
-        BorderImageNode = new SimpleNineGridNode
+        BorderImageNode = new NineGridNode
         {
             TexturePath        = "ui/uld/Parameter_Gauge.tex",
             TextureSize        = new Vector2(160.0f, 20.0f),

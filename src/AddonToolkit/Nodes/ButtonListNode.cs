@@ -1,13 +1,12 @@
 using System.Numerics;
 using AddonToolkit.Classes;
 using AddonToolkit.Enums;
-using AddonToolkit.Nodes.Simplified;
 using AddonToolkit.Timelines;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 
 namespace AddonToolkit.Nodes;
 
-public abstract class ButtonListNode : SimpleComponentNode;
+public abstract class ButtonListNode : CustomComponentNode;
 
 public abstract unsafe class ButtonListNode<T> : ButtonListNode
 {
@@ -95,7 +94,7 @@ public abstract unsafe class ButtonListNode<T> : ButtonListNode
 
     protected ButtonListNode()
     {
-        BackgroundNode = new SimpleNineGridNode
+        BackgroundNode = new NineGridNode
         {
             TexturePath        = "ui/uld/ListB.tex",
             TextureCoordinates = new Vector2(0.0f,  0.0f),

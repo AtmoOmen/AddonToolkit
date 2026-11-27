@@ -2,7 +2,6 @@ using System.Numerics;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.Classes;
 using AddonToolkit.Nodes;
-using AddonToolkit.Nodes.Simplified;
 using AddonToolkit.Timelines;
 using Lumina.Text.ReadOnly;
 
@@ -12,13 +11,13 @@ namespace AddonToolkit.Internal.Nodes;
 ///     Node for use with <see cref="CollapsingHeaderNode" /> and <see cref="TreeListNode{T,TU}" />, to represent a
 ///     clickable header node.
 /// </summary>
-internal class ToggleableHeaderNode : SimpleComponentNode
+internal class ToggleableHeaderNode : CustomComponentNode
 {
     public unsafe ToggleableHeaderNode()
     {
         CollisionNode.ShowClickableCursor = true;
 
-        ButtonTextureNode = new SimpleNineGridNode
+        ButtonTextureNode = new NineGridNode
         {
             TexturePath        = "ui/uld/ListItemB.tex",
             TextureSize        = new Vector2(48.0f, 28.0f),
@@ -189,7 +188,7 @@ internal class ToggleableHeaderNode : SimpleComponentNode
     /// <summary>
     ///     Gets the node used to display the body texture of this node.
     /// </summary>
-    public SimpleNineGridNode ButtonTextureNode { get; }
+    public NineGridNode ButtonTextureNode { get; }
 
     /// <summary>
     ///     Gets the text node used to display this buttons label.

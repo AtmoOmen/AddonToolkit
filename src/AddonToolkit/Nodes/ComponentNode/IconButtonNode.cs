@@ -1,5 +1,4 @@
 using System.Numerics;
-using AddonToolkit.Nodes.Simplified;
 
 namespace AddonToolkit.Nodes;
 
@@ -16,7 +15,7 @@ public class IconButtonNode : ButtonBase
     /// </summary>
     public IconButtonNode()
     {
-        BackgroundNode = new SimpleNineGridNode
+        BackgroundNode = new NineGridNode
         {
             TexturePath        = "ui/uld/BgParts.tex",
             TextureSize        = new Vector2(32.0f, 32.0f),

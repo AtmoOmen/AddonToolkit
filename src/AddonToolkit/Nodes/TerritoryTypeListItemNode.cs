@@ -2,7 +2,6 @@ using System.Numerics;
 using AddonToolkit.Classes;
 using AddonToolkit.Enums;
 using AddonToolkit.Interfaces;
-using AddonToolkit.Nodes.Simplified;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using Lumina.Excel.Sheets;
 
@@ -13,7 +12,7 @@ namespace AddonToolkit.Nodes;
 /// </summary>
 public class TerritoryTypeListItemNode : ListItemWithFocusNav<TerritoryType>, IListItemNode
 {
-    private readonly SimpleImageNode image;
+    private readonly ImageNode image;
     private readonly TextNode        name;
     private readonly TextNode        description;
     private readonly TextNode        identifier;
@@ -28,7 +27,7 @@ public class TerritoryTypeListItemNode : ListItemWithFocusNav<TerritoryType>, IL
     /// </summary>
     public TerritoryTypeListItemNode()
     {
-        image = new SimpleImageNode
+        image = new ImageNode
         {
             Size       = new Vector2(IMAGE_WIDTH, ROW_HEIGHT),
             FitTexture = true

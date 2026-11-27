@@ -1,6 +1,5 @@
 using System.Numerics;
 using Dalamud.Interface.Textures.TextureWraps;
-using AddonToolkit.Nodes.Simplified;
 
 namespace AddonToolkit.Nodes;
 
@@ -14,7 +13,7 @@ public class ImGuiIconButtonNode : ButtonBase
     /// </summary>
     public ImGuiIconButtonNode()
     {
-        BackgroundNode = new SimpleNineGridNode
+        BackgroundNode = new NineGridNode
         {
             TexturePath        = "ui/uld/BgParts.tex",
             TextureSize        = new Vector2(32.0f, 32.0f),

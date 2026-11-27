@@ -1,7 +1,6 @@
 using System.Numerics;
 using Dalamud.Interface;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using AddonToolkit.Nodes.Simplified;
 using AddonToolkit.Timelines;
 using Lumina.Data.Parsing.Uld;
 using Lumina.Text.ReadOnly;
@@ -18,7 +17,7 @@ public unsafe class ColorSquareTextButtonNode : ButtonBase
     /// </summary>
     public ColorSquareTextButtonNode()
     {
-        BackgroundNode = new SimpleNineGridNode
+        BackgroundNode = new NineGridNode
         {
             TexturePath = "ui/uld/ButtonA.tex",
             TextureSize = new Vector2(100.0f, 28.0f),

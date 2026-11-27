@@ -1,7 +1,6 @@
 using System.Numerics;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.Enums;
-using AddonToolkit.Nodes.Simplified;
 using AddonToolkit.Timelines;
 
 namespace AddonToolkit.Nodes;
@@ -16,14 +15,14 @@ public class ProgressBarEnemyCastNode : ProgressNode
     private const int INTERRUPT_FRAME_OFFSET        = 15;
     private const int INTERRUPT_MAX_COUNT           = 2;
 
-    private readonly List<SimpleImageNode> interruptNodes = [];
+    private readonly List<ImageNode> interruptNodes = [];
 
     /// <summary>
     ///     Constructs a new <see cref="ProgressBarEnemyCastNode" />.
     /// </summary>
     public ProgressBarEnemyCastNode()
     {
-        BackgroundNode = new SimpleImageNode
+        BackgroundNode = new ImageNode
         {
             TexturePath        = "ui/uld/EnemyList.tex",
             TextureCoordinates = new Vector2(0.0f,   120.0f),
@@ -31,7 +30,7 @@ public class ProgressBarEnemyCastNode : ProgressNode
         };
         BackgroundNode.AttachNode(this);
 
-        ProgressBarNode = new SimpleImageNode
+        ProgressBarNode = new ImageNode
         {
             TexturePath        = "ui/uld/EnemyList.tex",
             TextureCoordinates = new Vector2(0.0f,   104.0f),
@@ -46,7 +45,7 @@ public class ProgressBarEnemyCastNode : ProgressNode
             var peakFrame  = startFrame + (INTERRUPT_FRAME_LENGTH_LENGTH / 2);
             var endFrame   = startFrame + INTERRUPT_FRAME_LENGTH_LENGTH;
 
-            var interruptNode = new SimpleImageNode
+            var interruptNode = new ImageNode
             {
                 TexturePath        = "ui/uld/Interrupt.tex",
                 TextureCoordinates = new Vector2(0.0f,   160.0f),
@@ -93,17 +92,17 @@ public class ProgressBarEnemyCastNode : ProgressNode
     /// <summary>
     ///     Not intended for public use, but it's here if you absolutely need it.
     /// </summary>
-    public SimpleImageNode BackgroundNode { get; }
+    public ImageNode BackgroundNode { get; }
 
     /// <summary>
     ///     Not intended for public use, but it's here if you absolutely need it.
     /// </summary>
-    public SimpleImageNode ProgressBarNode { get; }
+    public ImageNode ProgressBarNode { get; }
 
     /// <summary>
     ///     Not intended for public use, but it's here if you absolutely need it.
     /// </summary>
-    public IReadOnlyList<SimpleImageNode> InterruptNodes => interruptNodes;
+    public IReadOnlyList<ImageNode> InterruptNodes => interruptNodes;
 
     /// <summary>
     ///     Gets or sets whether the cast can be interrupted, playing the interrupt animation.

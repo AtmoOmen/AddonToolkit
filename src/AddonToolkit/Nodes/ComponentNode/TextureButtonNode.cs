@@ -1,6 +1,5 @@
 using System.Numerics;
 using AddonToolkit.Enums;
-using AddonToolkit.Nodes.Simplified;
 
 namespace AddonToolkit.Nodes;
 
@@ -28,7 +27,7 @@ public class TextureButtonNode : ButtonBase
     /// <summary>
     ///     Not intended for public use, but it's here if you absolutely need it.
     /// </summary>
-    public SimpleImageNode ImageNode { get; }
+    public ImageNode ImageNode { get; }
 
     /// <summary>
     ///     Gets or sets the texture path used for the image.

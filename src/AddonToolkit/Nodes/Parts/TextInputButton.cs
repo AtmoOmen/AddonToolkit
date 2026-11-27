@@ -2,7 +2,6 @@ using System.Drawing;
 using System.Numerics;
 using Dalamud.Interface;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using AddonToolkit.Nodes.Simplified;
 using AddonToolkit.Timelines;
 
 namespace AddonToolkit.Nodes;
@@ -18,7 +17,7 @@ public unsafe class TextInputButtonNode : ButtonBase
     /// </summary>
     public TextInputButtonNode()
     {
-        BackgroundNode = new SimpleNineGridNode
+        BackgroundNode = new NineGridNode
         {
             Size               = new Vector2(160.0f, 24.0f),
             LeftOffset         = 16.0f,

@@ -1,5 +1,4 @@
 using AddonToolkit.Nodes;
-using AddonToolkit.Nodes.Simplified;
 
 namespace AddonToolkit.Styles.Island;
 
@@ -10,11 +9,10 @@ public sealed class IslandTextButtonNode : TextButtonNode
     /// <param name="style">提供按钮文字样式的无人岛风格。</param>
     public IslandTextButtonNode(IslandUIStyle style)
     {
-        var texture = (SimpleNineGridNode)BackgroundNode;
-        texture.TexturePath        = "ui/uld/Mji_Window.tex";
-        texture.TextureCoordinates = new(304, 348);
-        texture.TextureSize        = new(100, 28);
-        texture.Offsets            = new(0, 0, 16, 16);
+        BackgroundNode.TexturePath        = "ui/uld/Mji_Window.tex";
+        BackgroundNode.TextureCoordinates = new(304, 348);
+        BackgroundNode.TextureSize        = new(100, 28);
+        BackgroundNode.Offsets            = new(0, 0, 16, 16);
         style.ApplyTextStyle(LabelNode, UITextRole.Button);
         Size = new(100, 32);
     }

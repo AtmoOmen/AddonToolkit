@@ -1,7 +1,6 @@
 using System.Numerics;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.Enums;
-using AddonToolkit.Nodes.Simplified;
 
 namespace AddonToolkit.Nodes.CircleButton;
 
@@ -9,7 +8,7 @@ public sealed class CircleButtonNode : ButtonBase
 {
     public CircleButtonNode()
     {
-        ImageNode = new SimpleImageNode
+        ImageNode = new ImageNode
         {
             TexturePath        = "ui/uld/CircleButtons.tex",
             TextureCoordinates = Vector2.Zero,
@@ -23,7 +22,7 @@ public sealed class CircleButtonNode : ButtonBase
         InitializeComponentEvents();
     }
 
-    public SimpleImageNode ImageNode { get; }
+    public ImageNode ImageNode { get; }
 
     public CircleButtonIcon Icon
     {

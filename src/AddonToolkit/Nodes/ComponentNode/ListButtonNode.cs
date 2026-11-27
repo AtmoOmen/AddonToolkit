@@ -1,6 +1,5 @@
 using System.Numerics;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using AddonToolkit.Nodes.Simplified;
 using AddonToolkit.Timelines;
 using Lumina.Text.ReadOnly;
 
@@ -16,7 +15,7 @@ public unsafe class ListButtonNode : ButtonBase
     /// </summary>
     public ListButtonNode()
     {
-        HoverBackgroundNode = new SimpleNineGridNode
+        HoverBackgroundNode = new NineGridNode
         {
             TexturePath        = "ui/uld/ListItemA.tex",
             TextureCoordinates = new Vector2(0.0f,  22.0f),
@@ -26,7 +25,7 @@ public unsafe class ListButtonNode : ButtonBase
         };
         HoverBackgroundNode.AttachNode(this);
 
-        SelectedBackgroundNode = new SimpleNineGridNode
+        SelectedBackgroundNode = new NineGridNode
         {
             TexturePath        = "ui/uld/ListItemA.tex",
             TextureCoordinates = new Vector2(0.0f,  0.0f),

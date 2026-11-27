@@ -2,7 +2,6 @@ using System.Numerics;
 using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.BaseTypes.ComponentNode;
-using AddonToolkit.Nodes.Simplified;
 using AddonToolkit.Timelines;
 using Lumina.Excel.Sheets;
 using Lumina.Text.ReadOnly;
@@ -22,7 +21,7 @@ public unsafe class HoldButtonNode : ComponentNode<AtkComponentHoldButton, AtkUl
     {
         SetInternalComponentType(ComponentType.HoldButton);
 
-        BackgroundNode = new SimpleNineGridNode
+        BackgroundNode = new NineGridNode
         {
             TexturePath        = "ui/uld/LongPressButtonA.tex",
             TextureCoordinates = new Vector2(0.0f,   0.0f),
@@ -33,7 +32,7 @@ public unsafe class HoldButtonNode : ComponentNode<AtkComponentHoldButton, AtkUl
         };
         BackgroundNode.AttachNode(this);
 
-        FrameNode = new SimpleNineGridNode
+        FrameNode = new NineGridNode
         {
             TexturePath        = "ui/uld/LongPressButtonA.tex",
             TextureCoordinates = new Vector2(0.0f,   72.0f),

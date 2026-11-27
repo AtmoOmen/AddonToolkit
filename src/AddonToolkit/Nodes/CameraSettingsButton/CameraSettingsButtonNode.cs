@@ -1,6 +1,5 @@
 using System.Numerics;
 using AddonToolkit.Enums;
-using AddonToolkit.Nodes.Simplified;
 
 namespace AddonToolkit.Nodes.CameraSettingsButton;
 
@@ -8,7 +7,7 @@ public sealed class CameraSettingsButtonNode : ButtonBase
 {
     public CameraSettingsButtonNode()
     {
-        ImageNode = new SimpleImageNode
+        ImageNode = new ImageNode
         {
             TexturePath        = "ui/uld/CameraSettings.tex",
             TextureCoordinates = Vector2.Zero,
@@ -22,7 +21,7 @@ public sealed class CameraSettingsButtonNode : ButtonBase
         InitializeComponentEvents();
     }
 
-    public SimpleImageNode ImageNode { get; }
+    public ImageNode ImageNode { get; }
 
     public CameraSettingsButtonIcon Icon
     {

@@ -1,14 +1,13 @@
 using System.Diagnostics;
 using FFXIVClientStructs.FFXIV.Client.System.Input;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using AddonToolkit.Nodes.Simplified;
 
 namespace AddonToolkit.Nodes;
 
 /// <summary>
 ///     Part of <see cref="ListNode{T,TU}" /> used for helping controller nav.
 /// </summary>
-public sealed unsafe class ListNavNode : SimpleComponentNode
+public sealed unsafe class ListNavNode : CustomComponentNode
 {
     private readonly Stopwatch stopwatch = Stopwatch.StartNew();
 

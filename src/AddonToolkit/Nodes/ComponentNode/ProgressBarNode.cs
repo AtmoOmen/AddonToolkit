@@ -1,5 +1,4 @@
 using System.Numerics;
-using AddonToolkit.Nodes.Simplified;
 
 namespace AddonToolkit.Nodes;
 
@@ -14,7 +13,7 @@ public class ProgressBarNode : ProgressNode
     /// </summary>
     public ProgressBarNode()
     {
-        BackgroundNode = new SimpleNineGridNode
+        BackgroundNode = new NineGridNode
         {
             TexturePath        = "ui/uld/ToDoList.tex",
             TextureCoordinates = new Vector2(108.0f, 8.0f),
@@ -24,7 +23,7 @@ public class ProgressBarNode : ProgressNode
         };
         BackgroundNode.AttachNode(this);
 
-        ForegroundNode = new SimpleNineGridNode
+        ForegroundNode = new NineGridNode
         {
             TexturePath        = "ui/uld/ToDoList.tex",
             TextureCoordinates = new Vector2(112.0f, 0.0f),

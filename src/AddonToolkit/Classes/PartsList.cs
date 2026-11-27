@@ -28,10 +28,6 @@ public unsafe class PartsList : IDisposable
         InternalPartsList->Id        = MANAGED_PARTS_LIST_ID;
     }
 
-    /// <summary>
-    ///     Gets or sets an individual part by index.
-    /// </summary>
-    /// <param name="index"></param>
     public AtkUldPart* this
     [
         int index
@@ -39,12 +35,16 @@ public unsafe class PartsList : IDisposable
     {
         get
         {
-            if (InternalPartsList is null) return null;
-            if (PartCount <= index) return null;
+            if (InternalPartsList is null ||
+                index     < 0             ||
+                PartCount <= (uint)index)
+                return null;
 
             return &InternalPartsList->Parts[index];
         }
     }
+
+    public uint Count => PartCount;
 
     private uint PartCount
     {
@@ -157,16 +157,42 @@ public unsafe class PartsList : IDisposable
         return AddPart(item);
     }
 
+    public AtkUldPart* GetOrCreate
+    (
+        int index = 0
+    )
+    {
+        if (InternalPartsList is null ||
+            index < 0)
+            return null;
+
+        var targetCount = (uint)index + 1;
+
+        if (PartCount < targetCount)
+        {
+            EnsureCapacity(targetCount);
+
+            while (PartCount < targetCount)
+                AddPart(new Part());
+        }
+
+        return &InternalPartsList->Parts[index];
+    }
+
     private void EnsureCapacity
     (
         uint capacity
     )
     {
-        if (partCapacity >= capacity) return;
+        if (partCapacity >= capacity)
+            return;
 
-        var newCapacity = partCapacity is 0 ?
-                              4U :
-                              partCapacity;
+        var newCapacity = partCapacity switch
+        {
+            0    => capacity,
+            < 4U => 4U,
+            _    => partCapacity
+        };
 
         while (newCapacity < capacity)
         {

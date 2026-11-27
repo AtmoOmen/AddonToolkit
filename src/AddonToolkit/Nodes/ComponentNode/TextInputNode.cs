@@ -8,7 +8,6 @@ using FFXIVClientStructs.FFXIV.Component.GUI;
 using InteropGenerator.Runtime;
 using AddonToolkit.BaseTypes.ComponentNode;
 using AddonToolkit.Enums;
-using AddonToolkit.Nodes.Simplified;
 using AddonToolkit.Timelines;
 using Lumina.Data.Parsing.Uld;
 using Lumina.Text.ReadOnly;
@@ -40,7 +39,7 @@ public unsafe class TextInputNode : ComponentNode<AtkComponentTextInput, AtkUldC
     {
         SetInternalComponentType(ComponentType.TextInput);
 
-        BackgroundNode = new SimpleNineGridNode
+        BackgroundNode = new NineGridNode
         {
             NodeId             = 19,
             TexturePath        = "ui/uld/TextInputA.tex",
@@ -51,7 +50,7 @@ public unsafe class TextInputNode : ComponentNode<AtkComponentTextInput, AtkUldC
         };
         BackgroundNode.AttachNode(this);
 
-        FocusBorderNode = new SimpleNineGridNode
+        FocusBorderNode = new NineGridNode
         {
             NodeId             = 18,
             TexturePath        = "ui/uld/TextInputA.tex",

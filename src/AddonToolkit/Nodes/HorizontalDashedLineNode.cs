@@ -1,9 +1,8 @@
-using AddonToolkit.Nodes.Simplified;
 using WrapMode = AddonToolkit.Enums.WrapMode;
 
 namespace AddonToolkit.Nodes;
 
-public sealed class HorizontalDashedLineNode : SimpleImageNode
+public sealed class HorizontalDashedLineNode : ImageNode
 {
     public HorizontalDashedLineNode()
     {

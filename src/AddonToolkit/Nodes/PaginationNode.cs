@@ -1,13 +1,12 @@
 using System.Numerics;
 using AddonToolkit.Enums;
-using AddonToolkit.Nodes.Simplified;
 using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using OmenTools.Extensions;
 
 namespace AddonToolkit.Nodes;
 
-public sealed class PaginationNode : SimpleComponentNode
+public sealed class PaginationNode : CustomComponentNode
 {
     public PaginationNode()
     {

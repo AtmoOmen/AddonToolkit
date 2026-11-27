@@ -1,7 +1,6 @@
 using System.Numerics;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.BaseTypes.ComponentNode;
-using AddonToolkit.Nodes.Simplified;
 using Lumina.Text.ReadOnly;
 
 namespace AddonToolkit.Nodes;
@@ -18,7 +17,7 @@ public unsafe class TextNineGridNode : ComponentNode<AtkComponentTextNineGrid, A
     {
         SetInternalComponentType(ComponentType.TextNineGrid);
 
-        BackgroundNineGrid = new SimpleNineGridNode
+        BackgroundNineGrid = new NineGridNode
         {
             TexturePath        = "ui/uld/ToolTipS.tex",
             TextureCoordinates = new Vector2(0.0f,  0.0f),

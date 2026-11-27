@@ -1,6 +1,5 @@
 using ButtonBase = AddonToolkit.Nodes.ButtonBase;
 using AddonToolkit.Nodes;
-using AddonToolkit.Nodes.Simplified;
 
 namespace AddonToolkit.Styles.Island;
 
@@ -15,7 +14,7 @@ public sealed class IslandCloseButtonNode : ButtonBase
             Size = new(40, 40)
         };
         container.AttachNode(this);
-        var decoration = new SimpleImageNode
+        var decoration = new ImageNode
         {
             TexturePath        = "ui/uld/Mji_Window.tex",
             TextureCoordinates = new(300, 106),
@@ -23,7 +22,7 @@ public sealed class IslandCloseButtonNode : ButtonBase
             Size               = new(40, 40)
         };
         decoration.AttachNode(container);
-        var glyph = new SimpleImageNode
+        var glyph = new ImageNode
         {
             TexturePath        = "ui/uld/WindowA_Button.tex",
             TextureCoordinates = new(0, 0),

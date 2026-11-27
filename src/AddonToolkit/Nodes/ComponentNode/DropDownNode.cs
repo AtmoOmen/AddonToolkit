@@ -3,7 +3,6 @@ using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.Classes;
 using AddonToolkit.Enums;
-using AddonToolkit.Nodes.Simplified;
 using AddonToolkit.Timelines;
 using Lumina.Excel.Sheets;
 using Lumina.Text.ReadOnly;
@@ -15,7 +14,7 @@ namespace AddonToolkit.Nodes;
 ///     Custom implementation of a native DropDownNode.
 /// </summary>
 /// <typeparam name="T">Data type this dropdown node is representing.</typeparam>
-public unsafe class DropDownNode<T> : SimpleComponentNode
+public unsafe class DropDownNode<T> : CustomComponentNode
 {
     private readonly ReadOnlySeString     defaultPlaceholder;
     private readonly List<ListButtonNode> popupButtons = [];
@@ -41,7 +40,7 @@ public unsafe class DropDownNode<T> : SimpleComponentNode
     {
         AddNodeFlags(NodeFlags.HasCollision, NodeFlags.RespondToMouse);
 
-        BackgroundNode = new SimpleNineGridNode
+        BackgroundNode = new NineGridNode
         {
             TexturePath        = "ui/uld/DropDownA.tex",
             TextureSize        = new Vector2(44.0f,  23.0f),
@@ -53,7 +52,7 @@ public unsafe class DropDownNode<T> : SimpleComponentNode
         };
         BackgroundNode.AttachNode(this);
 
-        CollapseArrowNode = new SimpleImageNode
+        CollapseArrowNode = new ImageNode
         {
             TexturePath        = "ui/uld/DropDownA.tex",
             TextureCoordinates = new Vector2(44.0f, 0.0f),
@@ -80,7 +79,7 @@ public unsafe class DropDownNode<T> : SimpleComponentNode
         defaultPlaceholder = IDataManager.Instance().GetExcelSheet<Addon>().GetRow(1818).Text;
         LabelNode.String   = defaultPlaceholder;
 
-        PopupContainerNode = new SimpleComponentNode
+        PopupContainerNode = new CustomComponentNode
         {
             IsVisible = false
         };
@@ -89,7 +88,7 @@ public unsafe class DropDownNode<T> : SimpleComponentNode
         PopupContainerNode.AddEvent(AtkEventType.MouseWheel,    OnMouseWheel);
         PopupContainerNode.AddEvent(AtkEventType.InputReceived, OnInputReceived);
 
-        PopupBackgroundNode = new SimpleNineGridNode
+        PopupBackgroundNode = new NineGridNode
         {
             TexturePath        = "ui/uld/ListB.tex",
             TextureCoordinates = new Vector2(0.0f,  0.0f),
@@ -306,8 +305,8 @@ public unsafe class DropDownNode<T> : SimpleComponentNode
         }
     }
 
-    private SimpleComponentNode PopupContainerNode  { get; }
-    private SimpleNineGridNode  PopupBackgroundNode { get; }
+    private CustomComponentNode PopupContainerNode  { get; }
+    private NineGridNode  PopupBackgroundNode { get; }
     private ScrollBarNode       PopupScrollbarNode  { get; }
     private FlexLayoutNode      PopupButtonListNode { get; }
 

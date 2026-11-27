@@ -2,7 +2,6 @@ using System.Numerics;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.BaseTypes.ComponentNode;
 using AddonToolkit.Enums;
-using AddonToolkit.Nodes.Simplified;
 
 namespace AddonToolkit.Nodes;
 
@@ -50,27 +49,27 @@ public unsafe class GaugeBarNode : ComponentNode<AtkComponentGaugeBar, AtkUldCom
     /// <summary>
     ///     Not intended for public use, but it's here if you absolutely need it.
     /// </summary>
-    public SimpleNineGridNode BackdropNode { get; }
+    public NineGridNode BackdropNode { get; }
 
     /// <summary>
     ///     Not intended for public use, but it's here if you absolutely need it.
     /// </summary>
-    public SimpleNineGridNode FillNode { get; }
+    public NineGridNode FillNode { get; }
 
     /// <summary>
     ///     Not intended for public use, but it's here if you absolutely need it.
     /// </summary>
-    public SimpleNineGridNode IncreaseNode { get; }
+    public NineGridNode IncreaseNode { get; }
 
     /// <summary>
     ///     Not intended for public use, but it's here if you absolutely need it.
     /// </summary>
-    public SimpleNineGridNode DecreaseNode { get; }
+    public NineGridNode DecreaseNode { get; }
 
     /// <summary>
     ///     Not intended for public use, but it's here if you absolutely need it.
     /// </summary>
-    public SimpleNineGridNode BorderNode { get; }
+    public NineGridNode BorderNode { get; }
 
     /// <summary>
     ///     Gets or sets the gauges current value.
@@ -189,7 +188,7 @@ public unsafe class GaugeBarNode : ComponentNode<AtkComponentGaugeBar, AtkUldCom
             Component->MaxFillPositionX = (short)(Width - (ushort)Component->MarginX);
     }
 
-    private SimpleNineGridNode CreateNineGridNode
+    private NineGridNode CreateNineGridNode
     (
         float positionX,
         float positionY,
@@ -202,7 +201,7 @@ public unsafe class GaugeBarNode : ComponentNode<AtkComponentGaugeBar, AtkUldCom
         float textureV
     )
     {
-        var node = new SimpleNineGridNode
+        var node = new NineGridNode
         {
             Position           = new Vector2(positionX, positionY),
             TextureCoordinates = new Vector2(0.0f,      textureV),

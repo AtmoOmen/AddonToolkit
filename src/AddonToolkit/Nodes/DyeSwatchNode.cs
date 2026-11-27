@@ -1,6 +1,5 @@
 using System.Numerics;
 using AddonToolkit.Enums;
-using AddonToolkit.Nodes.Simplified;
 using Lumina.Excel.Sheets;
 using OmenTools.Extensions;
 using OmenTools.Interop.Game.Lumina;
@@ -13,10 +12,10 @@ namespace AddonToolkit.Nodes;
 /// </summary>
 public sealed class DyeSwatchNode : LayerLayoutNode
 {
-    private readonly SimpleImageNode fillNode;
-    private readonly SimpleImageNode metallicNode;
-    private readonly SimpleImageNode frameNode;
-    private readonly SimpleImageNode selectedNode;
+    private readonly ImageNode fillNode;
+    private readonly ImageNode metallicNode;
+    private readonly ImageNode frameNode;
+    private readonly ImageNode selectedNode;
     private readonly bool            isCircle;
 
     /// <summary>

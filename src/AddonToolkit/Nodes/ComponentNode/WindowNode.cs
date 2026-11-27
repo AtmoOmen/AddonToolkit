@@ -1,7 +1,6 @@
 using System.Numerics;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.Enums;
-using AddonToolkit.Nodes.Simplified;
 using AddonToolkit.Timelines;
 using Lumina.Text.ReadOnly;
 
@@ -74,7 +73,7 @@ public unsafe class WindowNode : WindowNodeBase
         };
         BorderTextureNode.AttachNode(this);
 
-        BackgroundImageNode = new SimpleImageNode
+        BackgroundImageNode = new ImageNode
         {
             NodeId   = 9,
             WrapMode = WrapMode.Stretch,
@@ -104,7 +103,7 @@ public unsafe class WindowNode : WindowNodeBase
         };
         HeaderContainerNode.AttachNode(this);
 
-        DividingLineNode = new SimpleNineGridNode
+        DividingLineNode = new NineGridNode
         {
             NodeId             = 8,
             TexturePath        = "ui/uld/WindowA_Line.tex",
@@ -256,7 +255,7 @@ public unsafe class WindowNode : WindowNodeBase
     /// <summary>
     ///     Not intended for public use, but it's here if you absolutely need it.
     /// </summary>
-    public SimpleNineGridNode DividingLineNode { get; }
+    public NineGridNode DividingLineNode { get; }
 
     /// <summary>
     ///     Not intended for public use, but it's here if you absolutely need it.

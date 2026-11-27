@@ -1,7 +1,6 @@
 using System.Numerics;
 using AddonToolkit.Classes;
 using AddonToolkit.Enums;
-using AddonToolkit.Nodes.Simplified;
 
 namespace AddonToolkit.Nodes;
 
@@ -11,7 +10,7 @@ namespace AddonToolkit.Nodes;
 public sealed class WindowFrameNode : LayerLayoutNode
 {
     private readonly WindowBackgroundTextureNode backgroundFrame;
-    private readonly SimpleImageNode             backgroundGradient;
+    private readonly ImageNode             backgroundGradient;
     private readonly WindowBackgroundTextureNode foregroundFrame;
 
     /// <summary>
@@ -28,7 +27,7 @@ public sealed class WindowFrameNode : LayerLayoutNode
         };
         AddNode(backgroundFrame);
 
-        backgroundGradient = new SimpleImageNode
+        backgroundGradient = new ImageNode
         {
             WrapMode           = WrapMode.Stretch,
             TexturePath        = GRADIENT_TEXTURE,

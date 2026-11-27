@@ -4,7 +4,6 @@ using Dalamud.Interface;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.Classes;
 using AddonToolkit.Enums;
-using AddonToolkit.Nodes.Simplified;
 using AddonToolkit.Timelines;
 using Lumina.Text.ReadOnly;
 
@@ -20,7 +19,7 @@ public unsafe class IconExtras : ResNode
     /// </summary>
     public IconExtras()
     {
-        TimelineImageNode = new SimpleImageNode
+        TimelineImageNode = new ImageNode
         {
             NodeId         = 19,
             Size           = new Vector2(40.0f, 40.0f),

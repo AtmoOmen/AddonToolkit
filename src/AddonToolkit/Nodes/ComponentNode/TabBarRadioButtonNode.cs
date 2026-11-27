@@ -1,7 +1,6 @@
 using System.Numerics;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.BaseTypes.ComponentNode;
-using AddonToolkit.Nodes.Simplified;
 using AddonToolkit.Timelines;
 using Lumina.Data.Parsing.Uld;
 using Lumina.Text.ReadOnly;
@@ -20,7 +19,7 @@ public unsafe class TabBarRadioButtonNode : ComponentNode<AtkComponentRadioButto
     {
         SetInternalComponentType(ComponentType.RadioButton);
 
-        UnselectedNineGridNode = new SimpleNineGridNode
+        UnselectedNineGridNode = new NineGridNode
         {
             Position           = new Vector2(-2.0f, -1.0f),
             TexturePath        = "ui/uld/TabButtonA.tex",
@@ -31,7 +30,7 @@ public unsafe class TabBarRadioButtonNode : ComponentNode<AtkComponentRadioButto
         };
         UnselectedNineGridNode.AttachNode(this);
 
-        SelectedNineGridNode = new SimpleNineGridNode
+        SelectedNineGridNode = new NineGridNode
         {
             Position           = new Vector2(-2.0f, -1.0f),
             TexturePath        = "ui/uld/TabButtonA.tex",

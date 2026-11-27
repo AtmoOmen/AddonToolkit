@@ -1,6 +1,5 @@
 using AddonToolkit.Classes;
 using AddonToolkit.Enums;
-using AddonToolkit.Nodes.Simplified;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using Lumina.Text.ReadOnly;
 
@@ -16,7 +15,7 @@ public sealed class ListGroupHeaderNode : LayerLayoutNode
     /// </summary>
     public ListGroupHeaderNode()
     {
-        var background = new SimpleNineGridNode
+        var background = new NineGridNode
         {
             TexturePath        = TEXTURE_PATH,
             TextureCoordinates = new(0, 0),

@@ -1,7 +1,6 @@
 using System.Numerics;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.Nodes;
-using AddonToolkit.Nodes.Simplified;
 
 namespace AddonToolkit.Styles.Island;
 
@@ -33,7 +32,7 @@ public sealed class IslandUIStyle : UIStyle
     public override IslandCloseButtonNode CreateCloseButton() => new();
 
     /// <summary>创建高度为 12 的无人岛水平分隔线，左右端保持原始形状。</summary>
-    public override NineGridNode CreateSeparator() => new SimpleNineGridNode
+    public override NineGridNode CreateSeparator() => new NineGridNode
     {
         TexturePath        = "ui/uld/Mji_Window.tex",
         TextureCoordinates = new(220, 150),
