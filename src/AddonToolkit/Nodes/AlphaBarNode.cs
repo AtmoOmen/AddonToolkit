@@ -1,14 +1,15 @@
 using System.Numerics;
+using AddonToolkit.Classes;
+using AddonToolkit.Enums;
 using Dalamud.Interface;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using AddonToolkit.Classes;
 
 namespace AddonToolkit.Nodes;
 
 /// <summary>
 ///     A custom component node representing an alpha slider.
 /// </summary>
-public unsafe class AlphaBarNode : ResNode
+public unsafe class AlphaBarNode : LayerLayoutNode
 {
     private readonly ViewportEventListener alphaEventListener;
     private          bool                  isAlphaDragging;
@@ -18,25 +19,36 @@ public unsafe class AlphaBarNode : ResNode
     /// </summary>
     public AlphaBarNode()
     {
+        using var scope = SuspendLayout();
+
         alphaEventListener = new ViewportEventListener(AlphaSliderEvent);
 
         AlphaBarBackgroundNode = new AlphaImageNode();
-        AlphaBarBackgroundNode.AttachNode(this);
+        AddNode(AlphaBarBackgroundNode);
 
         AlphaBarGradientNode = new ImGuiImageNode
         {
             TexturePath = AddonToolkitLibrary.GetAssetPath("VerticalGradient_WhiteToAlpha.webp"),
             FitTexture  = true
         };
-        AlphaBarGradientNode.AttachNode(this);
+        AddNode(AlphaBarGradientNode);
         AlphaBarGradientNode.AddEvent(AtkEventType.MouseDown, OnAlphaBarMouseDown);
 
         AlphaBarSelectorNode = new ImGuiImageNode
         {
             TexturePath = AddonToolkitLibrary.GetAssetPath("alpha_selector.webp"),
-            FitTexture  = true
+            FitTexture  = true,
+            Height      = 10.0f
         };
-        AlphaBarSelectorNode.AttachNode(this);
+        AddNode
+        (
+            AlphaBarSelectorNode,
+            new LayoutItemOptions
+            {
+                Margin        = LayoutEdges.Horizontal(-2.0f, -2.0f),
+                VerticalAlign = LayoutAlignment.Start
+            }
+        );
         AlphaBarSelectorNode.AddEvent(AtkEventType.MouseDown, OnAlphaBarMouseDown);
     }
 
@@ -83,18 +95,6 @@ public unsafe class AlphaBarNode : ResNode
             AlphaBarGradientNode.MultiplyColorHsva = value with { A = 1.0f };
             AlphaBarSelectorNode.Y                 = Height - (Height * value.A) - 5.0f;
         }
-    }
-
-    /// <inheritdoc />
-    protected override void OnSizeChanged()
-    {
-        base.OnSizeChanged();
-
-        AlphaBarBackgroundNode.Size = Size;
-        AlphaBarGradientNode.Size   = Size;
-
-        AlphaBarSelectorNode.Size     = new Vector2(Width + 4.0f, 10.0f);
-        AlphaBarSelectorNode.Position = new Vector2(-2.0f,        0.0f);
     }
 
     /// <inheritdoc />

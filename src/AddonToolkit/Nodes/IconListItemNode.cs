@@ -12,8 +12,6 @@ namespace AddonToolkit.Nodes;
 /// <typeparam name="T">列表项表示的数据类型。</typeparam>
 public abstract class IconListItemNode<T> : ListItemWithFocusNav<T>, IListItemNode
 {
-    private readonly FlexLayoutNode layout;
-
     protected readonly IconImageNode IconNode;
     protected readonly TextNode      LabelTextNode;
     protected readonly TextNode      SubLabelTextNode;
@@ -61,7 +59,7 @@ public abstract class IconListItemNode<T> : ListItemWithFocusNav<T>, IListItemNo
             InitialNodes = [LabelTextNode, SubLabelTextNode]
         };
 
-        layout = new FlexLayoutNode
+        var layout = new FlexLayoutNode
         {
             Orientation = LayoutOrientation.Horizontal,
             CrossAlign  = LayoutAlignment.Stretch,
@@ -91,14 +89,7 @@ public abstract class IconListItemNode<T> : ListItemWithFocusNav<T>, IListItemNo
                 Width = LayoutLength.Weight(ID_RATIO)
             }
         );
-        layout.AttachNode(this);
-    }
-
-    /// <inheritdoc />
-    protected override void OnSizeChanged()
-    {
-        base.OnSizeChanged();
-        layout.Size = Size;
+        AddNode(layout);
     }
 
     #region 常量

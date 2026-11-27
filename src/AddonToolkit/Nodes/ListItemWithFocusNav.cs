@@ -1,4 +1,6 @@
 using System.Numerics;
+using AddonToolkit.Classes;
+using AddonToolkit.Enums;
 
 namespace AddonToolkit.Nodes;
 
@@ -15,11 +17,21 @@ public abstract class ListItemWithFocusNav<T> : ListItemNode<T>
     {
         NavFocusNode = new NavFocusNode
         {
+            Size         = Vector2.Zero,
             OnSelected   = OnNavSelected,
             OnHoverStart = OnNavHoverStart,
             OnHoverEnd   = OnNavHoverEnd
         };
-        NavFocusNode.AttachNode(this);
+        AddNode
+        (
+            NavFocusNode,
+            new LayoutItemOptions
+            {
+                HorizontalAlign = LayoutAlignment.Start,
+                VerticalAlign   = LayoutAlignment.Center,
+                Offset          = new Vector2(2.0f, 0.0f)
+            }
+        );
     }
 
     /// <summary>
@@ -45,15 +57,6 @@ public abstract class ListItemWithFocusNav<T> : ListItemNode<T>
     ///     Overridable function that is called when this node is no longer hovered.
     /// </summary>
     protected virtual void OnNavHoverEnd() { }
-
-    /// <inheritdoc />
-    protected override void OnSizeChanged()
-    {
-        base.OnSizeChanged();
-
-        NavFocusNode.Size     = new Vector2(0.0f, 0.0f);
-        NavFocusNode.Position = new Vector2(2.0f, Height / 2.0f);
-    }
 
     /// <inheritdoc />
     public override void ProcessNav

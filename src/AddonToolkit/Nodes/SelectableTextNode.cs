@@ -1,4 +1,5 @@
 using System.Numerics;
+using AddonToolkit.Classes;
 using Lumina.Text.ReadOnly;
 
 namespace AddonToolkit.Nodes;
@@ -14,7 +15,14 @@ public class SelectableTextNode : SelectableNode
     public SelectableTextNode()
     {
         TextNode = new TextNode();
-        TextNode.AttachNode(this);
+        AddNode
+        (
+            TextNode,
+            new LayoutItemOptions
+            {
+                Offset = new Vector2(6.0f, 0.0f)
+            }
+        );
     }
 
     /// <summary>
@@ -29,14 +37,5 @@ public class SelectableTextNode : SelectableNode
     {
         get => TextNode.String;
         set => TextNode.String = value;
-    }
-
-    /// <inheritdoc />
-    protected override void OnSizeChanged()
-    {
-        base.OnSizeChanged();
-
-        TextNode.Size     = Size;
-        TextNode.Position = new Vector2(6.0f, 0.0f);
     }
 }

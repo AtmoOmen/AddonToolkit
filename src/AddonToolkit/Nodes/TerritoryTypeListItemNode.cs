@@ -13,7 +13,6 @@ namespace AddonToolkit.Nodes;
 /// </summary>
 public class TerritoryTypeListItemNode : ListItemWithFocusNav<TerritoryType>, IListItemNode
 {
-    private readonly FlexLayoutNode  layout;
     private readonly SimpleImageNode image;
     private readonly TextNode        name;
     private readonly TextNode        description;
@@ -62,7 +61,7 @@ public class TerritoryTypeListItemNode : ListItemWithFocusNav<TerritoryType>, IL
             InitialNodes = [name, description]
         };
 
-        layout = new FlexLayoutNode
+        var layout = new FlexLayoutNode
         {
             Orientation = LayoutOrientation.Horizontal,
             CrossAlign  = LayoutAlignment.Stretch,
@@ -85,14 +84,7 @@ public class TerritoryTypeListItemNode : ListItemWithFocusNav<TerritoryType>, IL
                 Width = LayoutLength.Weight(ID_RATIO)
             }
         );
-        layout.AttachNode(this);
-    }
-
-    /// <inheritdoc />
-    protected override void OnSizeChanged()
-    {
-        base.OnSizeChanged();
-        layout.Size = Size;
+        AddNode(layout);
     }
 
     /// <inheritdoc />

@@ -10,10 +10,9 @@ namespace AddonToolkit.Nodes;
 /// </summary>
 public class WindowListItemNode : ListItemWithFocusNav<WindowListItemData>, IListItemNode
 {
-    private readonly FlexLayoutNode layout;
-    private readonly TextNode       name;
-    private readonly TextNode       title;
-    private readonly TextNode       identifier;
+    private readonly TextNode name;
+    private readonly TextNode title;
+    private readonly TextNode identifier;
 
     /// <summary>
     ///     获取窗口列表项的高度。
@@ -52,7 +51,7 @@ public class WindowListItemNode : ListItemWithFocusNav<WindowListItemData>, ILis
             InitialNodes = [name, title]
         };
 
-        layout = new FlexLayoutNode
+        var layout = new FlexLayoutNode
         {
             Orientation = LayoutOrientation.Horizontal,
             CrossAlign  = LayoutAlignment.Stretch
@@ -73,14 +72,7 @@ public class WindowListItemNode : ListItemWithFocusNav<WindowListItemData>, ILis
                 Width = LayoutLength.Weight(ID_RATIO)
             }
         );
-        layout.AttachNode(this);
-    }
-
-    /// <inheritdoc />
-    protected override void OnSizeChanged()
-    {
-        base.OnSizeChanged();
-        layout.Size = Size;
+        AddNode(layout);
     }
 
     /// <inheritdoc />

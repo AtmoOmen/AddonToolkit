@@ -1,6 +1,6 @@
 using System.Numerics;
+using AddonToolkit.Classes;
 using AddonToolkit.Enums;
-using AddonToolkit.Interfaces;
 using AddonToolkit.Nodes.Simplified;
 
 namespace AddonToolkit.Nodes;
@@ -8,7 +8,7 @@ namespace AddonToolkit.Nodes;
 /// <summary>
 ///     仅绘制窗口背景、渐变和焦点边框，不包含标题及窗口控制按钮。
 /// </summary>
-public sealed class WindowFrameNode : ResNode, ILayoutUpdatable
+public sealed class WindowFrameNode : LayerLayoutNode
 {
     private readonly WindowBackgroundTextureNode backgroundFrame;
     private readonly SimpleImageNode             backgroundGradient;
@@ -19,12 +19,14 @@ public sealed class WindowFrameNode : ResNode, ILayoutUpdatable
     /// </summary>
     public WindowFrameNode()
     {
+        using var scope = SuspendLayout();
+
         backgroundFrame = new WindowBackgroundTextureNode(false)
         {
             Offsets         = FRAME_OFFSETS,
             PartsRenderType = FRAME_RENDER_TYPE
         };
-        backgroundFrame.AttachNode(this);
+        AddNode(backgroundFrame);
 
         backgroundGradient = new SimpleImageNode
         {
@@ -33,14 +35,21 @@ public sealed class WindowFrameNode : ResNode, ILayoutUpdatable
             TextureCoordinates = GRADIENT_COORDINATES,
             TextureSize        = GRADIENT_SIZE
         };
-        backgroundGradient.AttachNode(this);
+        AddNode
+        (
+            backgroundGradient,
+            new LayoutItemOptions
+            {
+                Margin = GRADIENT_MARGIN
+            }
+        );
 
         foregroundFrame = new WindowBackgroundTextureNode(true)
         {
             Offsets         = FRAME_OFFSETS,
             PartsRenderType = FRAME_RENDER_TYPE
         };
-        foregroundFrame.AttachNode(this);
+        AddNode(foregroundFrame);
     }
 
     /// <summary>
@@ -73,32 +82,15 @@ public sealed class WindowFrameNode : ResNode, ILayoutUpdatable
     /// </summary>
     public Action? OnUnfocused { get; set; }
 
-    /// <inheritdoc />
-    public void RecalculateLayout()
-    {
-        backgroundFrame.Size        = Size;
-        foregroundFrame.Size        = Size;
-        backgroundGradient.Position = GRADIENT_POSITION;
-        backgroundGradient.Size     = Vector2.Max(Vector2.Zero, Size - GRADIENT_INSET);
-    }
-
-    /// <inheritdoc />
-    protected override void OnSizeChanged()
-    {
-        base.OnSizeChanged();
-        RecalculateLayout();
-    }
-
     #region 常量
 
     private const byte   FRAME_RENDER_TYPE = 19;
     private const string GRADIENT_TEXTURE  = "ui/uld/WindowA_Gradation.tex";
 
-    private static readonly Vector4 FRAME_OFFSETS        = new(64, 32, 32, 32);
-    private static readonly Vector2 GRADIENT_COORDINATES = new(6, 2);
-    private static readonly Vector2 GRADIENT_SIZE        = new(24, 24);
-    private static readonly Vector2 GRADIENT_POSITION    = new(4, 4);
-    private static readonly Vector2 GRADIENT_INSET       = new(8, 16);
+    private static readonly Vector4     FRAME_OFFSETS        = new(64, 32, 32, 32);
+    private static readonly Vector2     GRADIENT_COORDINATES = new(6, 2);
+    private static readonly Vector2     GRADIENT_SIZE        = new(24, 24);
+    private static readonly LayoutEdges GRADIENT_MARGIN      = new(4, 4, 4, 12);
 
     #endregion
 }

@@ -1,6 +1,6 @@
 using System.Numerics;
+using AddonToolkit.Classes;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using AddonToolkit.Enums;
 using AddonToolkit.Nodes.Simplified;
 
 namespace AddonToolkit.Nodes;
@@ -8,13 +8,15 @@ namespace AddonToolkit.Nodes;
 /// <summary>
 ///     Inheritable node that manages hovered and clicked states.
 /// </summary>
-public abstract class SelectableNode : ResNode
+public abstract class SelectableNode : LayerLayoutNode
 {
     /// <summary>
     ///     Constructs a new <see cref="SelectableNode" />
     /// </summary>
     protected SelectableNode()
     {
+        using var scope = SuspendLayout();
+
         HoveredBackgroundNode = new SimpleNineGridNode
         {
             TexturePath        = "ui/uld/ListItemA.tex",
@@ -26,7 +28,14 @@ public abstract class SelectableNode : ResNode
             RightOffset        = 1,
             IsVisible          = false
         };
-        HoveredBackgroundNode.AttachNode(this);
+        AddNode
+        (
+            HoveredBackgroundNode,
+            new LayoutItemOptions
+            {
+                Margin = -3.0f
+            }
+        );
 
         SelectedBackgroundNode = new SimpleNineGridNode
         {
@@ -39,7 +48,14 @@ public abstract class SelectableNode : ResNode
             RightOffset        = 1,
             IsVisible          = false
         };
-        SelectedBackgroundNode.AttachNode(this);
+        AddNode
+        (
+            SelectedBackgroundNode,
+            new LayoutItemOptions
+            {
+                Margin = -3.0f
+            }
+        );
 
         AddEvent
         (
@@ -147,17 +163,5 @@ public abstract class SelectableNode : ResNode
 
             OnStateChanged?.Invoke();
         }
-    }
-
-    /// <inheritdoc />
-    protected override void OnSizeChanged()
-    {
-        base.OnSizeChanged();
-
-        HoveredBackgroundNode.Size     = Size + new Vector2(6.0f, 6.0f);
-        HoveredBackgroundNode.Position = new Vector2(-3.0f, -3.0f);
-
-        SelectedBackgroundNode.Size     = Size + new Vector2(6.0f, 6.0f);
-        SelectedBackgroundNode.Position = new Vector2(-3.0f, -3.0f);
     }
 }

@@ -9,6 +9,8 @@ namespace AddonToolkit.Internal.Nodes;
 
 internal class ResizeButtonNode : SimpleComponentNode
 {
+    private readonly LayerLayoutNode layout;
+
     public readonly ImageNode SelectedImageNode;
     public readonly ImageNode UnselectedImageNode;
 
@@ -17,7 +19,6 @@ internal class ResizeButtonNode : SimpleComponentNode
         ResizeDirection direction
     )
     {
-
         UnselectedImageNode = new SimpleImageNode
         {
             TexturePath        = "ui/uld/ChatLog.tex",
@@ -31,7 +32,6 @@ internal class ResizeButtonNode : SimpleComponentNode
                                  ImageNodeFlags.FlipV :
                                  ImageNodeFlags.FlipH | ImageNodeFlags.FlipV
         };
-        UnselectedImageNode.AttachNode(this);
 
         SelectedImageNode = new SimpleImageNode
         {
@@ -46,7 +46,13 @@ internal class ResizeButtonNode : SimpleComponentNode
                                  ImageNodeFlags.FlipV :
                                  ImageNodeFlags.FlipH | ImageNodeFlags.FlipV
         };
-        SelectedImageNode.AttachNode(this);
+
+        layout = new LayerLayoutNode
+        {
+            Padding      = 2.0f,
+            InitialNodes = [UnselectedImageNode, SelectedImageNode]
+        };
+        layout.AttachNode(this);
     }
 
     public bool IsHovered
@@ -63,11 +69,6 @@ internal class ResizeButtonNode : SimpleComponentNode
     protected override void OnSizeChanged()
     {
         base.OnSizeChanged();
-
-        UnselectedImageNode.Size     = Size - new Vector2(4.0f, 4.0f);
-        UnselectedImageNode.Position = new Vector2(2.0f, 2.0f);
-
-        SelectedImageNode.Size     = Size - new Vector2(4.0f, 4.0f);
-        SelectedImageNode.Position = new Vector2(2.0f, 2.0f);
+        layout.Size = Size;
     }
 }

@@ -8,8 +8,7 @@ namespace AddonToolkit.Nodes;
 /// </summary>
 public class StringListItemNode : ListItemWithFocusNav<string>, IListItemNode
 {
-    private readonly LayerLayoutNode layout;
-    private readonly TextNode        label;
+    private readonly TextNode label;
 
     /// <summary>
     ///     获取字符串列表项的高度。
@@ -27,19 +26,7 @@ public class StringListItemNode : ListItemWithFocusNav<string>, IListItemNode
             AlignmentType = AlignmentType.Left,
             TextColorID   = 8
         };
-
-        layout = new LayerLayoutNode
-        {
-            InitialNodes = [label]
-        };
-        layout.AttachNode(this);
-    }
-
-    /// <inheritdoc />
-    protected override void OnSizeChanged()
-    {
-        base.OnSizeChanged();
-        layout.Size = Size;
+        AddNode(label);
     }
 
     /// <inheritdoc />

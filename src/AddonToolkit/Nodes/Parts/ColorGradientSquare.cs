@@ -1,4 +1,5 @@
 using System.Numerics;
+using AddonToolkit.Classes;
 using Dalamud.Interface;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 
@@ -8,19 +9,21 @@ namespace AddonToolkit.Nodes;
 ///     Square texture node representing a triple color gradient for use in <see cref="Addons.ColorPickerAddon" />.
 ///     Not intended for external use.
 /// </summary>
-public class ColorGradientSquare : ResNode
+public class ColorGradientSquare : LayerLayoutNode
 {
     /// <summary>
     ///     Constructs a new <see cref="ColorGradientSquare" />
     /// </summary>
     public ColorGradientSquare()
     {
+        using var scope = SuspendLayout();
+
         WhiteGradientNode = new ImGuiImageNode
         {
             TexturePath = AddonToolkitLibrary.GetAssetPath("HorizontalGradient_WhiteToAlpha.webp"),
             FitTexture  = true
         };
-        WhiteGradientNode.AttachNode(this);
+        AddNode(WhiteGradientNode);
 
         ColorGradientNode = new ImGuiImageNode
         {
@@ -28,21 +31,30 @@ public class ColorGradientSquare : ResNode
             FitTexture     = true,
             ImageNodeFlags = ImageNodeFlags.FlipH
         };
-        ColorGradientNode.AttachNode(this);
+        AddNode(ColorGradientNode);
 
         BlackGradientNode = new ImGuiImageNode
         {
             TexturePath = AddonToolkitLibrary.GetAssetPath("VerticalGradient_AlphaToBlack.webp"),
             FitTexture  = true
         };
-        BlackGradientNode.AttachNode(this);
+        AddNode(BlackGradientNode);
 
         ColorDotNode = new ImGuiImageNode
         {
             TexturePath = AddonToolkitLibrary.GetAssetPath("color_select_dot.webp"),
-            FitTexture  = true
+            FitTexture  = true,
+            Size        = new Vector2(16.0f, 16.0f),
+            Origin      = new Vector2(8.0f,  8.0f)
         };
-        ColorDotNode.AttachNode(this);
+        AddNode
+        (
+            ColorDotNode,
+            new LayoutItemOptions
+            {
+                IgnoreLayout = true
+            }
+        );
     }
 
     /// <summary>
@@ -88,14 +100,7 @@ public class ColorGradientSquare : ResNode
     {
         base.OnSizeChanged();
 
-        WhiteGradientNode.Size = Size;
-        ColorGradientNode.Size = Size;
-        BlackGradientNode.Size = Size;
-
-        Origin = Size / 2.0f;
-
-        ColorDotNode.Size     = new Vector2(16.0f, 16.0f);
-        ColorDotNode.Origin   = ColorDotNode.Size / 2.0f;
+        Origin                = Size / 2.0f;
         ColorDotNode.Position = new Vector2(Width, 0.0f) - ColorDotNode.Origin;
     }
 }

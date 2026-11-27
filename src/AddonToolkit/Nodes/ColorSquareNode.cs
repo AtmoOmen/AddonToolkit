@@ -1,4 +1,5 @@
 using System.Numerics;
+using AddonToolkit.Classes;
 using Dalamud.Interface;
 using AddonToolkit.Enums;
 
@@ -7,31 +8,54 @@ namespace AddonToolkit.Nodes;
 /// <summary>
 ///     Square Image Node with Alpha background texture to represent a color.
 /// </summary>
-public class ColorSquareNode : ResNode
+public class ColorSquareNode : LayerLayoutNode
 {
     /// <summary>
     ///     Constructs a <see cref="ColorSquareNode" /> instance.
     /// </summary>
     public ColorSquareNode()
     {
+        using var scope = SuspendLayout();
+
         SelectedColorPreviewBorderNode = new ColorImageNode
         {
             Color = KnownColor.White.Vector()
         };
-        SelectedColorPreviewBorderNode.AttachNode(this);
+        AddNode
+        (
+            SelectedColorPreviewBorderNode,
+            new LayoutItemOptions
+            {
+                Margin = 2.0f
+            }
+        );
 
         AlphaLayerPreviewNode = new ImGuiImageNode
         {
             TexturePath = AddonToolkitLibrary.GetAssetPath("alpha_background.webp"),
             WrapMode    = WrapMode.Tile
         };
-        AlphaLayerPreviewNode.AttachNode(this);
+        AddNode
+        (
+            AlphaLayerPreviewNode,
+            new LayoutItemOptions
+            {
+                Margin = 3.0f
+            }
+        );
 
         SelectedColorPreviewNode = new ColorImageNode
         {
             Color = new Vector4(1.0f, 0.0f, 0.0f, 1.0f)
         };
-        SelectedColorPreviewNode.AttachNode(this);
+        AddNode
+        (
+            SelectedColorPreviewNode,
+            new LayoutItemOptions
+            {
+                Margin = 3.0f
+            }
+        );
     }
 
     /// <summary>
@@ -68,20 +92,5 @@ public class ColorSquareNode : ResNode
     {
         get => SelectedColorPreviewNode.ColorHsva;
         set => SelectedColorPreviewNode.ColorHsva = value;
-    }
-
-    /// <inheritdoc />
-    protected override void OnSizeChanged()
-    {
-        base.OnSizeChanged();
-
-        SelectedColorPreviewBorderNode.Size     = new Vector2(Height - 4.0f, Width - 4.0f);
-        SelectedColorPreviewBorderNode.Position = new Vector2(2.0f,          2.0f);
-
-        AlphaLayerPreviewNode.Size     = new Vector2(Height - 6.0f, Width - 6.0f);
-        AlphaLayerPreviewNode.Position = new Vector2(3.0f,          3.0f);
-
-        SelectedColorPreviewNode.Size     = new Vector2(Height - 6.0f, Width - 6.0f);
-        SelectedColorPreviewNode.Position = new Vector2(3.0f,          3.0f);
     }
 }

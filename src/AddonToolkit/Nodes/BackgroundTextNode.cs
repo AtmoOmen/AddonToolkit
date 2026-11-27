@@ -1,4 +1,5 @@
 using System.Numerics;
+using AddonToolkit.Classes;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.Nodes.Simplified;
 using Lumina.Text.ReadOnly;
@@ -10,13 +11,15 @@ namespace AddonToolkit.Nodes;
 ///     Only supports centered text.
 ///     Represents a text node with a background texture to make the text more readable.
 /// </summary>
-public class BackgroundTextNode : ResNode
+public class BackgroundTextNode : LayerLayoutNode
 {
     /// <summary>
     ///     Creates a new instance of <see cref="BackgroundTextNode" />
     /// </summary>
     public BackgroundTextNode()
     {
+        using var scope = SuspendLayout();
+
         BackgroundTextureNode = new SimpleNineGridNode
         {
             TexturePath        = "ui/uld/ToolTipS.tex",
@@ -27,7 +30,7 @@ public class BackgroundTextNode : ResNode
             LeftOffset         = 15,
             RightOffset        = 15
         };
-        BackgroundTextureNode.AttachNode(this);
+        AddNode(BackgroundTextureNode);
 
         TextNode = new TextNode
         {
@@ -37,7 +40,14 @@ public class BackgroundTextNode : ResNode
             FontSize           = 23,
             FontType           = FontType.TrumpGothic
         };
-        TextNode.AttachNode(this);
+        AddNode
+        (
+            TextNode,
+            new LayoutItemOptions
+            {
+                Margin = LayoutEdges.Horizontal(10.0f, 10.0f)
+            }
+        );
     }
 
     /// <summary>
@@ -148,17 +158,6 @@ public class BackgroundTextNode : ResNode
     ///     Gets or sets whether the node will be resized to fit the string when using <see cref="String" />.
     /// </summary>
     public bool FitToString { get; set; }
-
-    /// <inheritdoc />
-    protected override void OnSizeChanged()
-    {
-        base.OnSizeChanged();
-
-        BackgroundTextureNode.Size = Size;
-
-        TextNode.Size     = Size - new Vector2(20.0f, 0.0f);
-        TextNode.Position = new Vector2(10.0f, 0.0f);
-    }
 
     private void TryResizeForContents()
     {

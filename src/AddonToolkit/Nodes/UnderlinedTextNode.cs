@@ -1,4 +1,5 @@
-using System.Numerics;
+using AddonToolkit.Classes;
+using AddonToolkit.Enums;
 using Lumina.Text.ReadOnly;
 
 namespace AddonToolkit.Nodes;
@@ -6,21 +7,39 @@ namespace AddonToolkit.Nodes;
 /// <summary>
 ///     A <see cref="TextNode" /> with a <see cref="HorizontalLineNode" /> underneath it for stylish texting.
 /// </summary>
-public class UnderlinedTextNode : ResNode
+public class UnderlinedTextNode : LayerLayoutNode
 {
     /// <summary>
     ///     Constructs a new <see cref="UnderlinedTextNode" />
     /// </summary>
     public UnderlinedTextNode()
     {
+        using var scope = SuspendLayout();
+
         LabelTextNode = new CategoryTextNode();
-        LabelTextNode.AttachNode(this);
+        AddNode
+        (
+            LabelTextNode,
+            new LayoutItemOptions
+            {
+                Margin = LayoutEdges.FromBottom(4.0f)
+            }
+        );
 
         LineNode = new HorizontalLineNode
         {
             Height = 4.0f
         };
-        LineNode.AttachNode(this);
+        AddNode
+        (
+            LineNode,
+            new LayoutItemOptions
+            {
+                HorizontalAlign = LayoutAlignment.Start,
+                VerticalAlign   = LayoutAlignment.End,
+                Margin          = LayoutEdges.FromBottom(4.0f)
+            }
+        );
     }
 
     /// <summary>
@@ -50,11 +69,6 @@ public class UnderlinedTextNode : ResNode
     protected override void OnSizeChanged()
     {
         base.OnSizeChanged();
-
-        LabelTextNode.Size     = new Vector2(Width, Height - 4.0f);
-        LabelTextNode.Position = new Vector2(0.0f,  0.0f);
-
-        LineNode.Position = new Vector2(0.0f, LabelTextNode.Bounds.Bottom - 4.0f);
         RecalculateLineSize();
     }
 

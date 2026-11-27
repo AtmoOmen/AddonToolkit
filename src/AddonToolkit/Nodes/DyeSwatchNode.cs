@@ -11,7 +11,7 @@ namespace AddonToolkit.Nodes;
 ///     使用游戏原生 <c>ui/uld/ListColorChooser.tex</c> 纹理绘制的染剂色块节点，
 ///     支持方形与圆形样式、金属斜向高光、选中发光边框以及彩虹色轮显示。
 /// </summary>
-public sealed class DyeSwatchNode : ResNode
+public sealed class DyeSwatchNode : LayerLayoutNode
 {
     private readonly SimpleImageNode fillNode;
     private readonly SimpleImageNode metallicNode;
@@ -50,7 +50,6 @@ public sealed class DyeSwatchNode : ResNode
             TextureSize        = partSize,
             WrapMode           = WrapMode.Stretch
         };
-        fillNode.AttachNode(this);
 
         metallicNode = new()
         {
@@ -61,7 +60,6 @@ public sealed class DyeSwatchNode : ResNode
             Alpha              = METALLIC_ALPHA,
             IsVisible          = false
         };
-        metallicNode.AttachNode(this);
 
         frameNode = new()
         {
@@ -70,7 +68,6 @@ public sealed class DyeSwatchNode : ResNode
             TextureSize        = partSize,
             WrapMode           = WrapMode.Stretch
         };
-        frameNode.AttachNode(this);
 
         selectedNode = new()
         {
@@ -80,7 +77,8 @@ public sealed class DyeSwatchNode : ResNode
             WrapMode           = WrapMode.Stretch,
             IsVisible          = false
         };
-        selectedNode.AttachNode(this);
+
+        AddNodes([fillNode, metallicNode, frameNode, selectedNode]);
     }
 
     /// <summary>
@@ -167,17 +165,6 @@ public sealed class DyeSwatchNode : ResNode
 
         SetStain(stain);
         return true;
-    }
-
-    /// <inheritdoc />
-    protected override void OnSizeChanged()
-    {
-        base.OnSizeChanged();
-
-        fillNode.Size     = Size;
-        metallicNode.Size = Size;
-        frameNode.Size    = Size;
-        selectedNode.Size = Size;
     }
 
     #region 常量

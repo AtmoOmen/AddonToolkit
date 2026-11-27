@@ -1,11 +1,13 @@
 using System.Numerics;
+using AddonToolkit.Classes;
+using AddonToolkit.Enums;
 
 namespace AddonToolkit.Nodes;
 
 /// <summary>
 ///     带游戏原生立体边框的左右双色拼合对比色块节点，适用于相近色、染色前后或双色搭配的直观对比展示。
 /// </summary>
-public sealed class SplitColorSwatchNode : ResNode
+public sealed class SplitColorSwatchNode : LayerLayoutNode
 {
     private readonly ColorImageNode leftColorNode;
     private readonly ColorImageNode rightColorNode;
@@ -16,18 +18,34 @@ public sealed class SplitColorSwatchNode : ResNode
     /// </summary>
     public SplitColorSwatchNode()
     {
-        leftColorNode = new();
-        leftColorNode.AttachNode(this);
+        using var scope = SuspendLayout();
 
+        leftColorNode  = new();
         rightColorNode = new();
-        rightColorNode.AttachNode(this);
+
+        var colorRow = new FlexLayoutNode
+        {
+            Orientation = LayoutOrientation.Horizontal,
+            CrossAlign  = LayoutAlignment.Stretch
+        };
+        colorRow.AddNode(leftColorNode,  LayoutItemOptions.FillWidth);
+        colorRow.AddNode(rightColorNode, LayoutItemOptions.FillWidth);
+
+        AddNode
+        (
+            colorRow,
+            new LayoutItemOptions
+            {
+                Margin = BORDER_INSET
+            }
+        );
 
         frameNode = new()
         {
             Offsets = new(FRAME_OFFSET)
         };
         frameNode.AddPart(TEXTURE_PATH, new(45f, 53f), new(30f, 30f));
-        frameNode.AttachNode(this);
+        AddNode(frameNode);
     }
 
     /// <summary>
@@ -53,16 +71,7 @@ public sealed class SplitColorSwatchNode : ResNode
     {
         base.OnSizeChanged();
 
-        var innerWidth  = MathF.Max(2f, Width  - (BORDER_INSET * 2f));
-        var innerHeight = MathF.Max(2f, Height - (BORDER_INSET * 2f));
-        var halfWidth   = innerWidth * 0.5f;
-
-        leftColorNode.Position  = new(BORDER_INSET, BORDER_INSET);
-        leftColorNode.Size      = new(halfWidth, innerHeight);
-        rightColorNode.Position = new(BORDER_INSET + halfWidth, BORDER_INSET);
-        rightColorNode.Size     = new(innerWidth   - halfWidth, innerHeight);
-        frameNode.Size          = Size;
-        frameNode.Offsets       = new(MathF.Min(FRAME_OFFSET, MathF.Floor(MathF.Min(Width, Height) * 0.5f)));
+        frameNode.Offsets = new(MathF.Min(FRAME_OFFSET, MathF.Floor(MathF.Min(Width, Height) * 0.5f)));
     }
 
     #region 常量

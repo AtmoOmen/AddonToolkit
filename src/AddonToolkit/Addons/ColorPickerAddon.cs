@@ -1,8 +1,10 @@
 using System.Numerics;
+using AddonToolkit.BaseTypes;
+using AddonToolkit.Classes;
+using AddonToolkit.Enums;
+using AddonToolkit.Nodes;
 using Dalamud.Interface;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using AddonToolkit.BaseTypes;
-using AddonToolkit.Nodes;
 using Lumina.Data.Parsing.Uld;
 
 namespace AddonToolkit.Addons;
@@ -96,58 +98,93 @@ public class ColorPickerAddon : NativeAddon
         initialHsva = InitialHsvaColor;
         initialRgba = ColorHelpers.HsvToRgb(initialHsva);
 
-        ColorPicker = new ColorPickerNode
+        var rootLayer = new LayerLayoutNode
         {
             Position = ContentStartPosition,
             Size     = ContentSize
         };
-        ColorPicker.AttachNode(this);
 
-        ColorPicker.ColorPreviewed     += hsva => OnHsvaColorPreviewed?.Invoke(hsva);
-        ColorPicker.RgbaColorPreviewed += rgba => OnColorPreviewed?.Invoke(rgba);
-
-        ColorPicker.SetColor(initialRgba);
-
-        HorizontalLine = new HorizontalLineNode
+        using (rootLayer.SuspendLayout())
         {
-            Position = ContentStartPosition + new Vector2(2.0f, ContentSize.Y - 40.0f),
-            Size     = new Vector2(ContentSize.X - 4.0f, 2.0f)
-        };
-        HorizontalLine.AttachNode(this);
+            ColorPicker = new ColorPickerNode();
+            rootLayer.AddNode(ColorPicker);
 
-        ConfirmButton = new TextButtonNode
-        {
-            Position  = ContentStartPosition + new Vector2(0.0f, ContentSize.Y - 24.0f),
-            Size      = new Vector2(100.0f, 24.0f),
-            TextId    = 572, // "Confirm"
-            SheetType = NodeData.SheetType.Addon,
-            OnClick   = OnConfirmClicked
-        };
-        ConfirmButton.AttachNode(this);
+            ColorPicker.ColorPreviewed     += hsva => OnHsvaColorPreviewed?.Invoke(hsva);
+            ColorPicker.RgbaColorPreviewed += rgba => OnColorPreviewed?.Invoke(rgba);
 
-        if (DefaultHsvaColor is { } defaultColor)
-        {
-            DefaultColorPreview = new ColorSquareTextButtonNode
+            ColorPicker.SetColor(initialRgba);
+
+            HorizontalLine = new HorizontalLineNode
             {
-                Size             = new Vector2(100.0f, 24.0f),
-                Position         = ContentStartPosition + new Vector2((ContentSize.X / 2.0f) - 50.0f, ContentSize.Y - 24.0f),
-                TextId           = 1311, // "Default"
-                SheetType        = NodeData.SheetType.Addon,
-                OnClick          = OnDefaultClicked,
-                DefaultHsvaColor = defaultColor
+                Height = 2.0f
             };
-            DefaultColorPreview.AttachNode(this);
+            rootLayer.AddNode
+            (
+                HorizontalLine,
+                new LayoutItemOptions
+                {
+                    Margin        = new LayoutEdges(2.0f, 0.0f, 2.0f, 38.0f),
+                    VerticalAlign = LayoutAlignment.End
+                }
+            );
+
+            ConfirmButton = new TextButtonNode
+            {
+                Size      = new Vector2(100.0f, 24.0f),
+                TextId    = 572,
+                SheetType = NodeData.SheetType.Addon,
+                OnClick   = OnConfirmClicked
+            };
+            rootLayer.AddNode
+            (
+                ConfirmButton,
+                new LayoutItemOptions
+                {
+                    HorizontalAlign = LayoutAlignment.Start,
+                    VerticalAlign   = LayoutAlignment.End
+                }
+            );
+
+            if (DefaultHsvaColor is { } defaultColor)
+            {
+                DefaultColorPreview = new ColorSquareTextButtonNode
+                {
+                    Size             = new Vector2(100.0f, 24.0f),
+                    TextId           = 1311,
+                    SheetType        = NodeData.SheetType.Addon,
+                    OnClick          = OnDefaultClicked,
+                    DefaultHsvaColor = defaultColor
+                };
+                rootLayer.AddNode
+                (
+                    DefaultColorPreview,
+                    new LayoutItemOptions
+                    {
+                        HorizontalAlign = LayoutAlignment.Center,
+                        VerticalAlign   = LayoutAlignment.End
+                    }
+                );
+            }
+
+            CancelButton = new TextButtonNode
+            {
+                Size      = new Vector2(100.0f, 24.0f),
+                TextId    = 2,
+                SheetType = NodeData.SheetType.Addon,
+                OnClick   = OnCancelClicked
+            };
+            rootLayer.AddNode
+            (
+                CancelButton,
+                new LayoutItemOptions
+                {
+                    HorizontalAlign = LayoutAlignment.End,
+                    VerticalAlign   = LayoutAlignment.End
+                }
+            );
         }
 
-        CancelButton = new TextButtonNode
-        {
-            Position  = ContentStartPosition + new Vector2(ContentSize.X - 100.0f, ContentSize.Y - 24.0f),
-            Size      = new Vector2(100.0f, 24.0f),
-            TextId    = 2, // "Cancel"
-            SheetType = NodeData.SheetType.Addon,
-            OnClick   = OnCancelClicked
-        };
-        CancelButton.AttachNode(this);
+        rootLayer.AttachNode(this);
     }
 
     /// <inheritdoc />
