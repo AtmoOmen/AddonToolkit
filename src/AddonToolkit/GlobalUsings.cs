@@ -17,4 +17,5 @@ global using static OmenTools.Extensions.AtkUnitBaseExtension;
 global using static OmenTools.Extensions.HotbarSlotExtension;
 global using static OmenTools.Extensions.RaptureAtkModuleExtension;
 global using static OmenTools.Extensions.CommonExtension;
+global using static OmenTools.Extensions.SeStringBuilderExtension;
 global using OmenTools.Dalamud;

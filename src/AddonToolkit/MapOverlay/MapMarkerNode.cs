@@ -1,12 +1,12 @@
 using System.Numerics;
 using Dalamud.Interface.Textures.TextureWraps;
 using Dalamud.Plugin.Services;
-using Dalamud.Utility;
 using FFXIVClientStructs.FFXIV.Client.UI.Agent;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using FFXIVClientStructs.Interop;
 using AddonToolkit.Nodes;
 using Lumina.Excel.Sheets;
+using Lumina.Text;
 using Lumina.Text.ReadOnly;
 using Action = System.Action;
 
@@ -373,9 +373,9 @@ public unsafe class MapMarkerNode : ResNode
     {
         if (ParentAddon is null || textTooltip.IsEmpty) return;
 
-        using var stringBuilder = new RentedSeStringBuilder();
-        using var stringBuffer  = new RentedAtkValues(1);
-        stringBuffer[0].SetManagedString(stringBuilder.Builder.Append($"{textTooltip}").GetViewAsSpan());
+        using var _            = SeStringBuilder.Rent(out var builder);
+        using var stringBuffer = new RentedAtkValues(1);
+        stringBuffer[0].SetManagedString(builder.Append($"{textTooltip}").GetViewAsSpan());
 
         var tooltipArgs = new AtkTooltipManager.AtkTooltipArgs
         {

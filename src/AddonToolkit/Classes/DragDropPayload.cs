@@ -1,5 +1,5 @@
-using Dalamud.Utility;
 using FFXIVClientStructs.FFXIV.Component.GUI;
+using Lumina.Text;
 using Lumina.Text.ReadOnly;
 
 namespace AddonToolkit.Classes;
@@ -118,10 +118,10 @@ public unsafe class DragDropPayload : ICloneable
                 payloadContainer->Text.Clear();
             else
             {
-                using var rentedBuilder = new RentedSeStringBuilder();
+                using var _ = SeStringBuilder.Rent(out var builder);
 
-                var stringBuilder = rentedBuilder.Append(Text);
-                payloadContainer->Text.SetString(stringBuilder.GetViewAsSpan());
+                builder.Append(Text);
+                payloadContainer->Text.SetString(builder.GetViewAsSpan());
             }
         }
     }

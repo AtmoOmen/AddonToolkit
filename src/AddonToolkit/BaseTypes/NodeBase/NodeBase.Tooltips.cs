@@ -1,8 +1,8 @@
-using Dalamud.Utility;
 using FFXIVClientStructs.FFXIV.Client.Enums;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using FFXIVClientStructs.Interop;
 using AddonToolkit.Classes;
+using Lumina.Text;
 using Lumina.Text.ReadOnly;
 
 namespace AddonToolkit.BaseTypes;
@@ -148,10 +148,10 @@ public unsafe partial class NodeBase
         if (ParentAddon is null) return; // Shouldn't be possible
         if (tooltipType is AtkTooltipType.None) return;
 
-        using var stringBuilder = new RentedSeStringBuilder();
-        using var stringBuffer  = new RentedAtkValues(1);
+        using var _            = SeStringBuilder.Rent(out var builder);
+        using var stringBuffer = new RentedAtkValues(1);
         if (!TextTooltip.IsEmpty)
-            stringBuffer[0].SetManagedString(stringBuilder.Append(TextTooltip).GetViewAsSpan());
+            stringBuffer[0].SetManagedString(builder.Append(TextTooltip).GetViewAsSpan());
 
         var tooltipArgs = new AtkTooltipManager.AtkTooltipArgs();
 

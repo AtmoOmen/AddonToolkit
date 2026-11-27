@@ -1,8 +1,8 @@
 using System.Numerics;
-using Dalamud.Utility;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.BaseTypes;
 using Lumina.Data.Parsing.Uld;
+using Lumina.Text;
 using Lumina.Text.ReadOnly;
 
 namespace AddonToolkit.Nodes;
@@ -250,7 +250,7 @@ public unsafe partial class TextNode : NodeBase<AtkTextNode>
         bool             considerScale = true
     )
     {
-        using var builder = new RentedSeStringBuilder();
+        using var _ = SeStringBuilder.Rent(out var builder);
 
         ushort sizeX = 0;
         ushort sizeY = 0;
@@ -285,7 +285,7 @@ public unsafe partial class TextNode : NodeBase<AtkTextNode>
         else if (!currentText.SequenceEqual(renderedText))
             originalString = new ReadOnlySeString(currentText.ToArray());
 
-        using var builder = new RentedSeStringBuilder();
+        using var _ = SeStringBuilder.Rent(out var builder);
         Node->SetText(builder.Append(originalString).GetViewAsSpan());
 
         currentText = Node->GetText().AsSpan();

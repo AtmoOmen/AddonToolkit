@@ -2,8 +2,8 @@ using System.Numerics;
 using AddonToolkit.BaseTypes;
 using AddonToolkit.Enums;
 using Dalamud.Plugin.Services;
-using Dalamud.Utility;
 using FFXIVClientStructs.FFXIV.Component.GUI;
+using Lumina.Text;
 using Lumina.Text.Payloads;
 using Lumina.Text.ReadOnly;
 
@@ -98,18 +98,15 @@ public unsafe class CounterNode : PartsNodeBase<AtkCounterNode>
     private static ReadOnlySeString ParseString
     (
         ReadOnlySeString value
-    )
-    {
-        using var builder = new RentedSeStringBuilder();
-        return builder.Append(value).GetViewAsSpan();
-    }
+    ) =>
+        SeStringBuilder.Build(value, static (builder, text) => builder.Append(text));
 
     private static ReadOnlySeString ParseNumber
     (
         int value
     )
     {
-        using var rentedBuilder   = new RentedSeStringBuilder();
+        using var _               = SeStringBuilder.Rent(out var builder);
         var       evaluatedString = ISeStringEvaluator.Instance().EvaluateFromAddon(18, [value]);
 
         foreach (var payload in evaluatedString)
@@ -117,15 +114,15 @@ public unsafe class CounterNode : PartsNodeBase<AtkCounterNode>
             switch (payload.Type)
             {
                 case ReadOnlySePayloadType.Macro when payload.MacroCode is MacroCode.NonBreakingSpace:
-                    rentedBuilder.Append(' ');
+                    builder.Append(' ');
                     break;
 
                 default:
-                    rentedBuilder.Append(payload);
+                    builder.Append(payload);
                     break;
             }
         }
 
-        return rentedBuilder.GetViewAsSpan();
+        return builder.GetViewAsSpan();
     }
 }
