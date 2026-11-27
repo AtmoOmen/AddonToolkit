@@ -1,0 +1,8 @@
+<Solution>
+  <Project Path="AddonToolkit/AddonToolkit.csproj">
+    <BuildType Solution="Release|*" Project="?" />
+    <Platform Solution="Debug|*" Project="x64" />
+    <Platform Solution="Release|*" Project="?" />
+    <Build Solution="Release|*" Project="false" />
+  </Project>
+</Solution>
