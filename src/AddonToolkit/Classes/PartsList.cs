@@ -127,6 +127,32 @@ public unsafe class PartsList : IDisposable
             InternalPartsList->Parts[index].ClearThemeBinding();
     }
 
+    public void Clear()
+    {
+        if (isDisposed ||
+            InternalPartsList == null)
+            return;
+
+        ClearThemeBindings();
+
+        for (var index = 0; index < PartCount; index++)
+        {
+            ref var part = ref InternalPartsList->Parts[index];
+
+            if (part.UldAsset is not null)
+            {
+                part.UldAsset->AtkTexture.ReleaseTexture();
+                part.UldAsset->AtkTexture.KernelTexture = null;
+                part.UldAsset->AtkTexture.TextureType   = 0;
+            }
+
+            IMemorySpace.Free(part.UldAsset);
+            part.UldAsset = null;
+        }
+
+        PartCount = 0;
+    }
+
     /// <summary>
     ///     Add multiple parts to this PartsList.
     /// </summary>

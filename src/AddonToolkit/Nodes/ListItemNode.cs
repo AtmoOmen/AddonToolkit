@@ -1,6 +1,7 @@
 using System.Numerics;
 using AddonToolkit.Classes;
 using AddonToolkit.Enums;
+using AddonToolkit.Styles;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 
 namespace AddonToolkit.Nodes;
@@ -17,14 +18,7 @@ public abstract class ListItemNode<T> : LayerLayoutNode
 
         HoveredBackgroundNode = new NineGridNode
         {
-            TexturePath        = LIST_ITEM_TEXTURE,
-            TextureCoordinates = new Vector2(0.0f,  22.0f),
-            TextureSize        = new Vector2(64.0f, 22.0f),
-            TopOffset          = 6.0f,
-            BottomOffset       = 6.0f,
-            LeftOffset         = 16.0f,
-            RightOffset        = 1.0f,
-            IsVisible          = false
+            IsVisible = false
         };
         AddNode
         (
@@ -37,14 +31,7 @@ public abstract class ListItemNode<T> : LayerLayoutNode
 
         SelectedBackgroundNode = new NineGridNode
         {
-            TexturePath        = LIST_ITEM_TEXTURE,
-            TextureCoordinates = Vector2.Zero,
-            TextureSize        = new Vector2(64.0f, 22.0f),
-            TopOffset          = 6.0f,
-            BottomOffset       = 6.0f,
-            LeftOffset         = 16.0f,
-            RightOffset        = 1.0f,
-            IsVisible          = false
+            IsVisible = false
         };
         AddNode
         (
@@ -54,6 +41,8 @@ public abstract class ListItemNode<T> : LayerLayoutNode
                 Margin = -3.0f
             }
         );
+
+        ApplyStyle(ResolvedStyle);
 
         if (enableFocusNav)
         {
@@ -249,9 +238,16 @@ public abstract class ListItemNode<T> : LayerLayoutNode
         RemoveDrawFlags(DrawFlags.ClickableCursor);
     }
 
-    #region 常量
+    protected override void OnStyleChanged(UIStyle style)
+    {
+        base.OnStyleChanged(style);
+        ApplyStyle(style);
+    }
 
-    private const string LIST_ITEM_TEXTURE = "ui/uld/ListItemA.tex";
-
-    #endregion
+    private void ApplyStyle(UIStyle style)
+    {
+        var spec = style.ListItem;
+        spec.HoveredBackground.ApplyTo(HoveredBackgroundNode);
+        spec.SelectedBackground.ApplyTo(SelectedBackgroundNode);
+    }
 }

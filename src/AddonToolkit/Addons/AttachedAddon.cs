@@ -5,11 +5,7 @@ using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.System.Input;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.BaseTypes;
-using AddonToolkit.Enums;
-using AddonToolkit.Internal.Parts;
-using AddonToolkit.Nodes;
 using OmenTools.Extensions;
-using AddonToolkit.Styles;
 
 namespace AddonToolkit.Addons;
 
@@ -44,24 +40,6 @@ public abstract class AttachedAddon : NativeAddon
     protected virtual bool AutoOpenAddon =>
         true;
 
-    /// <summary>附加面板的界面风格；指定后使用无标题栏的风格窗口，内容边距由风格与 ContentPadding 共同决定。</summary>
-    public UIStyle? Style
-    {
-        get;
-        init
-        {
-            field = value;
-            if (value is null)
-                return;
-
-            HasWindowNode    = true;
-            CreateWindowNode = () => value.CreateWindow(false);
-        }
-    }
-
-    protected virtual bool HasBackground =>
-        Style is null;
-
     protected virtual bool CloseOnEsc =>
         false;
 
@@ -79,19 +57,33 @@ public abstract class AttachedAddon : NativeAddon
     /// </summary>
     public bool IsRequestedOpen { get; private set; }
 
-    public override Vector2 ContentStartPosition =>
-        Style is { } style ?
-            new Vector2(style.ContentInsets.X, style.ContentInsets.Y) + ContentPadding :
-            new Vector2(4f,                    4f)                    + ContentPadding;
+    public override Vector2 ContentStartPosition
+    {
+        get
+        {
+            if (WindowNode is not null)
+                return WindowNode.ContentStartPosition + ContentPadding;
 
-    public override Vector2 ContentSize =>
-        Style is { } style ?
-            Vector2.Max
+            var insets = Style.WindowMetrics.ContentInsets;
+            return new Vector2(insets.X, insets.Y) + ContentPadding;
+        }
+    }
+
+    public override Vector2 ContentSize
+    {
+        get
+        {
+            if (WindowNode is not null)
+                return Vector2.Max(Vector2.Zero, WindowNode.ContentSize - (ContentPadding * 2.0f));
+
+            var insets = Style.WindowMetrics.ContentInsets;
+            return Vector2.Max
             (
                 Vector2.Zero,
-                Size - new Vector2(style.ContentInsets.X + style.ContentInsets.Z, style.ContentInsets.Y + style.ContentInsets.W) - (ContentPadding * 2f)
-            ) :
-            Size - new Vector2(8f, 16f) - (ContentPadding * 2f);
+                Size - new Vector2(insets.X + insets.Z, insets.Y + insets.W) - (ContentPadding * 2.0f)
+            );
+        }
+    }
 
     protected unsafe AtkUnitBase* HostAddon =>
         (AtkUnitBase*)IGameGui.Instance().GetAddonByName(hostAddonName).Address;
@@ -99,9 +91,6 @@ public abstract class AttachedAddon : NativeAddon
     private readonly string hostAddonName;
 
     private TaskCompletionSource openCompletion = new(TaskCreationOptions.RunContinuationsAsynchronously);
-
-    private WindowBackgroundTextureNode? backgroundTexture;
-    private ImageNode?                   backgroundImage;
 
     private bool isDisposed;
     private bool isClosing;
@@ -114,7 +103,8 @@ public abstract class AttachedAddon : NativeAddon
     )
     {
         hostAddonName           = hostAddon;
-        HasWindowNode           = false;
+        HasWindowNode           = true;
+        ShowWindowHeader        = false;
         ContentPadding          = new Vector2(8f, 8f);
         RememberClosePosition   = false;
         OpenInBounds            = false;
@@ -236,29 +226,6 @@ public abstract class AttachedAddon : NativeAddon
 
         openCompletion.TrySetResult();
 
-        if (HasBackground && backgroundTexture is null)
-        {
-            backgroundTexture = new WindowBackgroundTextureNode(false)
-            {
-                Offsets         = new(64f, 32f, 32f, 32f),
-                NodeFlags       = NodeFlags.AnchorTop | NodeFlags.AnchorLeft | NodeFlags.Visible | NodeFlags.Enabled | NodeFlags.Fill,
-                PartsRenderType = 19,
-                Size            = Size
-            };
-            backgroundTexture.AttachNode(this, NodePosition.AsFirstChild);
-
-            backgroundImage = new ImageNode
-            {
-                IsVisible          = true,
-                WrapMode           = WrapMode.Stretch,
-                TexturePath        = "ui/uld/WindowA_Gradation.tex",
-                TextureCoordinates = new(6f, 2f),
-                TextureSize        = new(24f, 24f),
-                Position           = new(4f, 4f)
-            };
-            backgroundImage.AttachNode(backgroundTexture);
-        }
-
         var hostSize  = new Vector2(host->GetScaledWidth(true),  host->GetScaledHeight(true))  / addon->Scale;
         var addonSize = new Vector2(addon->GetScaledWidth(true), addon->GetScaledHeight(true)) / addon->Scale;
 
@@ -283,13 +250,6 @@ public abstract class AttachedAddon : NativeAddon
                                new Vector2(host->X,           host->Y) :
                                new Vector2(host->RootNode->X, host->RootNode->Y);
         SetWindowPosition(hostPosition + (position * addon->Scale) + PositionOffset);
-        if (backgroundTexture is null)
-            return;
-
-        var backgroundHeight = MathF.Max(Size.Y, backgroundTexture.PartsList[0]->Height + backgroundTexture.PartsList[6]->Height);
-        backgroundTexture.Size   = Size with { Y = backgroundHeight };
-        backgroundTexture.ScaleY = Size.Y / backgroundHeight;
-        backgroundImage?.Size    = Vector2.Max(backgroundTexture.Size - new Vector2(8f, 16f), Vector2.Zero);
     }
 
     /// <remarks>继承必须要调用 base.OnSetupComplete(...)</remarks>
@@ -322,11 +282,6 @@ public abstract class AttachedAddon : NativeAddon
         }
 
         isClosing = true;
-        backgroundImage?.Dispose();
-        backgroundImage = null;
-
-        backgroundTexture?.Dispose();
-        backgroundTexture = null;
     }
 
     private unsafe void OnHostAddonLifecycle

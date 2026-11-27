@@ -1,6 +1,7 @@
 using System.Numerics;
 using AddonToolkit.Classes;
 using AddonToolkit.Enums;
+using AddonToolkit.Styles;
 using AddonToolkit.Timelines;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 
@@ -13,16 +14,8 @@ public unsafe class ButtonListNode<T> : CustomComponentNode
 
     public ButtonListNode()
     {
-        BackgroundNode = new NineGridNode
-        {
-            TexturePath        = "ui/uld/ListB.tex",
-            TextureCoordinates = Vector2.Zero,
-            TextureSize        = new Vector2(32.0f, 32.0f),
-            TopOffset          = 10.0f,
-            BottomOffset       = 12.0f,
-            LeftOffset         = 10.0f,
-            RightOffset        = 10.0f
-        };
+        BackgroundNode = new NineGridNode();
+        ResolvedStyle.DropDown.PopupBackground.ApplyTo(BackgroundNode);
         BackgroundNode.AttachNode(this);
 
         ScrollingListNode = new ScrollingNode
@@ -128,6 +121,12 @@ public unsafe class ButtonListNode<T> : CustomComponentNode
         ScrollingListNode.Position = new Vector2(2.0f, 4.0f);
     }
 
+    protected override void OnStyleChanged(UIStyle style)
+    {
+        base.OnStyleChanged(style);
+        style.DropDown.PopupBackground.ApplyTo(BackgroundNode);
+    }
+
     protected override void Dispose(bool disposing, bool isNativeDestructor)
     {
         if (!disposing)
@@ -167,9 +166,9 @@ public unsafe class ButtonListNode<T> : CustomComponentNode
             {
                 var newButton = new ButtonNode
                 {
-                    Style  = ButtonStyle.ListItem,
-                    Height = ButtonNodeHeight,
-                    String = GetLabelForOption(option)
+                    ButtonStyle = ButtonStyle.ListItem,
+                    Height      = ButtonNodeHeight,
+                    String      = GetLabelForOption(option)
                 };
 
                 newButton.OnClick = () => OnOptionClick(newButton, option);

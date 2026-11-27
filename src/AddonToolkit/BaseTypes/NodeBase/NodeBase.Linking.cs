@@ -133,6 +133,7 @@ public abstract unsafe partial class NodeBase
         RemoveUldManagerObjectReferences();
         RemoveParentNodeReferences();
         RemoveParentAddonReferences();
+        UpdateResolvedStyle();
     }
 
     private void PerformManagedAttach
@@ -147,6 +148,7 @@ public abstract unsafe partial class NodeBase
 
         ParentNode = targetAddon.RootNode;
         ParentNode.ChildNodes.Add(this);
+        UpdateResolvedStyle();
     }
 
     private void PerformManagedAttach
@@ -163,7 +165,6 @@ public abstract unsafe partial class NodeBase
 
         if (targetNode is null) return;
 
-        // Guard against double-attach, double attaching will deadlock the game.
         var childNodeList = targetPosition switch
         {
             NodePosition.AsFirstChild or NodePosition.AsLastChild
@@ -187,6 +188,7 @@ public abstract unsafe partial class NodeBase
                          targetNode :
                          targetNode.ParentNode;
         ParentNode?.ChildNodes.Add(this);
+        UpdateResolvedStyle();
     }
 
     private void PerformNativeAttach

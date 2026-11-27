@@ -17,6 +17,7 @@ public unsafe partial class TextNode
         get;
         set
         {
+            MarkOverride(TextStyleOverride.TextColor);
             field = value;
             if (value is not { } colorID)
                 return;
@@ -35,6 +36,7 @@ public unsafe partial class TextNode
         get;
         set
         {
+            MarkOverride(TextStyleOverride.OutlineColor);
             field = value;
             if (value is not { } colorID)
                 return;
@@ -71,6 +73,7 @@ public unsafe partial class TextNode
         get;
         set
         {
+            MarkOverride(TextStyleOverride.Emboss);
             field = value;
             if (!value)
                 return;

@@ -1,6 +1,7 @@
 using System.Numerics;
 using AddonToolkit.Enums;
 using AddonToolkit.Presets;
+using AddonToolkit.Styles;
 using AddonToolkit.Timelines;
 using Dalamud.Interface.Textures.TextureWraps;
 using FFXIVClientStructs.FFXIV.Component.GUI;
@@ -13,7 +14,7 @@ public unsafe class ButtonNode : ButtonBase
 {
     private readonly NineGridNode selectedBackgroundNode;
 
-    private ButtonStyle style = ButtonStyle.ButtonA;
+    private ButtonStyle buttonStyle = ButtonStyle.ButtonA;
     private Vector2?    contentPadding;
     private bool        showBackground = true;
     private bool        isComponentInitialized;
@@ -25,12 +26,7 @@ public unsafe class ButtonNode : ButtonBase
 
         selectedBackgroundNode = new NineGridNode
         {
-            TexturePath        = LIST_ITEM_TEXTURE,
-            TextureCoordinates = new Vector2(0.0f,  0.0f),
-            TextureSize        = new Vector2(64.0f, 22.0f),
-            LeftOffset         = 16.0f,
-            RightOffset        = 1.0f,
-            IsVisible          = false
+            IsVisible = false
         };
         selectedBackgroundNode.AttachNode(this);
 
@@ -44,7 +40,7 @@ public unsafe class ButtonNode : ButtonBase
         LabelNode = new TextNode
         {
             AlignmentType = AlignmentType.Center,
-            TextColorID   = 50
+            Role          = UITextRole.Button
         };
         LabelNode.AttachNode(this);
 
@@ -63,15 +59,15 @@ public unsafe class ButtonNode : ButtonBase
 
     public ImageNode ImageNode { get; }
 
-    public ButtonStyle Style
+    public ButtonStyle ButtonStyle
     {
-        get => style;
+        get => buttonStyle;
         set
         {
-            if (style == value)
+            if (buttonStyle == value)
                 return;
 
-            style = value;
+            buttonStyle = value;
             ApplyStyle();
             UpdateContentLayout();
         }
@@ -79,12 +75,12 @@ public unsafe class ButtonNode : ButtonBase
 
     public ButtonTextureType TextureType
     {
-        get => style == ButtonStyle.ButtonB ?
+        get => buttonStyle == ButtonStyle.ButtonB ?
                    ButtonTextureType.ButtonB :
                    ButtonTextureType.ButtonA;
-        set => Style = value == ButtonTextureType.ButtonB ?
-                           ButtonStyle.ButtonB :
-                           ButtonStyle.ButtonA;
+        set => ButtonStyle = value == ButtonTextureType.ButtonB ?
+                                 ButtonStyle.ButtonB :
+                                 ButtonStyle.ButtonA;
     }
 
     public bool ShowBackground
@@ -97,7 +93,7 @@ public unsafe class ButtonNode : ButtonBase
 
             showBackground = value;
             BackgroundNode.IsVisible = value &&
-                                       style != ButtonStyle.None;
+                                       buttonStyle != ButtonStyle.None;
         }
     }
 
@@ -204,8 +200,8 @@ public unsafe class ButtonNode : ButtonBase
 
             NodePresets.ApplyCircleIcon(ImageNode, icon);
             ImageNode.IsVisible = true;
-            if (style == ButtonStyle.ButtonA)
-                Style = ButtonStyle.None;
+            if (buttonStyle == ButtonStyle.ButtonA)
+                ButtonStyle = ButtonStyle.None;
             UpdateContentLayout();
         }
     }
@@ -221,23 +217,18 @@ public unsafe class ButtonNode : ButtonBase
 
             NodePresets.ApplyCameraSettingsIcon(ImageNode, icon);
             ImageNode.IsVisible = true;
-            if (style == ButtonStyle.ButtonA)
-                Style = ButtonStyle.None;
+            if (buttonStyle == ButtonStyle.ButtonA)
+                ButtonStyle = ButtonStyle.None;
             UpdateContentLayout();
         }
     }
 
     public override Vector2 PreferredSize =>
-        style switch
-        {
-            ButtonStyle.ButtonB   => new Vector2(100.0f, 36.0f),
-            ButtonStyle.IconFrame => new Vector2(40.0f,  40.0f),
-            ButtonStyle.ListItem  => new Vector2(160.0f, 22.0f),
-            ButtonStyle.None => ImageNode.TextureSize != Vector2.Zero ?
-                                    ImageNode.TextureSize :
-                                    new Vector2(28.0f, 28.0f),
-            _ => new Vector2(100.0f, 28.0f)
-        };
+        buttonStyle == ButtonStyle.None ?
+            ImageNode.TextureSize != Vector2.Zero ?
+                ImageNode.TextureSize :
+                new Vector2(28.0f, 28.0f) :
+            ResolvedStyle.GetButtonSpec(buttonStyle).DefaultSize;
 
     public void LoadTexture(IDalamudTextureWrap texture)
     {
@@ -254,9 +245,17 @@ public unsafe class ButtonNode : ButtonBase
         UpdateContentLayout();
     }
 
+    protected override void OnStyleChanged(UIStyle style)
+    {
+        base.OnStyleChanged(style);
+        ApplyStyle();
+        UpdateContentLayout();
+    }
+
     private void ApplyStyle()
     {
-        var isListItem = style == ButtonStyle.ListItem;
+        var isListItem = buttonStyle == ButtonStyle.ListItem;
+        var uiStyle    = ResolvedStyle;
 
         BackgroundNode.ClearTimeline();
         selectedBackgroundNode.ClearTimeline();
@@ -265,61 +264,47 @@ public unsafe class ButtonNode : ButtonBase
 
         selectedBackgroundNode.IsVisible = isListItem;
         BackgroundNode.IsVisible = showBackground &&
-                                   style != ButtonStyle.None;
+                                   buttonStyle != ButtonStyle.None;
         BackgroundNode.Alpha = isListItem ?
                                    0.0f :
                                    1.0f;
 
+        uiStyle.ListItem.SelectedBackground.ApplyTo(selectedBackgroundNode);
+
         var foregroundOffset = GetForegroundOffset(GetContentPadding());
 
-        switch (style)
+        switch (buttonStyle)
         {
-            case ButtonStyle.ButtonB:
-                BackgroundNode.TexturePath        = BUTTON_B_TEXTURE;
-                BackgroundNode.TextureCoordinates = Vector2.Zero;
-                BackgroundNode.TextureSize        = new Vector2(80.0f, 36.0f);
-                BackgroundNode.Offsets            = new Vector4(0.0f, 0.0f, 20.0f, 20.0f);
-                LabelNode.AlignmentType           = AlignmentType.Center;
-                LabelNode.TextColorID             = 50;
-                LoadThreePartTimelines(this, BackgroundNode, LabelNode, foregroundOffset);
-                break;
-
-            case ButtonStyle.IconFrame:
-                BackgroundNode.TexturePath        = BG_PARTS_TEXTURE;
-                BackgroundNode.TextureCoordinates = new Vector2(33.0f, 65.0f);
-                BackgroundNode.TextureSize        = new Vector2(32.0f, 32.0f);
-                BackgroundNode.Offsets            = new Vector4(8.0f);
-                LoadThreePartTimelines(this, BackgroundNode, ImageNode, foregroundOffset);
-                break;
-
-            case ButtonStyle.ListItem:
-                BackgroundNode.TexturePath        = LIST_ITEM_TEXTURE;
-                BackgroundNode.TextureCoordinates = new Vector2(0.0f,  22.0f);
-                BackgroundNode.TextureSize        = new Vector2(64.0f, 22.0f);
-                BackgroundNode.Offsets            = new Vector4(0.0f, 0.0f, 16.0f, 1.0f);
-                LabelNode.AlignmentType           = AlignmentType.Left;
-                LabelNode.TextColorID             = 8;
-                LabelNode.TextOutlineColorID      = 7;
-                LabelNode.FontType                = FontType.Axis;
-                LabelNode.FontSize                = 14;
-                LabelNode.TextFlags               = TextFlags.Ellipsis;
-                LoadListItemTimelines();
-                break;
-
             case ButtonStyle.None:
                 LoadTwoPartTimelines(this, ImageNode, foregroundOffset);
                 LoadTwoPartForegroundTimeline(LabelNode, foregroundOffset);
                 break;
 
+            case ButtonStyle.IconFrame:
+                uiStyle.GetButtonSpec(ButtonStyle.IconFrame).Background.ApplyTo(BackgroundNode);
+                LoadThreePartTimelines(this, BackgroundNode, ImageNode, foregroundOffset);
+                break;
+
+            case ButtonStyle.ListItem:
+            {
+                var spec = uiStyle.GetButtonSpec(ButtonStyle.ListItem);
+                spec.Background.ApplyTo(BackgroundNode);
+                LabelNode.Role          = spec.TextRole;
+                LabelNode.AlignmentType = AlignmentType.Left;
+                LabelNode.AddTextFlags(TextFlags.Ellipsis);
+                LoadListItemTimelines();
+                break;
+            }
+
             default:
-                BackgroundNode.TexturePath        = BUTTON_A_TEXTURE;
-                BackgroundNode.TextureCoordinates = Vector2.Zero;
-                BackgroundNode.TextureSize        = new Vector2(100.0f, 28.0f);
-                BackgroundNode.Offsets            = new Vector4(0.0f, 0.0f, 16.0f, 16.0f);
-                LabelNode.AlignmentType           = AlignmentType.Center;
-                LabelNode.TextColorID             = 50;
+            {
+                var spec = uiStyle.GetButtonSpec(buttonStyle);
+                spec.Background.ApplyTo(BackgroundNode);
+                LabelNode.Role          = spec.TextRole;
+                LabelNode.AlignmentType = AlignmentType.Center;
                 LoadThreePartTimelines(this, BackgroundNode, LabelNode, foregroundOffset);
                 break;
+            }
         }
 
         if (isComponentInitialized)
@@ -328,12 +313,12 @@ public unsafe class ButtonNode : ButtonBase
 
     private void ApplyForegroundTimeline()
     {
-        if (style == ButtonStyle.ListItem)
+        if (buttonStyle == ButtonStyle.ListItem)
             return;
 
         var foregroundOffset = GetForegroundOffset(GetContentPadding());
 
-        switch (style)
+        switch (buttonStyle)
         {
             case ButtonStyle.IconFrame:
                 LoadThreePartForegroundTimeline(ImageNode, foregroundOffset);
@@ -355,7 +340,7 @@ public unsafe class ButtonNode : ButtonBase
 
     private void SyncTimelineState()
     {
-        var isCheckedListItem = style == ButtonStyle.ListItem &&
+        var isCheckedListItem = buttonStyle == ButtonStyle.ListItem &&
                                 Selected;
         var labelId = (IsEnabled, isCheckedListItem) switch
         {
@@ -370,19 +355,15 @@ public unsafe class ButtonNode : ButtonBase
 
     private Vector2 GetContentPadding() =>
         contentPadding ??
-        style switch
-        {
-            ButtonStyle.ButtonB   => new Vector2(16.0f, 6.0f),
-            ButtonStyle.IconFrame => new Vector2(8.0f,  8.0f),
-            ButtonStyle.ListItem  => new Vector2(10.0f, 1.0f),
-            ButtonStyle.None      => Vector2.Zero,
-            _                     => new Vector2(16.0f, 4.0f)
-        };
+        (buttonStyle == ButtonStyle.None ?
+             Vector2.Zero :
+             ResolvedStyle.GetButtonSpec(buttonStyle).ContentPadding);
 
     private Vector2 GetForegroundOffset(Vector2 padding) =>
-        style == ButtonStyle.ButtonA ?
-            padding with { Y = MathF.Max(0.0f, padding.Y - 1.0f) } :
-            padding;
+        contentPadding is not null ||
+        buttonStyle == ButtonStyle.None ?
+            padding :
+            ResolvedStyle.GetButtonSpec(buttonStyle).ForegroundOffset;
 
     private void UpdateContentLayout()
     {
@@ -391,7 +372,7 @@ public unsafe class ButtonNode : ButtonBase
 
         var padding = GetContentPadding();
 
-        if (style == ButtonStyle.ListItem)
+        if (buttonStyle == ButtonStyle.ListItem)
         {
             LabelNode.Position = padding;
             LabelNode.Size     = Vector2.Max(Vector2.Zero, new Vector2(Width - padding.X, Height - padding.Y));
@@ -506,13 +487,4 @@ public unsafe class ButtonNode : ButtonBase
                 .Build()
         );
     }
-
-    #region 常量
-
-    private const string BUTTON_A_TEXTURE  = "ui/uld/ButtonA.tex";
-    private const string BUTTON_B_TEXTURE  = "ui/uld/ButtonB.tex";
-    private const string BG_PARTS_TEXTURE  = "ui/uld/BgParts.tex";
-    private const string LIST_ITEM_TEXTURE = "ui/uld/ListItemA.tex";
-
-    #endregion
 }

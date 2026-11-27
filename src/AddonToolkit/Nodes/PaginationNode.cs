@@ -12,7 +12,7 @@ public sealed class PaginationNode : CustomComponentNode
     {
         PreviousPageButtonNode = new ButtonNode
         {
-            Style              = ButtonStyle.None,
+            ButtonStyle        = ButtonStyle.None,
             TexturePath        = "ui/uld/ItemSearch.tex",
             TextureCoordinates = new Vector2(0.0f,         36.0f),
             TextureSize        = new Vector2(BUTTON_WIDTH, BUTTON_HEIGHT),
@@ -37,7 +37,7 @@ public sealed class PaginationNode : CustomComponentNode
 
         NextPageButtonNode = new ButtonNode
         {
-            Style              = ButtonStyle.None,
+            ButtonStyle        = ButtonStyle.None,
             TexturePath        = "ui/uld/ItemSearch.tex",
             TextureCoordinates = new Vector2(0.0f,         36.0f),
             TextureSize        = new Vector2(BUTTON_WIDTH, BUTTON_HEIGHT),

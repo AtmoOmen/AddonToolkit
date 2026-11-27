@@ -2,6 +2,7 @@ using System.Numerics;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.BaseTypes.ComponentNode;
 using AddonToolkit.Enums;
+using AddonToolkit.Styles;
 using AddonToolkit.Timelines;
 using Lumina.Text.ReadOnly;
 
@@ -21,39 +22,32 @@ public unsafe class CheckboxNode : ComponentNode<AtkComponentCheckBox, AtkUldCom
 
         BoxBackground = new ImageNode
         {
-            TexturePath        = "ui/uld/CheckBoxA.tex",
-            TextureCoordinates = new Vector2(0.0f,  0.0f),
-            TextureSize        = new Vector2(16.0f, 16.0f),
-            Size               = new Vector2(16.0f, 16.0f),
-            Position           = new Vector2(0.0f,  2.0f),
-            WrapMode           = WrapMode.Stretch
+            Size     = new Vector2(16.0f, 16.0f),
+            Position = new Vector2(0.0f,  2.0f),
+            WrapMode = WrapMode.Stretch
         };
         BoxBackground.AttachNode(this);
 
         BoxForeground = new ImageNode
         {
-            TexturePath        = "ui/uld/CheckBoxA.tex",
-            TextureCoordinates = new Vector2(16.0f, 0.0f),
-            TextureSize        = new Vector2(16.0f, 16.0f),
-            Size               = new Vector2(16.0f, 16.0f),
-            Position           = new Vector2(0.0f,  2.0f),
-            WrapMode           = WrapMode.Stretch
+            Size     = new Vector2(16.0f, 16.0f),
+            Position = new Vector2(0.0f,  2.0f),
+            WrapMode = WrapMode.Stretch
         };
         BoxForeground.AttachNode(this);
 
         Label = new TextNode
         {
-            Size               = new Vector2(0.0f,  20.0f),
-            Position           = new Vector2(20.0f, 0.0f),
-            FontType           = FontType.Axis,
-            AlignmentType      = AlignmentType.Left,
-            FontSize           = 14,
-            LineSpacing        = 14,
-            TextColorID        = 8,
-            TextOutlineColorID = 7,
-            TextFlags          = TextFlags.AutoAdjustNodeSize
+            Size          = new Vector2(0.0f,  20.0f),
+            Position      = new Vector2(20.0f, 0.0f),
+            AlignmentType = AlignmentType.Left,
+            LineSpacing   = 14,
+            Role          = UITextRole.Body
         };
+        Label.AddTextFlags(TextFlags.AutoAdjustNodeSize);
         Label.AttachNode(this);
+
+        ApplyStyle(ResolvedStyle);
 
         Component->Flags = 606464;
 
@@ -164,8 +158,9 @@ public unsafe class CheckboxNode : ComponentNode<AtkComponentCheckBox, AtkUldCom
     {
         base.OnSizeChanged();
 
-        var boxSize = MathF.Max(12.0f, MathF.Min(Height - 4.0f, 16.0f));
-        var boxY    = MathF.Max(0.0f,  (Height - boxSize) * 0.5f);
+        var maxBoxSize = ResolvedStyle.CheckBox.BoxSize;
+        var boxSize    = MathF.Max(12.0f, MathF.Min(Height - 4.0f, maxBoxSize));
+        var boxY       = MathF.Max(0.0f,  (Height - boxSize) * 0.5f);
 
         BoxBackground.Size     = new Vector2(boxSize, boxSize);
         BoxBackground.Position = new Vector2(0.0f,    boxY);
@@ -179,6 +174,20 @@ public unsafe class CheckboxNode : ComponentNode<AtkComponentCheckBox, AtkUldCom
 
         if (DisableAutoResize)
             Label.Width = MathF.Max(0.0f, Width - labelX);
+    }
+
+    protected override void OnStyleChanged(UIStyle style)
+    {
+        base.OnStyleChanged(style);
+        ApplyStyle(style);
+    }
+
+    private void ApplyStyle(UIStyle style)
+    {
+        var spec = style.CheckBox;
+        spec.BoxBackground.ApplyTo(BoxBackground);
+        spec.BoxForeground.ApplyTo(BoxForeground);
+        Label.Role = spec.LabelRole;
     }
 
     private void ClickHandler()

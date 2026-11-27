@@ -24,17 +24,8 @@ public unsafe partial class TextNode : NodeBase<AtkTextNode>
     /// </remarks>
     public TextNode() : base(NodeType.Text)
     {
-        TextColorID        = 8;
-        TextOutlineColorID = 7;
-        FontSize           = 12;
-        FontType           = FontType.Axis;
-        LineSpacing        = 14;
-        AlignmentType      = AlignmentType.TopLeft;
-
-        if (AtkStage.Instance()->AtkUIColorHolder->ActiveColorThemeType is 0)
-            AddTextFlags(TextFlags.Emboss);
-
-        UseThemeEmboss = true;
+        AlignmentType = AlignmentType.TopLeft;
+        ApplyRoleStyle(ResolvedStyle);
     }
 
     /// <inheritdoc />
@@ -49,6 +40,7 @@ public unsafe partial class TextNode : NodeBase<AtkTextNode>
         get => Node->TextColor.ToVector4();
         set
         {
+            MarkOverride(TextStyleOverride.TextColor);
             TextColorID     = null;
             Node->TextColor = value.ToByteColor();
         }
@@ -59,6 +51,7 @@ public unsafe partial class TextNode : NodeBase<AtkTextNode>
         get => Node->EdgeColor.ToVector4();
         set
         {
+            MarkOverride(TextStyleOverride.OutlineColor);
             TextOutlineColorID = null;
             Node->EdgeColor    = value.ToByteColor();
         }
@@ -103,6 +96,7 @@ public unsafe partial class TextNode : NodeBase<AtkTextNode>
         get => Node->FontType;
         set
         {
+            MarkOverride(TextStyleOverride.FontType);
             if (Node->FontType == value) return;
 
             Node->SetFont(value);
@@ -115,6 +109,7 @@ public unsafe partial class TextNode : NodeBase<AtkTextNode>
         get => Node->TextFlags;
         set
         {
+            MarkOverride(TextStyleOverride.TextFlags | TextStyleOverride.Emboss);
             if (Node->TextFlags == value) return;
 
             Node->TextFlags = value;
@@ -128,6 +123,7 @@ public unsafe partial class TextNode : NodeBase<AtkTextNode>
         get => Node->FontSize;
         set
         {
+            MarkOverride(TextStyleOverride.FontSize);
             if (Node->FontSize == value) return;
 
             Node->FontSize = (byte)value;
@@ -140,6 +136,7 @@ public unsafe partial class TextNode : NodeBase<AtkTextNode>
         get => Node->LineSpacing;
         set
         {
+            MarkOverride(TextStyleOverride.LineSpacing);
             if (Node->LineSpacing == value) return;
 
             Node->LineSpacing = (byte)value;
@@ -191,11 +188,17 @@ public unsafe partial class TextNode : NodeBase<AtkTextNode>
         params TextFlags[] flags
     )
     {
+        MarkOverride(TextStyleOverride.TextFlags);
+
         foreach (var flag in flags)
         {
             Node->TextFlags |= flag;
+
             if ((flag & TextFlags.Emboss) != 0)
+            {
+                MarkOverride(TextStyleOverride.Emboss);
                 UseThemeEmboss = true;
+            }
         }
 
         UpdateText();
@@ -206,11 +209,17 @@ public unsafe partial class TextNode : NodeBase<AtkTextNode>
         params TextFlags[] flags
     )
     {
+        MarkOverride(TextStyleOverride.TextFlags);
+
         foreach (var flag in flags)
         {
             Node->TextFlags &= ~flag;
+
             if ((flag & TextFlags.Emboss) != 0)
+            {
+                MarkOverride(TextStyleOverride.Emboss);
                 UseThemeEmboss = false;
+            }
         }
 
         UpdateText();

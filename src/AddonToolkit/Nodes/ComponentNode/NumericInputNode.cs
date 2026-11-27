@@ -2,6 +2,7 @@ using System.Numerics;
 using AddonToolkit.BaseTypes.ComponentNode;
 using AddonToolkit.Enums;
 using AddonToolkit.Internal.Parts;
+using AddonToolkit.Styles;
 using AddonToolkit.Timelines;
 using FFXIVClientStructs.FFXIV.Client.Graphics;
 using FFXIVClientStructs.FFXIV.Client.System.String;
@@ -30,35 +31,25 @@ public unsafe class NumericInputNode : ComponentNode<AtkComponentNumericInput, A
 
         BackgroundNode = new NineGridNode
         {
-            NodeId             = 8,
-            Position           = new Vector2(0.0f, 3.0f),
-            TexturePath        = "ui/uld/NumericStepperB.tex",
-            TextureCoordinates = new Vector2(56.0f, 0.0f),
-            TextureSize        = new Vector2(24.0f, 24.0f),
-            Height             = 24.0f,
-            Offsets            = new Vector4(10.0f)
+            NodeId   = 8,
+            Position = new Vector2(0.0f, 3.0f),
+            Height   = 24.0f
         };
         BackgroundNode.AttachNode(this);
 
         AddButton = new ButtonNode
         {
-            Style              = ButtonStyle.None,
-            NodeId             = 7,
-            TexturePath        = "ui/uld/NumericStepperB.tex",
-            TextureCoordinates = new Vector2(28.0f, 0.0f),
-            TextureSize        = new Vector2(28.0f, 28.0f),
-            Size               = new Vector2(28.0f, 28.0f)
+            ButtonStyle = ButtonStyle.None,
+            NodeId      = 7,
+            Size        = new Vector2(28.0f, 28.0f)
         };
         AddButton.AttachNode(this);
 
         SubtractButton = new ButtonNode
         {
-            Style              = ButtonStyle.None,
-            NodeId             = 6,
-            TexturePath        = "ui/uld/NumericStepperB.tex",
-            TextureCoordinates = new Vector2(0.0f,  0.0f),
-            TextureSize        = new Vector2(28.0f, 28.0f),
-            Size               = new Vector2(28.0f, 28.0f)
+            ButtonStyle = ButtonStyle.None,
+            NodeId      = 6,
+            Size        = new Vector2(28.0f, 28.0f)
         };
         SubtractButton.AttachNode(this);
 
@@ -66,23 +57,17 @@ public unsafe class NumericInputNode : ComponentNode<AtkComponentNumericInput, A
         {
             NodeId        = 5,
             Position      = new Vector2(6.0f, 6.0f),
-            FontType      = FontType.Axis,
-            TextColorID   = 1,
-            FontSize      = 12,
             AlignmentType = AlignmentType.Top,
+            Role          = UITextRole.Input,
             String        = "999"
         };
         ValueTextNode.AttachNode(this);
 
         FocusBorderNode = new NineGridNode
         {
-            NodeId             = 4,
-            TexturePath        = "ui/uld/TextInputA.tex",
-            TextureCoordinates = new Vector2(0.0f,  0.0f),
-            TextureSize        = new Vector2(24.0f, 24.0f),
-            Position           = new Vector2(-3.0f, -2.0f),
-            Offsets            = new Vector4(10.0f),
-            IsVisible          = false
+            NodeId    = 4,
+            Position  = new Vector2(-3.0f, -2.0f),
+            IsVisible = false
         };
         FocusBorderNode.AttachNode(this);
 
@@ -94,6 +79,8 @@ public unsafe class NumericInputNode : ComponentNode<AtkComponentNumericInput, A
         };
 
         CursorNode.AttachNode(this);
+
+        ApplyStyle(ResolvedStyle);
 
         BuildTimelines();
 
@@ -304,6 +291,35 @@ public unsafe class NumericInputNode : ComponentNode<AtkComponentNumericInput, A
 
         if (GetCommittedValue(inputText) is { } value && value != Component->Value)
             Component->InnerSetValue(value, true, false);
+    }
+
+    protected override void OnStyleChanged(UIStyle style)
+    {
+        base.OnStyleChanged(style);
+        ApplyStyle(style);
+    }
+
+    private void ApplyStyle(UIStyle style)
+    {
+        var spec = style.NumericInput;
+        spec.Background.ApplyTo(BackgroundNode);
+        spec.FocusBorder.ApplyTo(FocusBorderNode);
+
+        if (CursorNode is CursorNode cursor)
+            spec.Cursor.ApplyTo(cursor.CursorImageNode);
+
+        if (AddButton is ButtonNode addBtn)
+            spec.AddButton.ApplyTo(addBtn.ImageNode);
+
+        if (SubtractButton is ButtonNode subBtn)
+            spec.SubtractButton.ApplyTo(subBtn.ImageNode);
+
+        ValueTextNode.Role = spec.ValueRole;
+
+        var focusColor = AtkUIColorHolder.Instance()->GetColorByte(spec.FocusColorID);
+        Data->FocusColor = focusColor;
+        if (Component != null)
+            Component->FocusColor = focusColor;
     }
 
     private void ValueUpdateHandler()

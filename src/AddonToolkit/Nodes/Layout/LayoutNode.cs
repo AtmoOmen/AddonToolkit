@@ -5,6 +5,7 @@ using AddonToolkit.Classes;
 using AddonToolkit.Enums;
 using AddonToolkit.Interfaces;
 using AddonToolkit.Presets;
+using AddonToolkit.Styles;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 
 namespace AddonToolkit.Nodes;
@@ -14,12 +15,13 @@ namespace AddonToolkit.Nodes;
 /// </summary>
 public abstract class LayoutNode : ResNode, ILayoutNode, IChildLayoutObserver
 {
-    private bool      isUpdatingLayout;
-    private bool      layoutDirty;
-    private bool      pendingLayoutAfterResume;
-    private int       suspendDepth;
-    private Vector2   lastLayoutSize;
-    private NodeBase? backgroundNode;
+    private bool         isUpdatingLayout;
+    private bool         layoutDirty;
+    private bool         pendingLayoutAfterResume;
+    private int          suspendDepth;
+    private Vector2      lastLayoutSize;
+    private NodeBase?    backgroundNode;
+    private SurfaceKind? surface;
 
     /// <summary>
     ///     获取受管理的子节点集合。
@@ -155,8 +157,24 @@ public abstract class LayoutNode : ResNode, ILayoutNode, IChildLayoutObserver
     }
 
     /// <inheritdoc />
+    public SurfaceKind? Surface
+    {
+        get => surface;
+        set
+        {
+            if (surface == value)
+                return;
+
+            surface = value;
+            ApplySurface(ResolvedStyle);
+        }
+    }
+
+    /// <inheritdoc />
     public NineGridNode SetBackground(BackgroundType type = BackgroundType.GoldFrame)
     {
+        surface = null;
+
         if (backgroundNode is NineGridNode { IsDisposed: false } existing)
         {
             NodePresets.ApplyBackground(existing, type);
@@ -166,6 +184,36 @@ public abstract class LayoutNode : ResNode, ILayoutNode, IChildLayoutObserver
         var node = NodePresets.CreateBackground(type);
         BackgroundNode = node;
         return node;
+    }
+
+    /// <inheritdoc />
+    protected override void OnStyleChanged(UIStyle style)
+    {
+        base.OnStyleChanged(style);
+        if (surface is not null)
+            ApplySurface(style);
+    }
+
+    private void ApplySurface(UIStyle style)
+    {
+        if (surface is not { } kind)
+        {
+            BackgroundNode = null;
+            return;
+        }
+
+        var spec = style.GetSurfaceSpec(kind);
+
+        if (backgroundNode is NineGridNode { IsDisposed: false } existing)
+        {
+            spec.ApplyTo(existing);
+            RequestBackgroundUpdate();
+            return;
+        }
+
+        var node = new NineGridNode();
+        spec.ApplyTo(node);
+        BackgroundNode = node;
     }
 
     /// <inheritdoc />

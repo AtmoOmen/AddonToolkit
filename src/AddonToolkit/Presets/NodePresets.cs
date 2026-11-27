@@ -9,74 +9,6 @@ namespace AddonToolkit.Presets;
 
 public static class NodePresets
 {
-    public static void ApplyLabelStyle(TextNode node)
-    {
-        node.TextColorID        = 8;
-        node.TextOutlineColorID = 7;
-        node.FontType           = FontType.Axis;
-        node.FontSize           = 14;
-        node.LineSpacing        = 24;
-        node.AlignmentType      = AlignmentType.Left;
-    }
-
-    public static TextNode CreateLabelText(ReadOnlySeString text = default)
-    {
-        var node = new TextNode();
-        ApplyLabelStyle(node);
-
-        if (!text.IsEmpty)
-            node.String = text;
-
-        return node;
-    }
-
-    public static void ApplyCategoryStyle(TextNode node)
-    {
-        node.Height             = 24.0f;
-        node.TextFlags          = TextFlags.AutoAdjustNodeSize;
-        node.TextColorID        = 2;
-        node.TextOutlineColorID = 7;
-        node.FontType           = FontType.Axis;
-        node.FontSize           = 14;
-        node.LineSpacing        = 24;
-        node.AlignmentType      = AlignmentType.Left;
-    }
-
-    public static TextNode CreateCategoryText(ReadOnlySeString text = default)
-    {
-        var node = new TextNode();
-        ApplyCategoryStyle(node);
-
-        if (!text.IsEmpty)
-            node.String = text;
-
-        return node;
-    }
-
-    public static NineGridNode CreateHorizontalLine(float width = 100.0f) =>
-        new()
-        {
-            TexturePath        = WINDOW_LINE_TEXTURE,
-            TextureCoordinates = Vector2.Zero,
-            TextureSize        = new Vector2(32.0f, 4.0f),
-            LeftOffset         = 12.0f,
-            RightOffset        = 12.0f,
-            Size               = new Vector2(width, 4.0f)
-        };
-
-    public static ImageNode CreateHorizontalDashedLine(float width = 100.0f) =>
-        new()
-        {
-            TexturePath        = DASHED_LINE_TEXTURE,
-            TextureCoordinates = new Vector2(0.0f,  7.0f),
-            TextureSize        = new Vector2(24.0f, 8.0f),
-            WrapMode           = WrapMode.Tile,
-            Size               = new Vector2(width, 8.0f)
-        };
-
-    public static NineGridNode CreateVerticalLine(float height = 100.0f, float width = 4.0f) =>
-        new VerticalLineNineGridNode(height, width);
-
     public static NineGridNode CreateBorderNineGrid() =>
         new()
         {
@@ -330,50 +262,8 @@ public static class NodePresets
             _                                            => throw new ArgumentOutOfRangeException(nameof(icon), icon, null)
         };
 
-    private sealed class VerticalLineNineGridNode : NineGridNode
-    {
-        public VerticalLineNineGridNode(float height, float width)
-        {
-            TexturePath        = WINDOW_LINE_TEXTURE;
-            TextureCoordinates = Vector2.Zero;
-            TextureSize        = new Vector2(32.0f, 4.0f);
-            LeftOffset         = 12.0f;
-            RightOffset        = 12.0f;
-            RotationDegrees    = 90.0f;
-            Size               = new Vector2(width, height);
-        }
-
-        public override float Width
-        {
-            get => base.Height;
-            set => base.Height = value;
-        }
-
-        public override float Height
-        {
-            get => base.Width;
-            set => base.Width = value;
-        }
-
-        public override Vector2 Size
-        {
-            get => new(base.Height, base.Width);
-            set => base.Size = new Vector2(value.Y, value.X);
-        }
-
-        protected override void OnSizeChanged()
-        {
-            base.OnSizeChanged();
-
-            var halfWidth = base.Height * 0.5f;
-            Origin = new Vector2(halfWidth, halfWidth);
-        }
-    }
-
     #region 常量
 
-    private const string WINDOW_LINE_TEXTURE       = "ui/uld/WindowA_Line.tex";
-    private const string DASHED_LINE_TEXTURE       = "ui/uld/Lines.tex";
     private const string PARTY_BORDER_TEXTURE      = "ui/uld/PartyListTargetBase.tex";
     private const string BG_PARTS_TEXTURE          = "ui/uld/BgParts.tex";
     private const string CIRCLE_BUTTONS_TEXTURE    = "ui/uld/CircleButtons.tex";

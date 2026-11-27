@@ -9,6 +9,7 @@ using InteropGenerator.Runtime;
 using AddonToolkit.BaseTypes.ComponentNode;
 using AddonToolkit.Enums;
 using AddonToolkit.Internal.Parts;
+using AddonToolkit.Styles;
 using AddonToolkit.Timelines;
 using Lumina.Data.Parsing.Uld;
 using Lumina.Text.ReadOnly;
@@ -32,23 +33,15 @@ public unsafe class TextInputNode : ComponentNode<AtkComponentTextInput, AtkUldC
 
         BackgroundNode = new NineGridNode
         {
-            NodeId             = 19,
-            TexturePath        = "ui/uld/TextInputA.tex",
-            TextureCoordinates = new Vector2(24.0f, 0.0f),
-            TextureSize        = new Vector2(24.0f, 24.0f),
-            Offsets            = new Vector4(10.0f),
-            Size               = new Vector2(152.0f, 28.0f)
+            NodeId = 19,
+            Size   = new Vector2(152.0f, 28.0f)
         };
         BackgroundNode.AttachNode(this);
 
         FocusBorderNode = new NineGridNode
         {
-            NodeId             = 18,
-            TexturePath        = "ui/uld/TextInputA.tex",
-            TextureCoordinates = new Vector2(0.0f,  0.0f),
-            TextureSize        = new Vector2(24.0f, 24.0f),
-            Offsets            = new Vector4(10.0f),
-            Size               = new Vector2(152.0f, 28.0f)
+            NodeId = 18,
+            Size   = new Vector2(152.0f, 28.0f)
         };
         FocusBorderNode.AttachNode(this);
 
@@ -69,9 +62,9 @@ public unsafe class TextInputNode : ComponentNode<AtkComponentTextInput, AtkUldC
             Position      = new Vector2(10.0f,  6.0f),
             Size          = new Vector2(132.0f, 18.0f),
             AlignmentType = AlignmentType.TopLeft,
-            TextFlags     = TextFlags.OverflowHidden,
-            TextColorID   = 1
+            Role          = UITextRole.Input
         };
+        CurrentTextNode.AddTextFlags(TextFlags.OverflowHidden);
         CurrentTextNode.AttachNode(this);
 
         selectionListNode = new TextInputSelectionListNode
@@ -96,10 +89,12 @@ public unsafe class TextInputNode : ComponentNode<AtkComponentTextInput, AtkUldC
             Position      = new Vector2(10.0f,  6.0f),
             Size          = new Vector2(132.0f, 18.0f),
             AlignmentType = AlignmentType.TopLeft,
-            TextFlags     = TextFlags.OverflowHidden,
-            TextColorID   = 3
+            Role          = UITextRole.Placeholder
         };
+        PlaceholderTextNode.AddTextFlags(TextFlags.OverflowHidden);
         PlaceholderTextNode.AttachNode(this);
+
+        ApplyStyle(ResolvedStyle);
 
         Data->Nodes[0]  = CurrentTextNode.NodeId;
         Data->Nodes[1]  = BackgroundNode.NodeId;
@@ -167,10 +162,37 @@ public unsafe class TextInputNode : ComponentNode<AtkComponentTextInput, AtkUldC
     {
         base.OnColorThemeChanged();
 
-        var focusColor = AtkUIColorHolder.Instance()->GetColorByte(67);
+        var focusColor = AtkUIColorHolder.Instance()->GetColorByte(ResolvedStyle.TextInput.FocusColorID);
         Component->InputDataBase.FocusColor     = focusColor;
         Component->ComponentTextData.FocusColor = focusColor;
         Data->FocusColor                        = focusColor;
+    }
+
+    protected override void OnStyleChanged(UIStyle style)
+    {
+        base.OnStyleChanged(style);
+        ApplyStyle(style);
+    }
+
+    private void ApplyStyle(UIStyle style)
+    {
+        var spec = style.TextInput;
+        spec.Background.ApplyTo(BackgroundNode);
+        spec.FocusBorder.ApplyTo(FocusBorderNode);
+        spec.Cursor.ApplyTo(cursorNode.CursorImageNode);
+        spec.SelectionListBackground.ApplyTo(selectionListNode.BackgroundNode);
+
+        CurrentTextNode.Role     = spec.TextRole;
+        PlaceholderTextNode.Role = spec.PlaceholderRole;
+
+        var focusColor = AtkUIColorHolder.Instance()->GetColorByte(spec.FocusColorID);
+        Data->FocusColor = focusColor;
+
+        if (Component != null)
+        {
+            Component->InputDataBase.FocusColor     = focusColor;
+            Component->ComponentTextData.FocusColor = focusColor;
+        }
     }
 
     public TextNode CurrentTextNode { get; }

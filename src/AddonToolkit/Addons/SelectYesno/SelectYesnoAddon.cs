@@ -3,6 +3,7 @@ using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.BaseTypes;
 using AddonToolkit.Nodes;
+using AddonToolkit.Styles;
 using Lumina.Text.ReadOnly;
 using OmenTools.Extensions;
 using OmenTools.Interop.Game.Models;
@@ -33,19 +34,7 @@ public sealed unsafe class SelectYesnoAddon : NativeAddon
             RememberClosePosition     = false,
             ParentAddonId             = options.ParentID,
             BlockedParentAddonId      = options.BlockedParentID,
-            CreateWindowNode = () =>
-            {
-                var window = new WindowNode();
-                window.ShowCloseButton               = true;
-                window.ShowConfigButton              = false;
-                window.ShowHelpButton                = false;
-                window.HeaderContainerNode.IsVisible = true;
-                window.HeaderCollisionNode.IsVisible = true;
-                window.TitleNode.IsVisible           = false;
-                window.SubtitleNode.IsVisible        = false;
-                window.DividingLineNode.IsVisible    = false;
-                return window;
-            }
+            Style                     = options.Style ?? UIStyles.Standard
         };
 
         addon.Open();
@@ -63,9 +52,11 @@ public sealed unsafe class SelectYesnoAddon : NativeAddon
         addon->SetOpenTransition(0.1f, 0, 30, 1.0f);
         addon->SetCloseTransition(0.1f, 0, 30, 1.0f);
 
-        if (WindowNode is WindowNode window)
+        if (WindowNode is { } window)
         {
             window.ShowCloseButton               = true;
+            window.ShowConfigButton              = false;
+            window.ShowHelpButton                = false;
             window.HeaderContainerNode.IsVisible = true;
             window.HeaderCollisionNode.IsVisible = true;
             window.TitleNode.IsVisible           = false;
@@ -76,9 +67,7 @@ public sealed unsafe class SelectYesnoAddon : NativeAddon
         PromptNode = new TextNode
         {
             Size          = new(344.0f, 0.0f),
-            TextColorID   = 1,
-            FontSize      = 14,
-            FontType      = FontType.Axis,
+            Role          = UITextRole.Body,
             LineSpacing   = 18,
             AlignmentType = options.PromptAlignment
         };

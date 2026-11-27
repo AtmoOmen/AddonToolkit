@@ -1,4 +1,5 @@
 using AddonToolkit.Interfaces;
+using AddonToolkit.Styles;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 
 namespace AddonToolkit.Nodes;
@@ -9,10 +10,10 @@ public class TextListItemNode<T> : ListItemNode<T>, IListItemNode
     {
         Label = new TextNode
         {
-            TextFlags     = TextFlags.Ellipsis,
             AlignmentType = AlignmentType.Left,
-            TextColorID   = 8
+            Role          = UITextRole.Body
         };
+        Label.AddTextFlags(TextFlags.Ellipsis);
         AddNode(Label);
     }
 

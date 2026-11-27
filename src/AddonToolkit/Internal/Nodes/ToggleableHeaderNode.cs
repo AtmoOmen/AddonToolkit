@@ -2,6 +2,7 @@ using System.Numerics;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.Classes;
 using AddonToolkit.Nodes;
+using AddonToolkit.Styles;
 using AddonToolkit.Timelines;
 using Lumina.Text.ReadOnly;
 
@@ -19,29 +20,21 @@ internal class ToggleableHeaderNode : CustomComponentNode
 
         ButtonTextureNode = new NineGridNode
         {
-            TexturePath        = "ui/uld/ListItemB.tex",
-            TextureSize        = new Vector2(48.0f, 28.0f),
-            TextureCoordinates = new Vector2(0.0f,  24.0f),
             NodeFlags = NodeFlags.Visible        |
                         NodeFlags.Enabled        |
                         NodeFlags.Fill           |
                         NodeFlags.HasCollision   |
                         NodeFlags.RespondToMouse |
-                        NodeFlags.Focusable,
-            TopOffset    = 10,
-            BottomOffset = 12,
-            LeftOffset   = 12,
-            RightOffset  = 12
+                        NodeFlags.Focusable
         };
         ButtonTextureNode.AttachNode(this);
 
         LabelTextNode = new TextNode
         {
             NodeFlags   = NodeFlags.AnchorLeft | NodeFlags.Visible | NodeFlags.Enabled,
-            TextColorID = 50,
-            FontSize    = 14,
             LineSpacing = 14,
-            Alpha       = 229.0f / 255.0f
+            Alpha       = 229.0f / 255.0f,
+            Role        = UITextRole.Button
         };
         LabelTextNode.AttachNode(this);
 
@@ -49,12 +42,9 @@ internal class ToggleableHeaderNode : CustomComponentNode
         {
             PartId = 0
         };
-        ToggleArrowImageNode.AddPart
-        (
-            new Part { TexturePath = "ui/uld/ListItemB.tex", TextureCoordinates = new Vector2(24.0f, 0.0f), Size = new Vector2(24.0f, 24.0f) },
-            new Part { TexturePath = "ui/uld/ListItemB.tex", TextureCoordinates = new Vector2(0.0f,  0.0f), Size = new Vector2(24.0f, 24.0f) }
-        );
         ToggleArrowImageNode.AttachNode(this);
+
+        ApplyStyle(ResolvedStyle);
 
         CollisionNode.AddEvent(AtkEventType.MouseOver, OnEvent);
         CollisionNode.AddEvent(AtkEventType.MouseOut,  OnEvent);
@@ -216,6 +206,36 @@ internal class ToggleableHeaderNode : CustomComponentNode
 
         LabelTextNode.Size     = new Vector2(Width                             - ToggleArrowImageNode.Width, 28.0f);
         LabelTextNode.Position = new Vector2(ToggleArrowImageNode.Bounds.Right + 1.0f,                       3.0f);
+    }
+
+    protected override void OnStyleChanged(UIStyle style)
+    {
+        base.OnStyleChanged(style);
+        ApplyStyle(style);
+    }
+
+    private void ApplyStyle(UIStyle style)
+    {
+        var spec = style.CollapsingHeader;
+        spec.Background.ApplyTo(ButtonTextureNode);
+        LabelTextNode.Role = spec.LabelRole;
+
+        ToggleArrowImageNode.PartsList.Clear();
+        ToggleArrowImageNode.PartsList.Add
+        (
+            new Part
+            {
+                TexturePath        = spec.CollapsedArrow.TexturePath,
+                TextureCoordinates = spec.CollapsedArrow.Coordinates,
+                Size               = spec.CollapsedArrow.Size
+            },
+            new Part
+            {
+                TexturePath        = spec.ExpandedArrow.TexturePath,
+                TextureCoordinates = spec.ExpandedArrow.Coordinates,
+                Size               = spec.ExpandedArrow.Size
+            }
+        );
     }
 
     private unsafe void OnEvent

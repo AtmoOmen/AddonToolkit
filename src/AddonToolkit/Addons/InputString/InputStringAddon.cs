@@ -3,6 +3,7 @@ using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.BaseTypes;
 using AddonToolkit.Nodes;
+using AddonToolkit.Styles;
 using Lumina.Text.ReadOnly;
 using OmenTools.Extensions;
 using OmenTools.Interop.Game.Models;
@@ -33,19 +34,7 @@ public sealed unsafe class InputStringAddon : NativeAddon
             RememberClosePosition     = false,
             ParentAddonId             = options.ParentID,
             BlockedParentAddonId      = options.BlockedParentID,
-            CreateWindowNode = () =>
-            {
-                var window = new WindowNode();
-                window.ShowCloseButton               = true;
-                window.ShowConfigButton              = false;
-                window.ShowHelpButton                = false;
-                window.HeaderContainerNode.IsVisible = true;
-                window.HeaderCollisionNode.IsVisible = true;
-                window.TitleNode.IsVisible           = false;
-                window.SubtitleNode.IsVisible        = false;
-                window.DividingLineNode.IsVisible    = false;
-                return window;
-            }
+            Style                     = options.Style ?? UIStyles.Standard
         };
 
         addon.Open();
@@ -66,9 +55,11 @@ public sealed unsafe class InputStringAddon : NativeAddon
     {
         hasResult = false;
 
-        if (WindowNode is WindowNode window)
+        if (WindowNode is { } window)
         {
             window.ShowCloseButton               = true;
+            window.ShowConfigButton              = false;
+            window.ShowHelpButton                = false;
             window.HeaderContainerNode.IsVisible = true;
             window.HeaderCollisionNode.IsVisible = true;
             window.TitleNode.IsVisible           = false;
@@ -78,24 +69,18 @@ public sealed unsafe class InputStringAddon : NativeAddon
 
         PromptNode = new TextNode
         {
-            Size               = new(PROMPT_WIDTH, 0.0f),
-            TextColorID        = 8,
-            TextOutlineColorID = 7,
-            FontSize           = 14,
-            FontType           = FontType.Axis,
-            LineSpacing        = 21,
-            AlignmentType      = options.PromptAlignment
+            Size          = new(PROMPT_WIDTH, 0.0f),
+            Role          = UITextRole.Body,
+            LineSpacing   = 21,
+            AlignmentType = options.PromptAlignment
         };
         PromptNode.AddTextFlags(TextFlags.WordWrap, TextFlags.MultiLine);
         PromptNode.AttachNode(this);
 
         LabelNode = new TextNode
         {
-            Size               = new(LABEL_WIDTH, LABEL_HEIGHT),
-            TextColorID        = 3,
-            TextOutlineColorID = 7,
-            FontSize           = 12,
-            FontType           = FontType.Axis
+            Size = new(LABEL_WIDTH, LABEL_HEIGHT),
+            Role = UITextRole.Secondary
         };
         LabelNode.AttachNode(this);
 

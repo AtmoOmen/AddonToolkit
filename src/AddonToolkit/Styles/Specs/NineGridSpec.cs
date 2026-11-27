@@ -1,0 +1,113 @@
+using System.Numerics;
+using AddonToolkit.Classes;
+using AddonToolkit.Nodes;
+
+namespace AddonToolkit.Styles.Specs;
+
+/// <summary>描述单图九宫格或多图 9-Part 九宫格的完整绘制规格。</summary>
+public sealed record NineGridSpec
+(
+    Vector4                          Offsets,
+    byte                             PartsRenderType,
+    TextureSlice?                    SinglePart = null,
+    IReadOnlyList<NineGridPartSpec>? Parts      = null
+)
+{
+    /// <summary>构造基于单张纹理切片的常规九宫格规格。</summary>
+    public static NineGridSpec Single
+    (
+        string  texturePath,
+        Vector2 coordinates,
+        Vector2 size,
+        Vector4 offsets,
+        byte    partsRenderType = 0
+    ) =>
+        new
+        (
+            offsets,
+            partsRenderType,
+            new TextureSlice(texturePath, coordinates, size)
+        );
+
+    /// <summary>构造基于 9 个独立切片的多图九宫格规格。</summary>
+    public static NineGridSpec MultiPart
+    (
+        IReadOnlyList<NineGridPartSpec> parts,
+        Vector4                         offsets,
+        byte                            partsRenderType = 17
+    ) =>
+        new(offsets, partsRenderType, null, parts);
+
+    /// <summary>构造 FFXIV 标准四贴图（Corner / H / V / HV）9-Part 九宫格规格。</summary>
+    public static NineGridSpec FourTextureGrid
+    (
+        string  cornerPath,
+        string  horizontalPath,
+        string  verticalPath,
+        string  centerPath,
+        Vector2 topCornerSize,
+        Vector2 bottomCornerSize,
+        Vector2 horizontalSize,
+        Vector2 verticalSize,
+        Vector2 centerSize,
+        Vector4 offsets,
+        byte    partsRenderType = 17
+    ) =>
+        new
+        (
+            offsets,
+            partsRenderType,
+            null,
+            [
+                new(cornerPath, Vector2.Zero, topCornerSize),
+                new(horizontalPath, Vector2.Zero, new Vector2(horizontalSize.X, topCornerSize.Y)),
+                new(cornerPath, topCornerSize with { Y = 0.0f }, topCornerSize),
+                new(verticalPath, Vector2.Zero, new Vector2(topCornerSize.X, verticalSize.Y)),
+                new(centerPath, Vector2.Zero, centerSize),
+                new(verticalPath, topCornerSize with { Y = 0.0f }, new Vector2(topCornerSize.X, verticalSize.Y)),
+                new(cornerPath, topCornerSize with { X = 0.0f }, bottomCornerSize),
+                new(horizontalPath, topCornerSize with { X = 0.0f }, new Vector2(horizontalSize.X, bottomCornerSize.Y)),
+                new(cornerPath, topCornerSize, bottomCornerSize)
+            ]
+        );
+
+    /// <summary>将规格应用到九宫格节点，自动处理单图与多图切换并释放旧资源。</summary>
+    public void ApplyTo(NineGridNode node)
+    {
+        node.Offsets         = Offsets;
+        node.PartsRenderType = PartsRenderType;
+        node.PartId          = 0;
+
+        if (Parts is { Count: > 0 })
+        {
+            node.PartsList.Clear();
+
+            var parts = new Part[Parts.Count];
+
+            for (var index = 0; index < Parts.Count; index++)
+            {
+                var item = Parts[index];
+                parts[index] = new Part
+                {
+                    Id                 = (uint)index,
+                    TexturePath        = item.TexturePath,
+                    TextureCoordinates = item.Coordinates,
+                    Size               = item.Size
+                };
+            }
+
+            node.PartsList.Add(parts);
+            return;
+        }
+
+        if (SinglePart is not { } single)
+            return;
+
+        if (node.PartsList.Count > 1)
+            node.PartsList.Clear();
+
+        node.TexturePath        = single.TexturePath;
+        node.TextureCoordinates = single.Coordinates;
+        node.TextureSize        = single.Size;
+    }
+}

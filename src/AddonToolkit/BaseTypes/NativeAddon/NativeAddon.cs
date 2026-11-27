@@ -4,7 +4,6 @@ using FFXIVClientStructs.FFXIV.Client.System.Memory;
 using FFXIVClientStructs.FFXIV.Client.System.String;
 using FFXIVClientStructs.FFXIV.Client.UI;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using AddonToolkit.BaseTypes.ComponentNode;
 using AddonToolkit.Nodes;
 
 namespace AddonToolkit.BaseTypes;
@@ -24,12 +23,7 @@ public unsafe partial class NativeAddon
     /// <summary>
     ///     Gets the window node for this addon, or null when <see cref="HasWindowNode" /> is false or the addon is an overlay.
     /// </summary>
-    protected WindowNodeBase? WindowNode { get; private set; }
-
-    /// <summary>
-    ///     Gets or inits a function to be called for creating the window with a custom window node.
-    /// </summary>
-    public Func<WindowNodeBase>? CreateWindowNode { get; init; }
+    protected WindowNode? WindowNode { get; private set; }
 
     /// <summary>
     ///     Root node for this NativeAddon.
@@ -87,11 +81,13 @@ public unsafe partial class NativeAddon
         {
             NodeId          = 1,
             NodeFlags       = NodeFlags.Visible | NodeFlags.Enabled | NodeFlags.Fill,
-            IsAddonRootNode = true
+            IsAddonRootNode = true,
+            Style           = Style
         };
 
-        if (!IsOverlayAddon && HasWindowNode)
-            WindowNode = CreateWindowNode?.Invoke() ?? new WindowNode { NodeId = 2 };
+        if (!IsOverlayAddon &&
+            HasWindowNode)
+            WindowNode = new WindowNode(Style, ShowWindowHeader) { NodeId = 2 };
 
         InternalAddon->NameString = InternalName;
 

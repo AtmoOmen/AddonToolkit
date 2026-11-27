@@ -1,6 +1,7 @@
 using System.Numerics;
 using AddonToolkit.BaseTypes.ComponentNode;
 using AddonToolkit.Enums;
+using AddonToolkit.Styles;
 using AddonToolkit.Timelines;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using Lumina.Data.Parsing.Uld;
@@ -15,70 +16,49 @@ public unsafe class RadioButtonNode : ComponentNode<AtkComponentRadioButton, Atk
     private readonly NineGridNode unselectedTabNode;
     private readonly NineGridNode selectedTabNode;
 
-    private RadioButtonStyle style = RadioButtonStyle.Standard;
+    private RadioButtonStyle radioButtonStyle = RadioButtonStyle.Standard;
     private bool             isComponentInitialized;
 
     public RadioButtonNode(RadioButtonStyle style = RadioButtonStyle.Standard)
     {
-        this.style = style;
+        radioButtonStyle = style;
         SetInternalComponentType(ComponentType.RadioButton);
 
         unselectedImageNode = new ImageNode
         {
-            NodeId             = 4,
-            TexturePath        = RADIO_TEXTURE,
-            TextureCoordinates = Vector2.Zero,
-            TextureSize        = new Vector2(16.0f, 16.0f),
-            Size               = new Vector2(16.0f, 16.0f),
-            WrapMode           = WrapMode.Tile
+            NodeId = 4,
+            Size   = new Vector2(16.0f, 16.0f)
         };
         unselectedImageNode.AttachNode(this);
 
         selectedImageNode = new ImageNode
         {
-            NodeId             = 3,
-            TexturePath        = RADIO_TEXTURE,
-            TextureCoordinates = new Vector2(16.0f, 0.0f),
-            TextureSize        = new Vector2(16.0f, 16.0f),
-            Size               = new Vector2(16.0f, 16.0f),
-            IsVisible          = false,
-            WrapMode           = WrapMode.Tile
+            NodeId    = 3,
+            Size      = new Vector2(16.0f, 16.0f),
+            IsVisible = false
         };
         selectedImageNode.AttachNode(this);
 
         unselectedTabNode = new NineGridNode
         {
-            Position           = new Vector2(-2.0f, -1.0f),
-            TexturePath        = TAB_TEXTURE,
-            TextureCoordinates = Vector2.Zero,
-            TextureSize        = new Vector2(88.0f, 26.0f),
-            LeftOffset         = 16.0f,
-            RightOffset        = 16.0f,
-            IsVisible          = false
+            Position  = new Vector2(-2.0f, -1.0f),
+            IsVisible = false
         };
         unselectedTabNode.AttachNode(this);
 
         selectedTabNode = new NineGridNode
         {
-            Position           = new Vector2(-2.0f, -1.0f),
-            TexturePath        = TAB_TEXTURE,
-            TextureCoordinates = new Vector2(0.0f,  26.0f),
-            TextureSize        = new Vector2(88.0f, 26.0f),
-            LeftOffset         = 16.0f,
-            RightOffset        = 16.0f,
-            IsVisible          = false
+            Position  = new Vector2(-2.0f, -1.0f),
+            IsVisible = false
         };
         selectedTabNode.AttachNode(this);
 
         LabelNode = new TextNode
         {
-            NodeId             = 2,
-            Position           = new Vector2(20.0f, 0.0f),
-            Size               = new Vector2(98.0f, 16.0f),
-            FontSize           = 14,
-            TextColorID        = 8,
-            TextOutlineColorID = 7,
-            AlignmentType      = AlignmentType.Left
+            NodeId        = 2,
+            Position      = new Vector2(20.0f, 0.0f),
+            Size          = new Vector2(98.0f, 16.0f),
+            AlignmentType = AlignmentType.Left
         };
         LabelNode.AttachNode(this);
 
@@ -98,15 +78,15 @@ public unsafe class RadioButtonNode : ComponentNode<AtkComponentRadioButton, Atk
 
     public TextNode LabelNode { get; }
 
-    public RadioButtonStyle Style
+    public RadioButtonStyle RadioButtonStyle
     {
-        get => style;
+        get => radioButtonStyle;
         set
         {
-            if (style == value)
+            if (radioButtonStyle == value)
                 return;
 
-            style = value;
+            radioButtonStyle = value;
             ApplyStyle();
             UpdateLayout();
         }
@@ -130,7 +110,7 @@ public unsafe class RadioButtonNode : ComponentNode<AtkComponentRadioButton, Atk
             LabelNode.String = value;
 
             if (AutoResizeWidth &&
-                style == RadioButtonStyle.Standard)
+                radioButtonStyle == RadioButtonStyle.Standard)
                 Width = LabelNode.GetTextDrawSize().X + 24.0f;
         }
     }
@@ -160,7 +140,7 @@ public unsafe class RadioButtonNode : ComponentNode<AtkComponentRadioButton, Atk
         {
             Component->IsSelected = value;
 
-            if (style == RadioButtonStyle.Tab)
+            if (radioButtonStyle == RadioButtonStyle.Tab)
             {
                 selectedTabNode.IsVisible   = value;
                 unselectedTabNode.IsVisible = !value;
@@ -171,18 +151,25 @@ public unsafe class RadioButtonNode : ComponentNode<AtkComponentRadioButton, Atk
     }
 
     public override Vector2 PreferredSize =>
-        style == RadioButtonStyle.Tab ?
-            new Vector2(88.0f,  26.0f) :
+        radioButtonStyle == RadioButtonStyle.Tab ?
+            ResolvedStyle.RadioButton.TabPreferredSize :
             new Vector2(120.0f, 20.0f);
 
     public override Vector2 MinimumSize =>
-        style == RadioButtonStyle.Tab ?
+        radioButtonStyle == RadioButtonStyle.Tab ?
             new Vector2(36.0f, 22.0f) :
             new Vector2(20.0f, 16.0f);
 
     protected override void OnSizeChanged()
     {
         base.OnSizeChanged();
+        UpdateLayout();
+    }
+
+    protected override void OnStyleChanged(UIStyle style)
+    {
+        base.OnStyleChanged(style);
+        ApplyStyle();
         UpdateLayout();
     }
 
@@ -198,7 +185,13 @@ public unsafe class RadioButtonNode : ComponentNode<AtkComponentRadioButton, Atk
 
     private void ApplyStyle()
     {
-        var isTab = style == RadioButtonStyle.Tab;
+        var isTab = radioButtonStyle == RadioButtonStyle.Tab;
+        var spec  = ResolvedStyle.RadioButton;
+
+        spec.StandardUnselected.ApplyTo(unselectedImageNode);
+        spec.StandardSelected.ApplyTo(selectedImageNode);
+        spec.TabUnselected.ApplyTo(unselectedTabNode);
+        spec.TabSelected.ApplyTo(selectedTabNode);
 
         unselectedImageNode.ClearTimeline();
         selectedImageNode.ClearTimeline();
@@ -219,14 +212,14 @@ public unsafe class RadioButtonNode : ComponentNode<AtkComponentRadioButton, Atk
         {
             LabelNode.Position      = new Vector2(13.0f, 2.0f);
             LabelNode.AlignmentType = AlignmentType.Center;
-            LabelNode.TextColorID   = 50;
+            LabelNode.Role          = spec.TabLabelRole;
             BuildTabTimelines();
         }
         else
         {
             LabelNode.Position      = new Vector2(20.0f, 0.0f);
             LabelNode.AlignmentType = AlignmentType.Left;
-            LabelNode.TextColorID   = 8;
+            LabelNode.Role          = spec.StandardLabelRole;
             BuildStandardTimelines();
         }
 
@@ -246,7 +239,7 @@ public unsafe class RadioButtonNode : ComponentNode<AtkComponentRadioButton, Atk
 
     private void UpdateLayout()
     {
-        if (style == RadioButtonStyle.Tab)
+        if (radioButtonStyle == RadioButtonStyle.Tab)
         {
             var bgSize = Size + new Vector2(4.0f, 2.0f);
             unselectedTabNode.Size = bgSize;
@@ -425,11 +418,4 @@ public unsafe class RadioButtonNode : ComponentNode<AtkComponentRadioButton, Atk
             .AddFrameSetWithFrame(90,  99,  90,  alpha: 102, addColor: Vector3.Zero, multiplyColor: new Vector3(80.0f))
             .AddFrameSetWithFrame(100, 159, 100, alpha: 255, addColor: Vector3.Zero, multiplyColor: new Vector3(100.0f))
             .Build();
-
-    #region 常量
-
-    private const string RADIO_TEXTURE = "ui/uld/RadioButtonA.tex";
-    private const string TAB_TEXTURE   = "ui/uld/TabButtonA.tex";
-
-    #endregion
 }

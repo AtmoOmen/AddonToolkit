@@ -1,4 +1,5 @@
 using System.Numerics;
+using AddonToolkit.Styles;
 using Lumina.Text.ReadOnly;
 
 namespace AddonToolkit.BaseTypes;
@@ -175,6 +176,12 @@ public unsafe partial class NativeAddon
     public bool OpenInBounds { get; init; } = true;
 
     internal bool IsOverlayAddon { get; init; }
+
+    /// <summary>界面使用的视觉风格，自动级联至窗口外框与全部子节点。</summary>
+    public UIStyle Style { get; init; } = UIStyles.Standard;
+
+    /// <summary>是否显示窗口标题栏、关闭按钮并启用标题栏拖动。</summary>
+    public bool ShowWindowHeader { get; init; } = true;
 
     /// <summary>
     ///     Gets or inits whether allocation creates a window node.

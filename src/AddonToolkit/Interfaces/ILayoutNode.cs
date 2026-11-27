@@ -2,6 +2,7 @@ using AddonToolkit.BaseTypes;
 using AddonToolkit.Classes;
 using AddonToolkit.Enums;
 using AddonToolkit.Nodes;
+using AddonToolkit.Styles;
 
 namespace AddonToolkit.Interfaces;
 
@@ -39,6 +40,11 @@ public interface ILayoutNode : ILayoutUpdatable, IControllerNavigable
     ///     获取或设置背景节点相对容器外框的四向边距，支持负值向外扩展。
     /// </summary>
     LayoutEdges BackgroundMargin { get; set; }
+
+    /// <summary>
+    ///     获取或设置随当前界面风格自动联动的容器底板语义类型。
+    /// </summary>
+    SurfaceKind? Surface { get; set; }
 
     /// <summary>
     ///     应用预设九宫格背景；若当前背景已是九宫格节点则原地更新，否则新建并绑定。

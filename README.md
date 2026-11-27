@@ -16,78 +16,43 @@ Dalamud 服务、调试命令与调试窗口由 OmenTools 提供，原生界面�
 
 ## 界面风格
 
-`AddonToolkit.Styles` 提供整套界面风格的复用入口。风格负责窗口外框、内容边距、文字样式、按钮与分隔线，业务模块负责内容和列表布局。
+`AddonToolkit.Styles` 为所有窗口与基础控件提供内建的级联风格体系。`UIStyle` 负责窗口分层外观、度量、语义文字色板及全部基础控件的视觉规格，业务模块只需声明控件与布局，无需手动指定资源坐标或为各主题维护配色。
 
-当前提供 `AddonToolkit.Styles.Island.IslandUIStyle`，参考工房生产计划、背包及猫耳小员请求等原生界面，包含木纹背景、绳结边饰、椰树水印、棕色按钮及装饰关闭按钮。正文使用固定深棕色，按钮使用固定白色，避免游戏界面主题改变文字与底板的对比度。
+### 内置风格（`UIStyles`）
 
-### 独立窗口
+- `UIStyles.Standard`：游戏标准系统风格，随全局暗黑、明亮、经典、清蓝主题自动联动。
+- `UIStyles.Island`：无人岛（MJI）木纹风格，包含完整专属按钮、页签、下拉框、滚动条、列表项、输入框、子面板与深棕文字色板。
+- `UIStyles.OccultCrescent`：新月岛（MKD）星空风格，包含裁剪月亮与纹饰窗框、焦点时间轴及面板，交互控件自动回退标准皮肤。
+- `UIStyles.BeastmasterNote` / `UIStyles.BeastmasterShop`：驯兽师（XBM）图鉴与商店双风格，使用九图独立拼接九宫格与暖色描边色板。
+- `UIStyles.CosmicExploration`：宇宙探索（WKS）科幻风格，包含顶层金属边框、网格底纹、专属按钮、下拉框、滚动条与高对比色板。
+- `UIStyles.BlueMage`：青魔法书（Aoz）典籍风格，包含蓝边羊皮纸外框、圆形饰框关闭按钮与典籍面板。
 
-在 `NativeAddon` 初始化时通过现有 `CreateWindowNode` 接入，标题、关闭、拖动及焦点处理沿用原生窗口组件：
+### 窗口与附加面板
+
+在 `NativeAddon` 或 `AttachedAddon` 初始化时直接指定 `Style`，风格会自动级联至窗口外框与整棵节点子树：
 
 ```csharp
-var style = new IslandUIStyle();
-var addon = new NativeAddon
+var addon = new ExampleAddon
 {
     InternalName = "ExampleIslandWindow",
-    Title = title,
-    Size = new(480, 384),
-    ContentPadding = Vector2.Zero,
-    CreateWindowNode = () => style.CreateWindow()
+    Title        = title,
+    Size         = new(480, 384),
+    Style        = UIStyles.Island
 };
 ```
 
-`ContentStartPosition` 和 `ContentSize` 已扣除风格边框与标题栏。`ContentPadding` 是额外的业务留白；设为零表示只保留风格自身的内边距。
+附加面板默认隐藏标题栏（`ShowWindowHeader = false`），沿用同一套 `WindowNode` 与 `UIStyle` 体系；游离挂接到原生界面的独立节点也可直接设置 `node.Style = UIStyles.Island`。
 
-### 附加面板
+### 风格感知控件
 
-`AttachedAddon` 可直接设置 `Style`，自动使用无标题栏的风格窗口，保留原有跟随定位与开关行为：
+- `TextNode`：默认采用 `UITextRole.Body`，可通过 `Role` 指定 `Title`、`Subtitle`、`Heading`、`Body`、`Secondary`、`Accent`、`Button`、`PrimaryButton`、`Input`、`Placeholder`；用户显式覆写的字号、颜色或标记受保护，不会被级联覆盖。
+- `ButtonNode`、`CheckboxNode`、`RadioButtonNode`、`DropDownNode<T>`、`TextInputNode`、`NumericInputNode`、`ScrollBarNode`、`ListItemNode<T>`、`CollapsingHeaderNode`：挂载至带风格的容器或窗口后自动切换对应皮肤。
+- `SeparatorNode`：支持 `Solid`、`Dashed`、`Header`、`Vertical` 四种语义分隔线。
+- `LayoutNode.Surface`：为布局容器绑定随当前风格联动的语义底板（`Panel`、`Inset`、`Card`、`Highlight`、`HeaderBar`）。
 
-```csharp
-var panel = new ExampleAttachedAddon
-{
-    InternalName = "ExampleIslandPanel",
-    Title = title,
-    Size = new(480, 384),
-    Style = style,
-    ContentPadding = Vector2.Zero
-};
-```
+### 扩展自定义风格
 
-`ExampleAttachedAddon` 表示业务模块自己的 `AttachedAddon` 派生类。指定 `Style` 后，由风格创建窗口，不再另行指定 `CreateWindowNode` 或覆盖 `HasWindowNode`。
-
-业务内容通过 `ContentStartPosition` 定位，通过 `ContentSize` 获取可用尺寸。内容高度变化后可使用 `SetWindowSize(Size.X, contentHeight + Size.Y - ContentSize.Y)` 保留风格的上下边距；外框和装饰会随尺寸变化更新，无须逐帧处理。
-
-### 内容控件
-
-```csharp
-var heading = style.CreateText(UITextRole.Heading);
-heading.String = headingText;
-heading.Size = new(contentWidth, 24);
-
-var body = style.CreateText();
-body.String = bodyText;
-body.Size = new(contentWidth, 48);
-
-var button = style.CreateButton();
-button.String = buttonText;
-button.Size = new(contentWidth, 32);
-button.OnClick = onClick;
-
-var separator = style.CreateSeparator();
-separator.Width = contentWidth;
-```
-
-文字用途包含 `Title`、`Subtitle`、`Heading`、`Body` 和 `Button`。`ApplyTextStyle` 可为已有文字节点应用同样的样式，不会改动其内容、位置、尺寸与事件。正文默认支持换行；标题和副标题默认使用省略号，防止长文字覆盖其他标题栏元素。
-
-仅需要外框时可使用 `style.CreateFrame()`，按其 `ContentStartPosition` 和 `ContentSize` 布置内容。无人岛外框另提供 `ShowWatermark` 与 `ShowDecorations`，可分别控制水印和绳结边饰。
-
-风格对象只保存定义，可以供多个窗口复用；创建出的节点属于各自宿主，不共享节点实例。节点在游戏界面线程创建，挂接后由宿主节点树统一释放。关闭后重新打开窗口时重新创建节点即可。
-
-### 添加其他风格
-
-继承 `UIStyle`，定义内容内边距、推荐最小尺寸、标题栏度量及各类控件的创建方法，并提供对应的 `WindowFrameNode` 实现。`StyledWindowNode` 负责公共窗口行为，各风格只处理自身外观与布局。纹理和配色集中在具体风格中，业务模块无需填写资源坐标或颜色行号。
-
-风格在创建窗口时确定。新增风格不需要修改现有风格的枚举分支，也不需要修改业务模块中的窗口交互逻辑。
+继承 `UIStyle`，仅需实现 `WindowMetrics` 与 `CreateWindowChrome()`，并按需覆写差异控件规格，未覆写部分自动沿用标准皮肤与全局主题联动能力。
 
 ## 许可证
 

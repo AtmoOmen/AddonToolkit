@@ -3,7 +3,6 @@ using AddonToolkit.BaseTypes;
 using AddonToolkit.Classes;
 using AddonToolkit.Enums;
 using AddonToolkit.Nodes;
-using AddonToolkit.Presets;
 using Dalamud.Interface;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using Lumina.Data.Parsing.Uld;
@@ -82,7 +81,7 @@ public class ColorPickerAddon : NativeAddon
         = ColorHelpers.RgbaToHsv(new Vector4(1.0f, 0.0f, 0.0f, 1.0f));
 
     private ColorPickerNode? ColorPicker         { get; set; }
-    private NineGridNode?    HorizontalLine      { get; set; }
+    private SeparatorNode?   HorizontalLine      { get; set; }
     private ButtonNode?      ConfirmButton       { get; set; }
     private ButtonNode?      DefaultColorPreview { get; set; }
     private ButtonNode?      CancelButton        { get; set; }
@@ -114,8 +113,10 @@ public class ColorPickerAddon : NativeAddon
 
             ColorPicker.SetColor(initialRgba);
 
-            HorizontalLine        = NodePresets.CreateHorizontalLine();
-            HorizontalLine.Height = 2.0f;
+            HorizontalLine = new SeparatorNode
+            {
+                Height = 2.0f
+            };
             rootLayer.AddNode
             (
                 HorizontalLine,

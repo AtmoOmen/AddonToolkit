@@ -1,6 +1,7 @@
 using System.Numerics;
 using AddonToolkit.BaseTypes.ComponentNode;
 using AddonToolkit.Nodes;
+using AddonToolkit.Styles;
 using AddonToolkit.Timelines;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 
@@ -12,16 +13,8 @@ internal sealed unsafe class ScrollBarForegroundButtonNode : ComponentNode<AtkCo
     {
         SetInternalComponentType(ComponentType.Button);
 
-        ButtonTexture = new NineGridNode
-        {
-            TexturePath        = "ui/uld/ScrollBarA.tex",
-            TextureCoordinates = Vector2.Zero,
-            TextureSize        = new Vector2(8.0f, 16.0f),
-            TopOffset          = 4.0f,
-            BottomOffset       = 4.0f,
-            LeftOffset         = 0.0f,
-            RightOffset        = 0.0f
-        };
+        ButtonTexture = new NineGridNode();
+        ResolvedStyle.ScrollBar.Thumb.ApplyTo(ButtonTexture);
         ButtonTexture.AttachNode(this);
 
         Data->Nodes[0] = 0;
@@ -32,6 +25,12 @@ internal sealed unsafe class ScrollBarForegroundButtonNode : ComponentNode<AtkCo
     }
 
     public NineGridNode ButtonTexture { get; }
+
+    protected override void OnStyleChanged(UIStyle style)
+    {
+        base.OnStyleChanged(style);
+        style.ScrollBar.Thumb.ApplyTo(ButtonTexture);
+    }
 
     public bool IsHorizontalMode
     {

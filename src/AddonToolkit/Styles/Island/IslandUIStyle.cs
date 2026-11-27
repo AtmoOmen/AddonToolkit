@@ -1,72 +1,323 @@
 using System.Numerics;
+using AddonToolkit.Enums;
+using AddonToolkit.Styles.Specs;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using AddonToolkit.Nodes;
 
 namespace AddonToolkit.Styles.Island;
 
-/// <summary>提供无人岛木纹窗口、棕色按钮、金棕分隔线及不随游戏主题变色的配套文字样式。</summary>
+/// <summary>无人岛（MJI）完整界面风格，涵盖木纹外框、棕色按钮、页签、下拉框、列表项、滚动条、输入框、子面板与配套色板。</summary>
 public sealed class IslandUIStyle : UIStyle
 {
-    /// <summary>为无人岛边框与绳结装饰保留左右各 36、上下各 32 的空间。</summary>
-    public override Vector4 ContentInsets => new(36, 32, 36, 32);
+    public override WindowMetricsSpec WindowMetrics => METRICS;
 
-    /// <summary>保证背景九宫格与两侧装饰完整显示的最小外框尺寸。</summary>
-    public override Vector2 MinimumSize => new(320, 256);
+    public override WindowChrome CreateWindowChrome() => new IslandWindowChrome();
 
-    /// <summary>带标题栏窗口在外框内额外保留 32 的标题高度。</summary>
-    public override float HeaderHeight => 32;
+    public override CloseButtonStyleSpec CloseButton => ISLAND_CLOSE_BUTTON;
 
-    /// <summary>标题栏沿用无人岛窗口的原生位置，位于左侧 24、顶部 20。</summary>
-    public override Vector2 HeaderPosition => new(24, 20);
+    public override RadioButtonStyleSpec RadioButton => ISLAND_RADIO_BUTTON;
 
-    /// <summary>关闭按钮位于窗口右侧内缩 1、顶部内缩 2 的位置。</summary>
-    public override Vector2 CloseButtonOffset => new(1, 2);
+    public override DropDownStyleSpec DropDown => ISLAND_DROP_DOWN;
 
-    /// <summary>创建带木纹背景、椰树水印和绳结边饰的无人岛外框。</summary>
-    public override IslandWindowFrameNode CreateFrame() => new(this);
+    public override TextInputStyleSpec TextInput => ISLAND_TEXT_INPUT;
 
-    /// <summary>创建无人岛棕色文字按钮，包含悬停、按下和禁用状态。</summary>
-    public override IslandTextButtonNode CreateButton() => new(this);
+    public override NumericInputStyleSpec NumericInput => ISLAND_NUMERIC_INPUT;
 
-    /// <summary>创建带无人岛圆形装饰的关闭按钮，默认尺寸为 40 × 40。</summary>
-    public override IslandCloseButtonNode CreateCloseButton() => new();
+    public override ScrollBarStyleSpec ScrollBar => ISLAND_SCROLL_BAR;
 
-    /// <summary>创建高度为 12 的无人岛水平分隔线，左右端保持原始形状。</summary>
-    public override NineGridNode CreateSeparator() => new NineGridNode
-    {
-        TexturePath        = "ui/uld/Mji_Window.tex",
-        TextureCoordinates = new(220, 150),
-        TextureSize        = new(64, 12),
-        Offsets            = new(0, 0, 30, 30),
-        Size               = new(64, 12)
-    };
+    public override ListItemStyleSpec ListItem => ISLAND_LIST_ITEM;
 
-    /// <summary>按文字用途应用无人岛字体与固定色号；正文使用深棕色，按钮使用白色，不受游戏界面主题影响。</summary>
-    /// <param name="node">需要应用样式的文字节点。</param>
-    /// <param name="role">文字用途，决定字号、字体、换行方式与颜色。</param>
-    public override void ApplyTextStyle(TextNode node, UITextRole role)
-    {
-        node.FontType = role == UITextRole.Title ?
-                            FontType.TrumpGothic :
-                            FontType.Axis;
-        node.FontSize = role switch
+    public override TextStyleSpec GetTextStyle(UITextRole role) =>
+        role switch
         {
-            UITextRole.Title                          => 23,
-            UITextRole.Subtitle or UITextRole.Heading => 12,
-            _                                         => 14
+            UITextRole.Title         => ISLAND_TITLE_TEXT,
+            UITextRole.Subtitle      => ISLAND_SUBTITLE_TEXT,
+            UITextRole.Heading       => ISLAND_HEADING_TEXT,
+            UITextRole.Secondary     => ISLAND_SECONDARY_TEXT,
+            UITextRole.Accent        => ISLAND_ACCENT_TEXT,
+            UITextRole.Button        => ISLAND_BUTTON_TEXT,
+            UITextRole.PrimaryButton => base.GetTextStyle(UITextRole.PrimaryButton),
+            UITextRole.Input         => ISLAND_INPUT_TEXT,
+            UITextRole.Placeholder   => ISLAND_PLACEHOLDER_TEXT,
+            _                        => ISLAND_BODY_TEXT
         };
-        node.LineSpacing = role == UITextRole.Body ?
-                               20u :
-                               24u;
-        node.TextColorID = role == UITextRole.Button ?
-                               50u :
-                               68u;
-        node.TextOutlineColorID = 7;
-        node.TextFlags = role switch
+
+    public override ButtonStyleSpec GetButtonSpec(ButtonStyle style) =>
+        style switch
         {
-            UITextRole.Body                         => TextFlags.WordWrap | TextFlags.MultiLine,
-            UITextRole.Title or UITextRole.Subtitle => TextFlags.Ellipsis,
-            _                                       => 0
+            ButtonStyle.ButtonB   => base.GetButtonSpec(ButtonStyle.ButtonB),
+            ButtonStyle.IconFrame => ISLAND_BUTTON_ICON_FRAME,
+            ButtonStyle.ListItem  => ISLAND_BUTTON_LIST_ITEM,
+            _                     => ISLAND_BUTTON_A
         };
-    }
+
+    public override SeparatorStyleSpec GetSeparatorSpec(SeparatorKind kind) =>
+        kind switch
+        {
+            SeparatorKind.Header   => ISLAND_SEPARATOR_HEADER,
+            SeparatorKind.Dashed   => ISLAND_SEPARATOR_DASHED,
+            SeparatorKind.Vertical => base.GetSeparatorSpec(SeparatorKind.Vertical),
+            _                      => ISLAND_SEPARATOR_HEADER
+        };
+
+    public override NineGridSpec GetSurfaceSpec(SurfaceKind kind) =>
+        kind switch
+        {
+            SurfaceKind.Inset     => ISLAND_SURFACE_INSET,
+            SurfaceKind.Card      => ISLAND_SURFACE_CARD,
+            SurfaceKind.Highlight => ISLAND_SURFACE_HIGHLIGHT,
+            SurfaceKind.HeaderBar => ISLAND_SURFACE_HEADER_BAR,
+            _                     => ISLAND_SURFACE_PANEL
+        };
+
+    #region 常量
+
+    private const string WINDOW_TEXTURE        = "ui/uld/Mji_Window.tex";
+    private const string TEXT_INPUT_TEXTURE    = "ui/uld/MJITextInputA.tex";
+    private const string WINDOW_BUTTON_TEXTURE = "ui/uld/WindowA_Button.tex";
+
+    private static readonly WindowMetricsSpec METRICS = new
+    (
+        new Vector4(36.0f, 32.0f, 36.0f, 32.0f),
+        new Vector2(320.0f, 256.0f),
+        32.0f,
+        new Vector2(24.0f, 20.0f),
+        52.0f,
+        Vector2.Zero,
+        10.0f,
+        new Vector2(1.0f,  2.0f),
+        new Vector2(45.0f, 14.0f),
+        new Vector2(65.0f, 14.0f),
+        24.0f,
+        36.0f
+    );
+
+    private static readonly TextStyleSpec ISLAND_TITLE_TEXT = new
+    (
+        FontType.TrumpGothic,
+        23,
+        24,
+        68,
+        7,
+        TextFlags.Ellipsis
+    );
+
+    private static readonly TextStyleSpec ISLAND_SUBTITLE_TEXT = new
+    (
+        FontType.Axis,
+        12,
+        24,
+        30,
+        7,
+        TextFlags.Ellipsis
+    );
+
+    private static readonly TextStyleSpec ISLAND_HEADING_TEXT = new
+    (
+        FontType.Axis,
+        16,
+        24,
+        68,
+        7
+    );
+
+    private static readonly TextStyleSpec ISLAND_BODY_TEXT = new
+    (
+        FontType.Axis,
+        14,
+        20,
+        68,
+        7
+    );
+
+    private static readonly TextStyleSpec ISLAND_SECONDARY_TEXT = new
+    (
+        FontType.Axis,
+        12,
+        18,
+        30,
+        7
+    );
+
+    private static readonly TextStyleSpec ISLAND_ACCENT_TEXT = new
+    (
+        FontType.Axis,
+        14,
+        20,
+        18,
+        7
+    );
+
+    private static readonly TextStyleSpec ISLAND_BUTTON_TEXT = new
+    (
+        FontType.Axis,
+        12,
+        20,
+        50,
+        7
+    );
+
+    private static readonly TextStyleSpec ISLAND_INPUT_TEXT = new
+    (
+        FontType.Axis,
+        12,
+        14,
+        1,
+        1
+    );
+
+    private static readonly TextStyleSpec ISLAND_PLACEHOLDER_TEXT = new
+    (
+        FontType.Axis,
+        12,
+        14,
+        30,
+        7
+    );
+
+    private static readonly CloseButtonStyleSpec ISLAND_CLOSE_BUTTON = new
+    (
+        new Vector2(40.0f, 40.0f),
+        new TextureSlice(WINDOW_BUTTON_TEXTURE, Vector2.Zero, new Vector2(28.0f, 28.0f)),
+        new Vector2(6.0f, 5.0f),
+        new TextureSlice(WINDOW_TEXTURE, new Vector2(300.0f, 106.0f), new Vector2(40.0f, 40.0f)),
+        new Vector2(8.0f,  7.0f),
+        new Vector2(24.0f, 24.0f)
+    );
+
+    private static readonly ButtonStyleSpec ISLAND_BUTTON_A = new
+    (
+        NineGridSpec.Single(WINDOW_TEXTURE, new Vector2(304.0f, 348.0f), new Vector2(100.0f, 28.0f), new Vector4(0.0f, 0.0f, 16.0f, 16.0f)),
+        new Vector2(100.0f, 28.0f),
+        new Vector2(16.0f,  4.0f),
+        new Vector2(16.0f,  3.0f),
+        UITextRole.Button
+    );
+
+    private static readonly ButtonStyleSpec ISLAND_BUTTON_ICON_FRAME = new
+    (
+        NineGridSpec.Single(WINDOW_TEXTURE, new Vector2(306.0f, 222.0f), new Vector2(44.0f, 44.0f), new Vector4(10.0f)),
+        new Vector2(44.0f, 44.0f),
+        new Vector2(8.0f,  8.0f),
+        new Vector2(8.0f,  8.0f),
+        UITextRole.Button
+    );
+
+    private static readonly ButtonStyleSpec ISLAND_BUTTON_LIST_ITEM = new
+    (
+        NineGridSpec.Single(WINDOW_TEXTURE, new Vector2(220.0f, 128.0f), new Vector2(64.0f, 22.0f), new Vector4(0.0f, 0.0f, 16.0f, 1.0f)),
+        new Vector2(160.0f, 22.0f),
+        new Vector2(10.0f,  1.0f),
+        new Vector2(10.0f,  1.0f),
+        UITextRole.Body
+    );
+
+    private static readonly RadioButtonStyleSpec ISLAND_RADIO_BUTTON = new
+    (
+        new TextureSlice("ui/uld/RadioButtonA.tex", Vector2.Zero, new Vector2(16.0f, 16.0f), WrapMode.Tile),
+        new TextureSlice("ui/uld/RadioButtonA.tex", new Vector2(16.0f,               0.0f),  new Vector2(16.0f,  16.0f), WrapMode.Tile),
+        NineGridSpec.Single(WINDOW_TEXTURE, new Vector2(248.0f,                      170.0f), new Vector2(88.0f, 26.0f), new Vector4(0.0f, 0.0f, 16.0f, 16.0f)),
+        NineGridSpec.Single(WINDOW_TEXTURE, new Vector2(248.0f,                      196.0f), new Vector2(88.0f, 26.0f), new Vector4(0.0f, 0.0f, 16.0f, 16.0f)),
+        new Vector2(88.0f, 26.0f),
+        UITextRole.Body,
+        UITextRole.Button
+    );
+
+    private static readonly DropDownStyleSpec ISLAND_DROP_DOWN = new
+    (
+        NineGridSpec.Single(WINDOW_TEXTURE, new Vector2(248.0f, 348.0f), new Vector2(44.0f, 24.0f), new Vector4(0.0f, 0.0f, 16.0f, 16.0f)),
+        new TextureSlice(WINDOW_TEXTURE, new Vector2(292.0f,    348.0f), new Vector2(12.0f, 12.0f)),
+        NineGridSpec.Single(WINDOW_TEXTURE, new Vector2(248.0f, 222.0f), new Vector2(58.0f, 58.0f), new Vector4(12.0f)),
+        24.0f,
+        UITextRole.Button
+    );
+
+    private static readonly TextInputStyleSpec ISLAND_TEXT_INPUT = new
+    (
+        NineGridSpec.Single(WINDOW_TEXTURE,     new Vector2(400.0f, 320.0f), new Vector2(24.0f, 24.0f), new Vector4(10.0f)),
+        NineGridSpec.Single(TEXT_INPUT_TEXTURE, Vector2.Zero,                new Vector2(24.0f, 24.0f), new Vector4(10.0f)),
+        new TextureSlice(TEXT_INPUT_TEXTURE, new Vector2(68.0f,                                 0.0f), new Vector2(4.0f,    24.0f)),
+        NineGridSpec.Single(WINDOW_TEXTURE, new Vector2(248.0f,                                 222.0f), new Vector2(58.0f, 58.0f), new Vector4(12.0f)),
+        UITextRole.Input,
+        UITextRole.Placeholder,
+        67
+    );
+
+    private static readonly NumericInputStyleSpec ISLAND_NUMERIC_INPUT = new
+    (
+        NineGridSpec.Single(WINDOW_TEXTURE,     new Vector2(400.0f, 320.0f), new Vector2(24.0f, 24.0f), new Vector4(10.0f)),
+        NineGridSpec.Single(TEXT_INPUT_TEXTURE, Vector2.Zero,                new Vector2(24.0f, 24.0f), new Vector4(10.0f)),
+        new TextureSlice(TEXT_INPUT_TEXTURE, new Vector2(68.0f,                                 0.0f),   new Vector2(4.0f,  24.0f)),
+        new TextureSlice(WINDOW_TEXTURE,     new Vector2(344.0f,                                320.0f), new Vector2(28.0f, 28.0f)),
+        new TextureSlice(WINDOW_TEXTURE,     new Vector2(372.0f,                                320.0f), new Vector2(28.0f, 28.0f)),
+        UITextRole.Input,
+        67
+    );
+
+    private static readonly ScrollBarStyleSpec ISLAND_SCROLL_BAR = new
+    (
+        NineGridSpec.Single(WINDOW_TEXTURE, new Vector2(324.0f, 146.0f), new Vector2(8.0f, 16.0f), new Vector4(4.0f, 4.0f, 0.0f, 0.0f)),
+        8.0f
+    );
+
+    private static readonly ListItemStyleSpec ISLAND_LIST_ITEM = new
+    (
+        NineGridSpec.Single(WINDOW_TEXTURE, new Vector2(220.0f, 128.0f), new Vector2(64.0f, 22.0f), new Vector4(6.0f, 6.0f, 16.0f, 1.0f)),
+        NineGridSpec.Single(WINDOW_TEXTURE, new Vector2(220.0f, 106.0f), new Vector2(64.0f, 22.0f), new Vector4(6.0f, 6.0f, 16.0f, 1.0f)),
+        22.0f,
+        UITextRole.Body
+    );
+
+    private static readonly SeparatorStyleSpec ISLAND_SEPARATOR_HEADER = SeparatorStyleSpec.FromNineGrid
+    (
+        NineGridSpec.Single(WINDOW_TEXTURE, new Vector2(220.0f, 150.0f), new Vector2(64.0f, 12.0f), new Vector4(0.0f, 0.0f, 30.0f, 30.0f)),
+        12.0f
+    );
+
+    private static readonly SeparatorStyleSpec ISLAND_SEPARATOR_DASHED = SeparatorStyleSpec.FromTile
+    (
+        new TextureSlice(WINDOW_TEXTURE, new Vector2(220.0f, 162.0f), new Vector2(24.0f, 6.0f), WrapMode.Tile),
+        6.0f
+    );
+
+    private static readonly NineGridSpec ISLAND_SURFACE_PANEL = NineGridSpec.Single
+    (
+        WINDOW_TEXTURE,
+        new Vector2(248.0f, 280.0f),
+        new Vector2(44.0f,  44.0f),
+        new Vector4(10.0f)
+    );
+
+    private static readonly NineGridSpec ISLAND_SURFACE_INSET = NineGridSpec.Single
+    (
+        WINDOW_TEXTURE,
+        new Vector2(408.0f, 168.0f),
+        new Vector2(18.0f,  18.0f),
+        new Vector4(8.0f)
+    );
+
+    private static readonly NineGridSpec ISLAND_SURFACE_CARD = NineGridSpec.Single
+    (
+        WINDOW_TEXTURE,
+        new Vector2(306.0f, 222.0f),
+        new Vector2(44.0f,  44.0f),
+        new Vector4(10.0f)
+    );
+
+    private static readonly NineGridSpec ISLAND_SURFACE_HIGHLIGHT = NineGridSpec.Single
+    (
+        WINDOW_TEXTURE,
+        new Vector2(336.0f, 150.0f),
+        new Vector2(72.0f,  72.0f),
+        new Vector4(20.0f)
+    );
+
+    private static readonly NineGridSpec ISLAND_SURFACE_HEADER_BAR = NineGridSpec.Single
+    (
+        WINDOW_TEXTURE,
+        new Vector2(0.0f,   376.0f),
+        new Vector2(424.0f, 24.0f),
+        new Vector4(0.0f, 0.0f, 24.0f, 24.0f)
+    );
+
+    #endregion
 }

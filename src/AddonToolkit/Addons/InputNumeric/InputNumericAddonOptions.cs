@@ -1,3 +1,4 @@
+using AddonToolkit.Styles;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using Lumina.Text.ReadOnly;
 using OmenTools.Interop.Game.Models;
@@ -31,6 +32,8 @@ public sealed record InputNumericAddonOptions
     public ushort ParentID { get; init; }
 
     public ushort BlockedParentID { get; init; }
+
+    public UIStyle? Style { get; init; }
 
     public Action<InputNumericAddon, InputNumericAddonResultInfo>? Callback { get; init; }
 }

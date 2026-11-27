@@ -3,6 +3,7 @@ using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.Classes;
 using AddonToolkit.Enums;
+using AddonToolkit.Styles;
 using AddonToolkit.Timelines;
 using Lumina.Excel.Sheets;
 using Lumina.Text.ReadOnly;
@@ -42,38 +43,27 @@ public unsafe class DropDownNode<T> : CustomComponentNode
 
         BackgroundNode = new NineGridNode
         {
-            TexturePath        = "ui/uld/DropDownA.tex",
-            TextureSize        = new Vector2(44.0f,  23.0f),
-            TextureCoordinates = new Vector2(0.0f,   0.0f),
-            Size               = new Vector2(250.0f, 24.0f),
-            Height             = 23.0f,
-            LeftOffset         = 16.0f,
-            RightOffset        = 16.0f
+            Size   = new Vector2(250.0f, 24.0f),
+            Height = 23.0f
         };
         BackgroundNode.AttachNode(this);
 
         CollapseArrowNode = new ImageNode
         {
-            TexturePath        = "ui/uld/DropDownA.tex",
-            TextureCoordinates = new Vector2(44.0f, 0.0f),
-            TextureSize        = new Vector2(12.0f, 12.0f),
-            Position           = new Vector2(6.0f,  17.0f),
-            Size               = new Vector2(12.0f, 12.0f),
-            WrapMode           = WrapMode.Stretch
+            Position = new Vector2(6.0f,  17.0f),
+            Size     = new Vector2(12.0f, 12.0f)
         };
         CollapseArrowNode.AttachNode(this);
 
         LabelNode = new TextNode
         {
-            Position           = new Vector2(20.0f,  0.0f),
-            Size               = new Vector2(218.0f, 21.0f),
-            FontType           = FontType.Axis,
-            FontSize           = 12,
-            AlignmentType      = AlignmentType.Left,
-            TextColorID        = 50,
-            TextOutlineColorID = 7,
-            TextFlags          = TextFlags.Ellipsis
+            Position      = new Vector2(20.0f,  0.0f),
+            Size          = new Vector2(218.0f, 21.0f),
+            FontSize      = 12,
+            AlignmentType = AlignmentType.Left,
+            Role          = UITextRole.Button
         };
+        LabelNode.AddTextFlags(TextFlags.Ellipsis);
         LabelNode.AttachNode(this);
 
         defaultPlaceholder = IDataManager.Instance().GetExcelSheet<Addon>().GetRow(1818).Text;
@@ -88,17 +78,10 @@ public unsafe class DropDownNode<T> : CustomComponentNode
         PopupContainerNode.AddEvent(AtkEventType.MouseWheel,    OnMouseWheel);
         PopupContainerNode.AddEvent(AtkEventType.InputReceived, OnInputReceived);
 
-        PopupBackgroundNode = new NineGridNode
-        {
-            TexturePath        = "ui/uld/ListB.tex",
-            TextureCoordinates = new Vector2(0.0f,  0.0f),
-            TextureSize        = new Vector2(32.0f, 32.0f),
-            TopOffset          = 10,
-            BottomOffset       = 12,
-            LeftOffset         = 10,
-            RightOffset        = 10
-        };
+        PopupBackgroundNode = new NineGridNode();
         PopupBackgroundNode.AttachNode(PopupContainerNode);
+
+        ApplyStyle(ResolvedStyle);
 
         PopupScrollbarNode = new ScrollBarNode
         {
@@ -488,6 +471,21 @@ public unsafe class DropDownNode<T> : CustomComponentNode
         RebuildPopupList();
     }
 
+    protected override void OnStyleChanged(UIStyle style)
+    {
+        base.OnStyleChanged(style);
+        ApplyStyle(style);
+    }
+
+    private void ApplyStyle(UIStyle style)
+    {
+        var spec = style.DropDown;
+        spec.Background.ApplyTo(BackgroundNode);
+        spec.Arrow.ApplyTo(CollapseArrowNode);
+        spec.PopupBackground.ApplyTo(PopupBackgroundNode);
+        LabelNode.Role = spec.LabelRole;
+    }
+
     /// <inheritdoc />
     protected override AtkResNode* OnGetCollisionNodeAtCoords
     (
@@ -530,8 +528,8 @@ public unsafe class DropDownNode<T> : CustomComponentNode
             {
                 var buttonNode = new ButtonNode
                 {
-                    Style  = ButtonStyle.ListItem,
-                    Height = ITEM_HEIGHT
+                    ButtonStyle = ButtonStyle.ListItem,
+                    Height      = ITEM_HEIGHT
                 };
                 buttonNode.AddEvent(AtkEventType.MouseWheel,    OnMouseWheel);
                 buttonNode.AddEvent(AtkEventType.InputReceived, OnInputReceived);

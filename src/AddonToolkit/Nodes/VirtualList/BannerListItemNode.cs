@@ -2,6 +2,7 @@ using System.Numerics;
 using AddonToolkit.Classes;
 using AddonToolkit.Enums;
 using AddonToolkit.Interfaces;
+using AddonToolkit.Styles;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 
 namespace AddonToolkit.Nodes;
@@ -18,23 +19,23 @@ public class BannerListItemNode<T> : ListItemNode<T>, IListItemNode
         Title = new TextNode
         {
             Height        = LINE_HEIGHT,
-            TextFlags     = TextFlags.Ellipsis,
             AlignmentType = AlignmentType.BottomLeft,
-            TextColorID   = 8
+            Role          = UITextRole.Body
         };
+        Title.AddTextFlags(TextFlags.Ellipsis);
         Description = new TextNode
         {
             Height        = LINE_HEIGHT,
-            TextFlags     = TextFlags.Ellipsis,
             AlignmentType = AlignmentType.TopLeft,
-            TextColorID   = 3
+            Role          = UITextRole.Secondary
         };
+        Description.AddTextFlags(TextFlags.Ellipsis);
         Identifier = new TextNode
         {
-            TextFlags     = TextFlags.Ellipsis,
             AlignmentType = AlignmentType.Right,
-            TextColorID   = 3
+            Role          = UITextRole.Secondary
         };
+        Identifier.AddTextFlags(TextFlags.Ellipsis);
 
         var infoColumn = new FlexLayoutNode
         {
