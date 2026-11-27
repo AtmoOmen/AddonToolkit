@@ -242,7 +242,16 @@ public unsafe partial class TextNode : NodeBase<AtkTextNode>, ITextNode
         int  digits       = 0,
         bool zeroPad      = false
     )
-        => Node->SetNumber(number, showCommas, showPlusSign, (byte)digits, zeroPad);
+    {
+        var previousVisible = ResNode->Visible;
+        var previousSize    = ResNode->Size;
+
+        Node->SetNumber(number, showCommas, showPlusSign, (byte)digits, zeroPad);
+
+        if (ResNode->Visible != previousVisible ||
+            ResNode->Size    != previousSize)
+            NotifyParentLayoutInvalidated();
+    }
 
     /// <inheritdoc />
     public Vector2 GetTextDrawSize
@@ -278,7 +287,9 @@ public unsafe partial class TextNode : NodeBase<AtkTextNode>, ITextNode
 
     private void UpdateText(ReadOnlySeString? text = null)
     {
-        var currentText = Node->GetText().AsSpan();
+        var previousVisible = ResNode->Visible;
+        var previousSize    = ResNode->Size;
+        var currentText     = Node->GetText().AsSpan();
 
         if (text is { } source)
             originalString = new ReadOnlySeString(source.Data.ToArray());
@@ -291,5 +302,9 @@ public unsafe partial class TextNode : NodeBase<AtkTextNode>, ITextNode
         currentText = Node->GetText().AsSpan();
         if (!currentText.SequenceEqual(renderedText))
             renderedText = [.. currentText];
+
+        if (ResNode->Visible != previousVisible ||
+            ResNode->Size    != previousSize)
+            NotifyParentLayoutInvalidated();
     }
 }
