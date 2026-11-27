@@ -4,54 +4,27 @@ using Lumina.Text.ReadOnly;
 
 namespace AddonToolkit.Classes;
 
-/// <summary>
-///     Data wrapper for a native DragDropPayload.
-/// </summary>
 public unsafe class DragDropPayload : ICloneable
 {
-    /// <summary>
-    ///     Gets or sets the Drag Drop Type.
-    /// </summary>
     public DragDropType Type { get; set; } = DragDropType.Nothing;
 
-    /// <summary>
-    ///     Gets or sets the reference index.
-    /// </summary>
     public short ReferenceIndex { get; set; }
 
-    /// <remarks> Index (like AtkDragDropInterface.ReferenceIndex), InventoryType, etc. </remarks>
     public int Int1 { get; set; }
 
-    /// <remarks> ActionId, ItemId, EmoteId, InventorySlotIndex, ListIndex, MacroIndex etc. </remarks>
     public int Int2 { get; set; } = -1;
 
-    // unknown usage
-    // public ulong Unk8 { get; set; }
-
-    // unknown usage
-    // public AtkValue* AtkValue { get; set; }
-
-    /// <summary>
-    ///     Gets or sets the payload text.
-    /// </summary>
     public ReadOnlySeString Text { get; set; }
 
-    // unknown usage
-    // public uint Flags { get; set; }
+    public bool IsEmpty =>
+        Type is DragDropType.Nothing &&
+        Int2 < 0                     &&
+        Text.IsEmpty;
 
-    /// <summary>
-    ///     Default construct to construct an empty instance.
-    /// </summary>
-    public DragDropPayload()
-        => Clear();
+    public DragDropPayload() =>
+        Clear();
 
-    /// <summary>
-    ///     Copy constructor to instantiate a payload from an existing one.
-    /// </summary>
-    public DragDropPayload
-    (
-        DragDropPayload source
-    )
+    public DragDropPayload(DragDropPayload source)
     {
         Type           = source.Type;
         ReferenceIndex = source.ReferenceIndex;
@@ -60,26 +33,49 @@ public unsafe class DragDropPayload : ICloneable
         Text           = source.Text;
     }
 
-    /// <summary>
-    ///     Builds a DragDropPayload from the provided DragDropEventInterface.
-    /// </summary>
-    /// <param name="dragDropInterface">The instance to build the payload from.</param>
-    /// <returns>A built DragDropPayload.</returns>
-    public static implicit operator DragDropPayload
-    (
-        AtkDragDropInterface* dragDropInterface
-    )
-        => FromDragDropInterface(dragDropInterface);
+    public static implicit operator DragDropPayload(AtkDragDropInterface* dragDropInterface) =>
+        FromDragDropInterface(dragDropInterface);
 
-    /// <summary>
-    ///     Builds a DragDropPayload from the provided DragDropEventInterface.
-    /// </summary>
-    /// <param name="dragDropInterface">The instance to build the payload from.</param>
-    /// <returns>A built DragDropPayload.</returns>
-    public static DragDropPayload FromDragDropInterface
+    public static DragDropPayload FromAction(uint actionId) =>
+        new()
+        {
+            Type = actionId > CRAFTING_ACTION_THRESHOLD ?
+                       DragDropType.CraftingAction :
+                       DragDropType.Action,
+            Int2 = (int)actionId
+        };
+
+    public static DragDropPayload FromGeneralAction(uint generalActionId) =>
+        new()
+        {
+            Type = DragDropType.GeneralAction,
+            Int2 = (int)generalActionId
+        };
+
+    public static DragDropPayload FromItem(uint itemId) =>
+        new()
+        {
+            Type = DragDropType.Item,
+            Int2 = (int)itemId
+        };
+
+    public static DragDropPayload FromMacro
     (
-        AtkDragDropInterface* dragDropInterface
-    )
+        int              macroIndex,
+        bool             isShared = false,
+        ReadOnlySeString text     = default
+    ) =>
+        new()
+        {
+            Type = DragDropType.Macro,
+            Int1 = isShared ?
+                       1 :
+                       0,
+            Int2 = macroIndex,
+            Text = text
+        };
+
+    public static DragDropPayload FromDragDropInterface(AtkDragDropInterface* dragDropInterface)
     {
         var payloadContainer = dragDropInterface->GetPayloadContainer();
 
@@ -89,15 +85,10 @@ public unsafe class DragDropPayload : ICloneable
             ReferenceIndex = dragDropInterface->DragDropReferenceIndex,
             Int1           = payloadContainer->Int1,
             Int2           = payloadContainer->Int2,
-            Text           = [with(payloadContainer->Text)]
+            Text           = new ReadOnlySeString(payloadContainer->Text)
         };
     }
 
-    /// <summary>
-    ///     Populates the provided DragDropInterface with the information from this payload.
-    /// </summary>
-    /// <param name="dragDropInterface">The instance to populate.</param>
-    /// <param name="writeToPayloadContainer">If the params for this payload should be written to the target PayloadContainer.</param>
     public void ToDragDropInterface
     (
         AtkDragDropInterface* dragDropInterface,
@@ -107,28 +98,25 @@ public unsafe class DragDropPayload : ICloneable
         dragDropInterface->DragDropType           = Type;
         dragDropInterface->DragDropReferenceIndex = ReferenceIndex;
 
-        if (writeToPayloadContainer)
+        if (!writeToPayloadContainer)
+            return;
+
+        var payloadContainer = dragDropInterface->GetPayloadContainer();
+        payloadContainer->Clear();
+        payloadContainer->Int1 = Int1;
+        payloadContainer->Int2 = Int2;
+
+        if (Text.IsEmpty)
+            payloadContainer->Text.Clear();
+        else
         {
-            var payloadContainer = dragDropInterface->GetPayloadContainer();
-            payloadContainer->Clear();
-            payloadContainer->Int1 = Int1;
-            payloadContainer->Int2 = Int2;
+            using var _ = SeStringBuilder.Rent(out var builder);
 
-            if (Text.IsEmpty)
-                payloadContainer->Text.Clear();
-            else
-            {
-                using var _ = SeStringBuilder.Rent(out var builder);
-
-                builder.Append(Text);
-                payloadContainer->Text.SetString(builder.GetViewAsSpan());
-            }
+            builder.Append(Text);
+            payloadContainer->Text.SetString(builder.GetViewAsSpan());
         }
     }
 
-    /// <summary>
-    ///     Clears this payload and resets values to default.
-    /// </summary>
     public void Clear()
     {
         Type           = DragDropType.Nothing;
@@ -138,13 +126,15 @@ public unsafe class DragDropPayload : ICloneable
         Text           = default;
     }
 
-    /// <summary>
-    ///     Returns a new reference to a copy of this payload.
-    /// </summary>
-    /// <returns>A copy of this payload.</returns>
-    public DragDropPayload Clone()
-        => new(this);
+    public DragDropPayload Clone() =>
+        new(this);
 
-    object ICloneable.Clone()
-        => Clone();
+    object ICloneable.Clone() =>
+        Clone();
+
+    #region 常量
+
+    private const uint CRAFTING_ACTION_THRESHOLD = 10_0000;
+
+    #endregion
 }

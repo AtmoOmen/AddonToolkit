@@ -1,180 +1,210 @@
 using System.Numerics;
-using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.BaseTypes.ComponentNode;
 using AddonToolkit.Classes;
 using AddonToolkit.Enums;
 using AddonToolkit.Timelines;
+using FFXIVClientStructs.FFXIV.Client.Enums;
+using FFXIVClientStructs.FFXIV.Component.GUI;
+using Lumina.Excel.Sheets;
+using Lumina.Text;
 using Lumina.Text.ReadOnly;
+using OmenTools.Interop.Game.Lumina;
 
 namespace AddonToolkit.Nodes;
 
-/// <summary>
-///     Implementation of the games DragDropNode and associated component.
-/// </summary>
 public unsafe class DragDropNode : ComponentNode<AtkComponentDragDrop, AtkUldComponentDataDragDrop>
 {
-    /// <summary>
-    ///     constructs a new instance of <see cref="DragDropNode" />.
-    /// </summary>
     public DragDropNode()
     {
         SetInternalComponentType(ComponentType.DragDrop);
+        TooltipRegistered = true;
 
         DragDropBackgroundNode = new ImageNode
         {
             NodeId             = 3,
-            Size               = new Vector2(DRAG_DROP_SIZE),
-            TextureCoordinates = new Vector2(0.0f, 0.0f),
-            TextureSize        = new Vector2(DRAG_DROP_SIZE),
+            Size               = new Vector2(DRAG_DROP_BACKGROUND_SIZE),
+            TextureCoordinates = Vector2.Zero,
+            TextureSize        = new Vector2(DRAG_DROP_BACKGROUND_SIZE),
             WrapMode           = WrapMode.Tile,
             NodeFlags          = NodeFlags.Visible | NodeFlags.Enabled | NodeFlags.EmitsEvents
         };
-        DragDropBackgroundNode.LoadTexture("ui/uld/DragTargetA.tex", false);
+        DragDropBackgroundNode.LoadTexture(BACKGROUND_TEXTURE, false);
         DragDropBackgroundNode.AttachNode(this);
 
         IconNode = new IconNode
         {
             NodeId    = 2,
-            NodeFlags = NodeFlags.Visible | NodeFlags.Enabled | NodeFlags.EmitsEvents
+            NodeFlags = NodeFlags.Enabled | NodeFlags.EmitsEvents
         };
         IconNode.AttachNode(this);
 
-        LoadTimelines();
+        BuildTimelines();
 
         Data->Nodes[0] = IconNode.NodeId;
 
         AcceptedType = DragDropType.Everything;
         Payload      = new DragDropPayload();
 
-        Component->AtkDragDropInterface.DragDropType           = DragDropType.Everything;
-        Component->AtkDragDropInterface.DragDropReferenceIndex = 0;
-
         InitializeComponentEvents();
 
-        AddEvent(AtkEventType.DragDropBegin,    DragDropBeginHandler);
-        AddEvent(AtkEventType.DragDropInsert,   DragDropInsertHandler);
-        AddEvent(AtkEventType.DragDropDiscard,  DragDropDiscardHandler);
-        AddEvent(AtkEventType.DragDropClick,    DragDropClickHandler);
-        AddEvent(AtkEventType.DragDropRollOver, DragDropRollOverHandler);
-        AddEvent(AtkEventType.DragDropRollOut,  DragDropRollOutHandler);
+        AddEvent(AtkEventType.DragDropBegin,         DragDropBeginHandler);
+        AddEvent(AtkEventType.DragDropEnd,           DragDropEndHandler);
+        AddEvent(AtkEventType.DragDropInsertAttempt, DragDropInsertAttemptHandler);
+        AddEvent(AtkEventType.DragDropInsert,        DragDropInsertHandler);
+        AddEvent(AtkEventType.DragDropDiscard,       DragDropDiscardHandler);
+        AddEvent(AtkEventType.DragDropClick,         DragDropClickHandler);
+        AddEvent(AtkEventType.DragDropRollOver,      DragDropRollOverHandler);
+        AddEvent(AtkEventType.DragDropRollOut,       DragDropRollOutHandler);
+        AddEvent(AtkEventType.MouseClick,            MouseClickHandler);
 
-        Size = new Vector2(DRAG_DROP_SIZE);
+        Size = new Vector2(DEFAULT_SIZE);
     }
 
-    /// <summary>
-    ///     Not intended for public use, but it's here if you absolutely need it.
-    /// </summary>
     public ImageNode DragDropBackgroundNode { get; }
 
-    /// <summary>
-    ///     Not intended for public use, but it's here if you absolutely need it.
-    /// </summary>
     public IconNode IconNode { get; }
 
-    /// <summary>
-    ///     Action that is triggered when a DragDrop is beginning
-    /// </summary>
     public Action<DragDropNode>? OnBegin { get; set; }
 
-    /// <summary>
-    ///     Action that is triggered when a DragDrop has finished
-    /// </summary>
     public Action<DragDropNode>? OnEnd { get; set; }
 
-    /// <summary>
-    ///     Action that is triggered when a compatible DragDrop is dropped onto this node
-    /// </summary>
+    public Action<DragDropNode, DragDropPayload>? OnInsertAttempt { get; set; }
+
+    public Func<DragDropNode, DragDropPayload, bool>? CanAccept { get; set; }
+
     public Action<DragDropNode, DragDropPayload>? OnPayloadAccepted { get; set; }
 
-    /// <summary>
-    ///     Action that is triggered when the item in this drag drop is being dropped onto the world
-    /// </summary>
     public Action<DragDropNode>? OnDiscard { get; set; }
 
-    /// <summary>
-    ///     Action that is triggered when the item is clicked
-    /// </summary>
     public Action<DragDropNode>? OnClicked { get; set; }
 
-    /// <summary>
-    ///     Action that is triggered when the item is being moused over
-    /// </summary>
+    public Action<DragDropNode>? OnRightClick { get; set; }
+
     public Action<DragDropNode>? OnRollOver { get; set; }
 
-    /// <summary>
-    ///     Action that is triggered when the item is no longer being moused over
-    /// </summary>
     public Action<DragDropNode>? OnRollOut { get; set; }
 
-    /// <summary>
-    ///     Gets or sets the DragDrop Payload.
-    /// </summary>
-    public DragDropPayload Payload { get; set; }
+    public DragDropPayload Payload
+    {
+        get;
+        set
+        {
+            field = value ?? new DragDropPayload();
+            SyncPayloadToInterface();
+        }
+    } = new();
 
-    /// <summary>
-    ///     Gets or sets the displayed IconId.
-    /// </summary>
+    public bool IsEmpty =>
+        IconId is 0 &&
+        Payload.IsEmpty;
+
+    public bool IsDragging
+    {
+        get
+        {
+            var manager = &AtkStage.Instance()->DragDropManager;
+            if (!manager->IsDragging)
+                return false;
+
+            var selfInterface = &Component->AtkDragDropInterface;
+            return manager->DragDrop1 == selfInterface ||
+                   manager->DragDrop2 == selfInterface;
+        }
+    }
+
     public uint IconId
     {
         get => IconNode.IconId;
         set
         {
             IconNode.IconId    = value;
-            IconNode.IsVisible = value != 0;
+            IconNode.IsVisible = value is not 0;
         }
     }
 
-    /// <summary>
-    ///     Gets or sets if the icon is disabled.
-    /// </summary>
     public bool IsIconDisabled
     {
         get => IconNode.IsIconDisabled;
         set => IconNode.IsIconDisabled = value;
     }
 
-    /// <summary>
-    ///     Gets or sets the quantity value.
-    /// </summary>
-    /// <remarks>
-    ///     Value is actually stores as a string, this incurs parsing costs.
-    /// </remarks>
+    public bool IsFaded
+    {
+        get => IconNode.IsFaded;
+        set => IconNode.IsFaded = value;
+    }
+
+    public bool IsInvalid
+    {
+        get => IconNode.IsInvalid;
+        set => IconNode.IsInvalid = value;
+    }
+
+    public bool IsAnts
+    {
+        get => IconNode.IsAnts;
+        set => IconNode.IsAnts = value;
+    }
+
+    public bool IsMacro
+    {
+        get => IconNode.IsMacro;
+        set => IconNode.IsMacro = value;
+    }
+
+    public bool IsRecipe
+    {
+        get => IconNode.IsRecipe;
+        set => IconNode.IsRecipe = value;
+    }
+
+    public byte ComboLevel
+    {
+        get => IconNode.ComboLevel;
+        set => IconNode.ComboLevel = value;
+    }
+
     public int Quantity
     {
-        get => int.Parse(Component->GetQuantityText().ToString());
+        get
+        {
+            var text = Component->GetQuantityText().ToString();
+            return int.TryParse(text, out var value) ?
+                       value :
+                       0;
+        }
         set => Component->SetQuantity(value);
     }
 
-    /// <summary>
-    ///     Gets or sets the quantity text value.
-    /// </summary>
     public ReadOnlySeString QuantityString
     {
         get => Component->GetQuantityText().ToString();
-        set => Component->SetQuantityText(value);
+        set
+        {
+            if (value.IsEmpty)
+            {
+                ClearQuantity();
+                return;
+            }
+
+            using var _ = SeStringBuilder.Rent(out var builder);
+            builder.Append(value);
+            Component->SetQuantityText(builder.GetViewAsSpan());
+        }
     }
 
-    /// <summary>
-    ///     Gets or sets the accepted payload types for this node.
-    /// </summary>
     public DragDropType AcceptedType
     {
         get => Component->AcceptedType;
         set => Component->AcceptedType = value;
     }
 
-    /// <summary>
-    ///     Gets or sets the sound effect suppression values for the DragDrop.
-    /// </summary>
     public AtkDragDropInterface.SoundEffectSuppression SoundEffectSuppression
     {
         get => Component->AtkDragDropInterface.DragDropSoundEffectSuppression;
         set => Component->AtkDragDropInterface.DragDropSoundEffectSuppression = value;
     }
 
-    /// <summary>
-    ///     Gets or sets whether the icon is draggable.
-    /// </summary>
     public bool IsDraggable
     {
         get => !Component->Flags.HasFlag(DragDropFlag.Locked);
@@ -187,9 +217,6 @@ public unsafe class DragDropNode : ComponentNode<AtkComponentDragDrop, AtkUldCom
         }
     }
 
-    /// <summary>
-    ///     When true, allows left-clicking the item to trigger OnClicked
-    /// </summary>
     public bool IsClickable
     {
         get => Component->Flags.HasFlag(DragDropFlag.Clickable);
@@ -202,71 +229,182 @@ public unsafe class DragDropNode : ComponentNode<AtkComponentDragDrop, AtkUldCom
         }
     }
 
-    /// <summary>
-    ///     Gets or sets the visibility of the background frame.
-    /// </summary>
+    public bool SkipEnabledCheck
+    {
+        get => Component->Flags.HasFlag(DragDropFlag.SkipEnabledCheck);
+        set
+        {
+            if (value)
+                Component->Flags |= DragDropFlag.SkipEnabledCheck;
+            else
+                Component->Flags &= ~DragDropFlag.SkipEnabledCheck;
+        }
+    }
+
+    public bool HideAfterFlyBack
+    {
+        get => Component->VisibilityFlags.HasFlag(DragDropVisibilityFlag.HideAfterFlyBack);
+        set
+        {
+            if (value)
+                Component->VisibilityFlags |= DragDropVisibilityFlag.HideAfterFlyBack;
+            else
+                Component->VisibilityFlags &= ~DragDropVisibilityFlag.HideAfterFlyBack;
+        }
+    }
+
+    public DragDropInputMode InputMode
+    {
+        get => Component->InputMode;
+        set => Component->InputMode = value;
+    }
+
     public bool IsBackgroundShown
     {
         get => DragDropBackgroundNode.IsVisible;
         set => DragDropBackgroundNode.IsVisible = value;
     }
 
-    /// <summary>
-    ///     Gets or sets the text tooltip for this node.
-    /// </summary>
-    public override ReadOnlySeString TextTooltip
+    public override Vector2 PreferredSize => new(DEFAULT_SIZE);
+
+    public bool Accepts(DragDropType type) =>
+        AcceptedType.Accepts(type);
+
+    public void SetAction
+    (
+        uint actionId,
+        bool withTooltip = true
+    )
     {
-        get;
-        set
+        if (actionId is 0)
         {
-            if (field == value) return;
+            Clear(withTooltip);
+            return;
+        }
 
-            field = value;
+        IconId  = LuminaWrapper.GetActionIconID(actionId);
+        Payload = DragDropPayload.FromAction(actionId);
 
-            switch (value)
-            {
-                case { IsEmpty: false } when !TooltipRegistered:
-                    AddEvent(AtkEventType.DragDropRollOver, ShowTooltip);
-                    AddEvent(AtkEventType.DragDropRollOut,  HideTooltip);
-
-                    TooltipRegistered = true;
-                    base.TextTooltip  = value;
-                    break;
-            }
+        if (withTooltip)
+        {
+            SetActionTooltip
+            (
+                actionId,
+                actionId > CRAFTING_ACTION_THRESHOLD ?
+                    DetailKind.CraftingAction :
+                    DetailKind.Action
+            );
         }
     }
 
-    private bool IsDragDropEndRegistered { get; set; }
-
-    /// <summary>
-    ///     Clear the payload data and set iconId to zero
-    /// </summary>
-    public void Clear()
+    public void SetGeneralAction
+    (
+        uint generalActionId,
+        bool withTooltip = true
+    )
     {
-        Payload.Clear();
-        IconId = 0;
+        if (generalActionId is 0)
+        {
+            Clear(withTooltip);
+            return;
+        }
+
+        if (LuminaGetter.TryGetRow<GeneralAction>(generalActionId, out var row))
+            IconId = (uint)row.Icon;
+
+        Payload = DragDropPayload.FromGeneralAction(generalActionId);
+
+        if (withTooltip)
+            SetActionTooltip(generalActionId, DetailKind.GeneralAction);
     }
 
-    /// <summary>
-    ///     Shows the tooltip for action in the currently stored payload.
-    /// </summary>
+    public void SetItem
+    (
+        uint itemId,
+        int  quantity    = 0,
+        bool withTooltip = true
+    )
+    {
+        if (itemId is 0)
+        {
+            Clear(withTooltip);
+            return;
+        }
+
+        IconId  = LuminaWrapper.GetItemIconID(itemId);
+        Payload = DragDropPayload.FromItem(itemId);
+
+        if (quantity > 0)
+            Quantity = quantity;
+        else
+            ClearQuantity();
+
+        if (withTooltip)
+            ItemTooltip = itemId;
+    }
+
+    public void SetMacro
+    (
+        int              macroIndex,
+        uint             iconId,
+        bool             isShared = false,
+        ReadOnlySeString text     = default
+    )
+    {
+        IconId  = iconId;
+        IsMacro = iconId is not 0;
+        Payload = DragDropPayload.FromMacro(macroIndex, isShared, text);
+    }
+
+    public void ClearQuantity() =>
+        Component->SetQuantityText(string.Empty);
+
+    public void Clear(bool clearTooltip = false)
+    {
+        Payload.Clear();
+        SyncPayloadToInterface();
+
+        IconId     = 0;
+        IsMacro    = false;
+        IsRecipe   = false;
+        ComboLevel = 0;
+        IsAnts     = false;
+        IsInvalid  = false;
+        IsFaded    = false;
+        ClearQuantity();
+
+        if (!clearTooltip)
+            return;
+
+        TextTooltip          = default;
+        ActionTooltip        = 0;
+        ActionTooltipKind    = DetailKind.Action;
+        ItemTooltip          = 0;
+        InventoryItemTooltip = null;
+    }
+
+    public void CancelDrag()
+    {
+        if (IsDragging)
+            Component->AtkDragDropInterface.Cancel();
+    }
+
     public override void ShowTooltip()
     {
-        if (AtkStage.Instance()->DragDropManager.IsDragging) return;
+        if (AtkStage.Instance()->DragDropManager.IsDragging)
+            return;
 
         base.ShowTooltip();
     }
 
-    /// <inheritdoc />
     protected override void OnSizeChanged()
     {
         base.OnSizeChanged();
 
         IconNode.Size                = Size;
-        DragDropBackgroundNode.Scale = Size / DRAG_DROP_SIZE;
+        DragDropBackgroundNode.Scale = Size / DRAG_DROP_BACKGROUND_SIZE;
     }
 
-    /// <inheritdoc />
     protected override void OnReceiveEvent
     (
         AtkComponentBase* thisPtr,
@@ -276,17 +414,19 @@ public unsafe class DragDropNode : ComponentNode<AtkComponentDragDrop, AtkUldCom
         AtkEventData*     atkEventData
     )
     {
-        try
-        {
-            if (!IsClickable && eventType is AtkEventType.MouseDown)
-                return;
-        }
-        catch (Exception e)
-        {
-            DLog.Error(e);
-        }
+        if (!IsClickable                        &&
+            !IsDraggable                        &&
+            eventType is AtkEventType.MouseDown &&
+            !atkEventData->IsRightClick)
+            return;
 
         base.OnReceiveEvent(thisPtr, eventType, eventParam, atkEvent, atkEventData);
+    }
+
+    private void SyncPayloadToInterface()
+    {
+        Component->AtkDragDropInterface.DragDropType           = Payload.Type;
+        Component->AtkDragDropInterface.DragDropReferenceIndex = Payload.ReferenceIndex;
     }
 
     private void DragDropBeginHandler
@@ -298,51 +438,10 @@ public unsafe class DragDropNode : ComponentNode<AtkComponentDragDrop, AtkUldCom
         AtkEventData*     atkEventData
     )
     {
+        HideTooltip();
         atkEvent->SetEventIsHandled();
         Payload.ToDragDropInterface(atkEventData->DragDropData.DragDropInterface);
         OnBegin?.Invoke(this);
-
-        if (!IsDragDropEndRegistered)
-        {
-            AddEvent(AtkEventType.DragDropEnd, DragDropEndHandler);
-            IsDragDropEndRegistered = true;
-        }
-    }
-
-    private void DragDropInsertHandler
-    (
-        AtkEventListener* thisPtr,
-        AtkEventType      eventType,
-        int               eventParam,
-        AtkEvent*         atkEvent,
-        AtkEventData*     atkEventData
-    )
-    {
-        atkEvent->SetEventIsHandled();
-
-        atkEvent->State.StateFlags  |= AtkEventStateFlags.HasReturnFlags;
-        atkEvent->State.ReturnFlags =  1;
-
-        var payload = DragDropPayload.FromDragDropInterface(atkEventData->DragDropData.DragDropInterface);
-
-        OnPayloadAccepted?.Invoke(this, payload);
-    }
-
-    private void DragDropDiscardHandler
-    (
-        AtkEventListener* thisPtr,
-        AtkEventType      eventType,
-        int               eventParam,
-        AtkEvent*         atkEvent,
-        AtkEventData*     atkEventData
-    )
-    {
-        atkEvent->SetEventIsHandled();
-
-        atkEvent->State.StateFlags  |= AtkEventStateFlags.HasReturnFlags;
-        atkEvent->State.ReturnFlags =  1;
-
-        OnDiscard?.Invoke(this);
     }
 
     private void DragDropEndHandler
@@ -357,12 +456,63 @@ public unsafe class DragDropNode : ComponentNode<AtkComponentDragDrop, AtkUldCom
         atkEvent->SetEventIsHandled();
         atkEventData->DragDropData.DragDropInterface->GetPayloadContainer()->Clear();
         OnEnd?.Invoke(this);
+    }
 
-        if (IsDragDropEndRegistered)
-        {
-            RemoveEvent(AtkEventType.DragDropEnd, DragDropEndHandler);
-            IsDragDropEndRegistered = false;
-        }
+    private void DragDropInsertAttemptHandler
+    (
+        AtkEventListener* thisPtr,
+        AtkEventType      eventType,
+        int               eventParam,
+        AtkEvent*         atkEvent,
+        AtkEventData*     atkEventData
+    )
+    {
+        if (OnInsertAttempt is null)
+            return;
+
+        var payload = DragDropPayload.FromDragDropInterface(atkEventData->DragDropData.DragDropInterface);
+        OnInsertAttempt.Invoke(this, payload);
+    }
+
+    private void DragDropInsertHandler
+    (
+        AtkEventListener* thisPtr,
+        AtkEventType      eventType,
+        int               eventParam,
+        AtkEvent*         atkEvent,
+        AtkEventData*     atkEventData
+    )
+    {
+        var payload = DragDropPayload.FromDragDropInterface(atkEventData->DragDropData.DragDropInterface);
+
+        if (CanAccept is not null &&
+            !CanAccept(this, payload))
+            return;
+
+        atkEvent->SetEventIsHandled();
+        atkEvent->State.StateFlags  |= AtkEventStateFlags.HasReturnFlags;
+        atkEvent->State.ReturnFlags =  1;
+
+        OnPayloadAccepted?.Invoke(this, payload);
+    }
+
+    private void DragDropDiscardHandler
+    (
+        AtkEventListener* thisPtr,
+        AtkEventType      eventType,
+        int               eventParam,
+        AtkEvent*         atkEvent,
+        AtkEventData*     atkEventData
+    )
+    {
+        if (OnDiscard is null)
+            return;
+
+        atkEvent->SetEventIsHandled();
+        atkEvent->State.StateFlags  |= AtkEventStateFlags.HasReturnFlags;
+        atkEvent->State.ReturnFlags =  1;
+
+        OnDiscard.Invoke(this);
     }
 
     private void DragDropClickHandler
@@ -375,36 +525,62 @@ public unsafe class DragDropNode : ComponentNode<AtkComponentDragDrop, AtkUldCom
     )
     {
         atkEvent->SetEventIsHandled();
-
         atkEvent->State.StateFlags  |= AtkEventStateFlags.HasReturnFlags;
         atkEvent->State.ReturnFlags =  1;
 
         OnClicked?.Invoke(this);
     }
 
+    private void MouseClickHandler
+    (
+        AtkEventListener* thisPtr,
+        AtkEventType      eventType,
+        int               eventParam,
+        AtkEvent*         atkEvent,
+        AtkEventData*     atkEventData
+    )
+    {
+        if (!atkEventData->IsRightClick ||
+            OnRightClick is null)
+            return;
+
+        atkEvent->SetEventIsHandled();
+        OnRightClick.Invoke(this);
+    }
+
     private void DragDropRollOverHandler()
-        => OnRollOver?.Invoke(this);
+    {
+        ShowTooltip();
+        OnRollOver?.Invoke(this);
+    }
 
     private void DragDropRollOutHandler()
-        => OnRollOut?.Invoke(this);
+    {
+        HideTooltip();
+        OnRollOut?.Invoke(this);
+    }
 
-    private void LoadTimelines() => AddTimeline
-    (
-        new TimelineBuilder()
-            .BeginFrameSet(1, 59)
-            .AddLabelPair(1,  10, 1)
-            .AddLabelPair(11, 19, 2)
-            .AddLabelPair(20, 29, 3)
-            .AddLabelPair(30, 39, 7)
-            .AddLabelPair(40, 49, 6)
-            .AddLabelPair(50, 59, 4)
-            .EndFrameSet()
-            .Build()
-    );
+    private void BuildTimelines() =>
+        AddTimeline
+        (
+            new TimelineBuilder()
+                .BeginFrameSet(1, 59)
+                .AddLabelPair(1,  10, 1)
+                .AddLabelPair(11, 19, 2)
+                .AddLabelPair(20, 29, 3)
+                .AddLabelPair(30, 39, 7)
+                .AddLabelPair(40, 49, 6)
+                .AddLabelPair(50, 59, 4)
+                .EndFrameSet()
+                .Build()
+        );
 
     #region 常量
 
-    private const float DRAG_DROP_SIZE = 44.0f;
+    private const float  DEFAULT_SIZE              = 40.0f;
+    private const float  DRAG_DROP_BACKGROUND_SIZE = 44.0f;
+    private const uint   CRAFTING_ACTION_THRESHOLD = 10_0000;
+    private const string BACKGROUND_TEXTURE        = "ui/uld/DragTargetA.tex";
 
     #endregion
 }

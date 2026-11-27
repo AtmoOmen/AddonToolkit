@@ -43,18 +43,26 @@ public unsafe partial class NodeBase
         }
     }
 
-    /// <summary>
-    ///     Gets or sets the Action Tooltip for this node. Uses ActionId.
-    /// </summary>
-    /// <remarks>
-    ///     If tooltip is set after the node is attached, a collision update will be required.
-    /// </remarks>
+    public virtual DetailKind ActionTooltipKind
+    {
+        get;
+        set
+        {
+            if (field == value)
+                return;
+
+            field = value;
+            UpdateTooltip();
+        }
+    } = DetailKind.Action;
+
     public virtual uint ActionTooltip
     {
         get;
         set
         {
-            if (field == value) return;
+            if (field == value)
+                return;
 
             if (value is not 0)
             {
@@ -70,6 +78,16 @@ public unsafe partial class NodeBase
             field = value;
             UpdateTooltip();
         }
+    }
+
+    public void SetActionTooltip
+    (
+        uint       actionId,
+        DetailKind kind = DetailKind.Action
+    )
+    {
+        ActionTooltipKind = kind;
+        ActionTooltip     = actionId;
     }
 
     /// <summary>
@@ -164,7 +182,7 @@ public unsafe partial class NodeBase
         if (tooltipType.HasFlag(AtkTooltipType.Action))
         {
             tooltipArgs.ActionArgs.Flags = 1;
-            tooltipArgs.ActionArgs.Kind  = DetailKind.Action;
+            tooltipArgs.ActionArgs.Kind  = ActionTooltipKind;
             tooltipArgs.ActionArgs.Id    = (int)ActionTooltip;
         }
 
@@ -215,7 +233,9 @@ public unsafe partial class NodeBase
 
     private void TryRegisterTooltipEvents()
     {
-        if (tooltipEventsRegistered) return;
+        if (tooltipEventsRegistered ||
+            TooltipRegistered)
+            return;
 
         AddEvent(AtkEventType.MouseOver, ShowTooltip);
         AddEvent(AtkEventType.MouseOut,  HideTooltip);

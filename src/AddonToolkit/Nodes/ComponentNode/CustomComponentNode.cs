@@ -1,5 +1,6 @@
 using AddonToolkit.BaseTypes.ComponentNode;
 using AddonToolkit.Classes;
+using FFXIVClientStructs.FFXIV.Client.Enums;
 using FFXIVClientStructs.FFXIV.Client.System.Input;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using Lumina.Text.ReadOnly;
@@ -17,6 +18,12 @@ public unsafe class CustomComponentNode : ComponentNode<AtkComponentBase, AtkUld
     {
         get => CollisionNode.TextTooltip;
         set => CollisionNode.TextTooltip = value;
+    }
+
+    public override DetailKind ActionTooltipKind
+    {
+        get => CollisionNode.ActionTooltipKind;
+        set => CollisionNode.ActionTooltipKind = value;
     }
 
     public override uint ActionTooltip
