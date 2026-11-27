@@ -174,7 +174,7 @@ public abstract class UIStyle
     private static readonly TextStyleSpec STANDARD_BUTTON_TEXT = new
     (
         FontType.Axis,
-        14,
+        12,
         20,
         50,
         7
