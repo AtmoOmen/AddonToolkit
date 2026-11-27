@@ -34,7 +34,7 @@ public unsafe class DragDropNode : ComponentNode<AtkComponentDragDrop, AtkUldCom
         IconNode = new IconNode
         {
             NodeId    = 2,
-            NodeFlags = NodeFlags.Enabled | NodeFlags.EmitsEvents
+            NodeFlags = NodeFlags.Visible | NodeFlags.Enabled | NodeFlags.EmitsEvents
         };
         IconNode.AttachNode(this);
 
@@ -47,6 +47,8 @@ public unsafe class DragDropNode : ComponentNode<AtkComponentDragDrop, AtkUldCom
 
         InitializeComponentEvents();
 
+        IconNode.IsVisible = false;
+
         AddEvent(AtkEventType.DragDropBegin,         DragDropBeginHandler);
         AddEvent(AtkEventType.DragDropEnd,           DragDropEndHandler);
         AddEvent(AtkEventType.DragDropInsertAttempt, DragDropInsertAttemptHandler);
@@ -55,7 +57,6 @@ public unsafe class DragDropNode : ComponentNode<AtkComponentDragDrop, AtkUldCom
         AddEvent(AtkEventType.DragDropClick,         DragDropClickHandler);
         AddEvent(AtkEventType.DragDropRollOver,      DragDropRollOverHandler);
         AddEvent(AtkEventType.DragDropRollOut,       DragDropRollOutHandler);
-        AddEvent(AtkEventType.MouseClick,            MouseClickHandler);
 
         Size = new Vector2(DEFAULT_SIZE);
     }
@@ -226,18 +227,6 @@ public unsafe class DragDropNode : ComponentNode<AtkComponentDragDrop, AtkUldCom
                 Component->Flags |= DragDropFlag.Clickable;
             else
                 Component->Flags &= ~DragDropFlag.Clickable;
-        }
-    }
-
-    public bool SkipEnabledCheck
-    {
-        get => Component->Flags.HasFlag(DragDropFlag.SkipEnabledCheck);
-        set
-        {
-            if (value)
-                Component->Flags |= DragDropFlag.SkipEnabledCheck;
-            else
-                Component->Flags &= ~DragDropFlag.SkipEnabledCheck;
         }
     }
 
@@ -414,11 +403,17 @@ public unsafe class DragDropNode : ComponentNode<AtkComponentDragDrop, AtkUldCom
         AtkEventData*     atkEventData
     )
     {
-        if (!IsClickable                        &&
-            !IsDraggable                        &&
-            eventType is AtkEventType.MouseDown &&
-            !atkEventData->IsRightClick)
-            return;
+        if (eventType is AtkEventType.MouseDown)
+        {
+            if (atkEventData->IsRightClick)
+            {
+                if (OnRightClick is null)
+                    return;
+            }
+            else if (!IsClickable &&
+                     !IsDraggable)
+                return;
+        }
 
         base.OnReceiveEvent(thisPtr, eventType, eventParam, atkEvent, atkEventData);
     }
@@ -524,28 +519,29 @@ public unsafe class DragDropNode : ComponentNode<AtkComponentDragDrop, AtkUldCom
         AtkEventData*     atkEventData
     )
     {
+        var buttonId = atkEventData->DragDropData.MouseButtonId;
+
+        if (buttonId is 1)
+        {
+            if (OnRightClick is null)
+                return;
+
+            atkEvent->SetEventIsHandled();
+            atkEvent->State.StateFlags  |= AtkEventStateFlags.HasReturnFlags;
+            atkEvent->State.ReturnFlags =  1;
+
+            OnRightClick.Invoke(this);
+            return;
+        }
+
+        if (buttonId is not 0)
+            return;
+
         atkEvent->SetEventIsHandled();
         atkEvent->State.StateFlags  |= AtkEventStateFlags.HasReturnFlags;
         atkEvent->State.ReturnFlags =  1;
 
         OnClicked?.Invoke(this);
-    }
-
-    private void MouseClickHandler
-    (
-        AtkEventListener* thisPtr,
-        AtkEventType      eventType,
-        int               eventParam,
-        AtkEvent*         atkEvent,
-        AtkEventData*     atkEventData
-    )
-    {
-        if (!atkEventData->IsRightClick ||
-            OnRightClick is null)
-            return;
-
-        atkEvent->SetEventIsHandled();
-        OnRightClick.Invoke(this);
     }
 
     private void DragDropRollOverHandler()
