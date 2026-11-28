@@ -16,6 +16,7 @@ public unsafe class SliderNode : ComponentNode<AtkComponentSlider, AtkUldCompone
     private int              decimalDigits;
     private float            scaleFactor = 1.0f;
     private NumberFormatInfo formatInfo  = new() { NumberDecimalDigits = 0 };
+    private bool             showValue   = true;
 
     public SliderNode()
     {
@@ -96,14 +97,28 @@ public unsafe class SliderNode : ComponentNode<AtkComponentSlider, AtkUldCompone
             scaleFactor   = MathF.Pow(10.0f, clamped);
             formatInfo    = new NumberFormatInfo { NumberDecimalDigits = clamped };
 
-            Data->Nodes[2] = clamped == 0 ?
-                                 ValueNode.NodeId :
-                                 0;
+            SyncValueNodeBinding();
 
             Component->SetMinValue(ToNative(oldMin));
             Component->SetMaxValue(ToNative(oldMax));
             Component->Steps = Math.Max(1, ToNative(oldStep));
             Component->SetValue(ToNative(oldValue), false);
+            UpdateFormattedText();
+        }
+    }
+
+    public bool ShowValue
+    {
+        get => showValue;
+        set
+        {
+            if (showValue == value)
+                return;
+
+            showValue = value;
+            SyncValueNodeBinding();
+            UpdateLayout();
+            Component->SetValue(Component->Value, false);
             UpdateFormattedText();
         }
     }
@@ -155,25 +170,8 @@ public unsafe class SliderNode : ComponentNode<AtkComponentSlider, AtkUldCompone
     protected override void OnSizeChanged()
     {
         base.OnSizeChanged();
-
-        var trackWidth  = MathF.Max(0.0f, Width - VALUE_AREA_WIDTH);
-        var trackHeight = MathF.Max(4.0f, Height                 * 0.5f);
-        var trackY      = MathF.Max(0.0f, (Height - trackHeight) * 0.5f);
-        var handleSize  = MathF.Max(8.0f, Height - 4.0f);
-
-        backgroundButtonNode.Size     = new Vector2(trackWidth, trackHeight);
-        backgroundButtonNode.Position = new Vector2(0.0f,       trackY);
-
-        progressTextureNode.Size     = new Vector2(0.0f, MathF.Max(1.0f, trackHeight - 1.0f));
-        progressTextureNode.Position = new Vector2(0.0f, trackY);
-
-        foregroundButtonNode.Size     = new Vector2(handleSize, handleSize);
-        foregroundButtonNode.Position = new Vector2(0.0f,       MathF.Max(0.0f, (Height - handleSize) * 0.5f));
-
-        ValueNode.Size     = new Vector2(0.0f,                                        Height);
-        ValueNode.Position = new Vector2(MathF.Max(0.0f, Width - VALUE_LABEL_OFFSET), 0.0f);
-
-        Component->SliderSize = (short)MathF.Max(0.0f, Width);
+        UpdateLayout();
+        Component->SetValue(Component->Value, false);
     }
 
     protected override void OnReceiveEvent
@@ -187,7 +185,8 @@ public unsafe class SliderNode : ComponentNode<AtkComponentSlider, AtkUldCompone
     {
         base.OnReceiveEvent(component, eventType, eventParam, atkEvent, atkEventData);
 
-        if (decimalDigits > 0)
+        if (showValue &&
+            decimalDigits > 0)
             UpdateFormattedText();
     }
 
@@ -202,8 +201,74 @@ public unsafe class SliderNode : ComponentNode<AtkComponentSlider, AtkUldCompone
 
     private void UpdateFormattedText()
     {
+        if (!showValue)
+        {
+            ValueNode.String = string.Empty;
+            return;
+        }
+
         if (decimalDigits > 0)
             ValueNode.String = string.Format(formatInfo, "{0:F}", Value);
+    }
+
+    private void SyncValueNodeBinding()
+    {
+        Data->Nodes[2] = showValue && decimalDigits == 0 ?
+                             ValueNode.NodeId :
+                             0;
+        ValueNode.IsVisible = showValue;
+        ValueNode.FontSize = showValue ?
+                                 VALUE_FONT_SIZE :
+                                 (byte)0;
+
+        if (!showValue)
+            ValueNode.String = string.Empty;
+    }
+
+    private void UpdateLayout()
+    {
+        var trackHeight = MathF.Max(4.0f, Height                 * 0.5f);
+        var trackY      = MathF.Max(0.0f, (Height - trackHeight) * 0.5f);
+        var handleSize  = MathF.Max(8.0f, Height - 4.0f);
+
+        float trackX;
+        float trackWidth;
+        short offsetL;
+        short offsetR;
+
+        if (showValue)
+        {
+            trackX     = 0.0f;
+            trackWidth = MathF.Max(0.0f, Width - VALUE_AREA_WIDTH);
+            offsetL    = DEFAULT_OFFSET_LEFT;
+            offsetR    = DEFAULT_OFFSET_RIGHT;
+        }
+        else
+        {
+            var halfHandle = MathF.Ceiling(handleSize * 0.5f);
+            trackX     = MathF.Max(0.0f, halfHandle - DEFAULT_OFFSET_LEFT);
+            trackWidth = MathF.Max(0.0f, Width      - (trackX * 2.0f));
+            offsetL    = (short)halfHandle;
+            offsetR    = (short)halfHandle;
+        }
+
+        backgroundButtonNode.Size     = new Vector2(trackWidth, trackHeight);
+        backgroundButtonNode.Position = new Vector2(trackX,     trackY);
+
+        progressTextureNode.Size     = new Vector2(0.0f,   MathF.Max(1.0f, trackHeight - 1.0f));
+        progressTextureNode.Position = new Vector2(trackX, trackY);
+
+        foregroundButtonNode.Size     = new Vector2(handleSize, handleSize);
+        foregroundButtonNode.Position = new Vector2(0.0f,       MathF.Max(0.0f, (Height - handleSize) * 0.5f));
+
+        ValueNode.Size     = new Vector2(0.0f,                                        Height);
+        ValueNode.Position = new Vector2(MathF.Max(0.0f, Width - VALUE_LABEL_OFFSET), 0.0f);
+
+        Data->OfffsetL        = offsetL;
+        Data->OffsetR         = offsetR;
+        Component->OffsetL    = offsetL;
+        Component->OffsetR    = offsetR;
+        Component->SliderSize = (short)MathF.Max(0.0f, Width);
     }
 
     private void BuildTimelines()
@@ -246,9 +311,12 @@ public unsafe class SliderNode : ComponentNode<AtkComponentSlider, AtkUldCompone
 
     #region 常量
 
-    private const string SLIDER_TEXTURE     = "ui/uld/SliderGaugeHorizontalA.tex";
-    private const float  VALUE_AREA_WIDTH   = 43.0f;
-    private const float  VALUE_LABEL_OFFSET = 38.0f;
+    private const string SLIDER_TEXTURE       = "ui/uld/SliderGaugeHorizontalA.tex";
+    private const float  VALUE_AREA_WIDTH     = 43.0f;
+    private const float  VALUE_LABEL_OFFSET   = 38.0f;
+    private const byte   VALUE_FONT_SIZE      = 12;
+    private const short  DEFAULT_OFFSET_LEFT  = 4;
+    private const short  DEFAULT_OFFSET_RIGHT = 50;
 
     #endregion
 }
