@@ -30,6 +30,7 @@ public unsafe class TextInputNode : ComponentNode<AtkComponentTextInput, AtkUldC
     public TextInputNode(bool multiLine = false)
     {
         SetInternalComponentType(ComponentType.TextInput);
+        Component->UldManager.ResourceFlags |= AtkUldManagerResourceFlag.AssetsHaveThemeSupport;
 
         BackgroundNode = new NineGridNode
         {
@@ -166,6 +167,7 @@ public unsafe class TextInputNode : ComponentNode<AtkComponentTextInput, AtkUldC
         Component->InputDataBase.FocusColor     = focusColor;
         Component->ComponentTextData.FocusColor = focusColor;
         Data->FocusColor                        = focusColor;
+
     }
 
     protected override void OnStyleChanged(UIStyle style)

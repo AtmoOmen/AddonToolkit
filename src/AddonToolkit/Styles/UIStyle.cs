@@ -297,8 +297,8 @@ public abstract class UIStyle
     (
         NineGridSpec.Single(TEXT_INPUT_A_TEXTURE, new Vector2(24.0f, 0.0f), new Vector2(24.0f, 24.0f), new Vector4(10.0f)),
         NineGridSpec.Single(TEXT_INPUT_A_TEXTURE, Vector2.Zero,             new Vector2(24.0f, 24.0f), new Vector4(10.0f)),
-        new TextureSlice(TEXT_INPUT_A_TEXTURE, new Vector2(68.0f,                              0.0f), new Vector2(4.0f,  24.0f)),
-        NineGridSpec.Single(TEXT_INPUT_A_TEXTURE, new Vector2(48.0f,                           0.0f), new Vector2(20.0f, 20.0f), new Vector4(6.0f)),
+        new TextureSlice(TEXT_INPUT_A_TEXTURE, new Vector2(68.0f, 0.0f), new Vector2(4.0f, 24.0f)),
+        NineGridSpec.Single(TEXT_INPUT_A_TEXTURE, new Vector2(48.0f, 0.0f), new Vector2(20.0f, 20.0f), new Vector4(8.0f, 8.0f, 9.0f, 9.0f), 4),
         UITextRole.Input,
         UITextRole.Placeholder,
         67

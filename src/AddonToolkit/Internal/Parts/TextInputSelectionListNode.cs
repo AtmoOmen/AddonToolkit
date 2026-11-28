@@ -1,5 +1,6 @@
 using System.Numerics;
 using AddonToolkit.Nodes;
+using AddonToolkit.Styles;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 
 namespace AddonToolkit.Internal.Parts;
@@ -31,6 +32,7 @@ internal sealed class TextInputSelectionListNode : ResNode
             Size          = new Vector2(160.0f, 21.0f),
             NodeFlags     = NodeFlags.Visible | NodeFlags.Enabled | NodeFlags.EmitsEvents,
             AlignmentType = (AlignmentType)21,
+            Role          = UITextRole.Secondary,
             FontType      = FontType.MiedingerMed
         };
         LabelNode.AttachNode(this);

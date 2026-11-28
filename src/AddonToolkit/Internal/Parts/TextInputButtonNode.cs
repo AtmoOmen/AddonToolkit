@@ -1,7 +1,7 @@
 using System.Numerics;
 using AddonToolkit.Nodes;
+using AddonToolkit.Styles;
 using AddonToolkit.Timelines;
-using Dalamud.Interface;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using ButtonBase = AddonToolkit.Nodes.ButtonBase;
 
@@ -11,8 +11,11 @@ internal sealed unsafe class TextInputButtonNode : ButtonBase
 {
     public TextInputButtonNode()
     {
+        Component->UldManager.ResourceFlags |= AtkUldManagerResourceFlag.AssetsHaveThemeSupport;
+
         BackgroundNode = new NineGridNode
         {
+            Alpha              = 0.0f,
             Size               = new Vector2(160.0f, 24.0f),
             LeftOffset         = 16.0f,
             RightOffset        = 1.0f,
@@ -25,14 +28,12 @@ internal sealed unsafe class TextInputButtonNode : ButtonBase
 
         LabelNode = new TextNode
         {
-            Position         = new Vector2(12.0f,  2.0f),
-            Size             = new Vector2(140.0f, 18.0f),
-            NodeFlags        = NodeFlags.Visible | NodeFlags.Enabled | NodeFlags.EmitsEvents,
-            AlignmentType    = AlignmentType.Left,
-            TextFlags        = TextFlags.AutoAdjustNodeSize,
-            TextColor        = KnownColor.White.Vector(),
-            TextOutlineColor = KnownColor.White.Vector(),
-            BackgroundColor  = KnownColor.Black.Vector()
+            Position      = new Vector2(12.0f,  2.0f),
+            Size          = new Vector2(140.0f, 18.0f),
+            NodeFlags     = NodeFlags.Visible | NodeFlags.Enabled | NodeFlags.EmitsEvents,
+            AlignmentType = AlignmentType.Left,
+            Role          = UITextRole.Input,
+            TextFlags     = TextFlags.AutoAdjustNodeSize
         };
         LabelNode.AttachNode(this);
 
@@ -66,11 +67,13 @@ internal sealed unsafe class TextInputButtonNode : ButtonBase
         BackgroundNode.AddTimeline
         (
             new TimelineBuilder()
+                .AddFrameSetWithFrame(1, 9, 1, alpha: 0)
                 .BeginFrameSet(10, 19)
                 .AddFrame(10, alpha: 0)
                 .AddFrame(13, alpha: 255)
                 .EndFrameSet()
                 .AddFrameSetWithFrame(20, 29, 20, alpha: 255)
+                .AddFrameSetWithFrame(30, 39, 30, alpha: 0)
                 .AddFrameSetWithFrame(40, 49, 40, alpha: 255)
                 .BeginFrameSet(50, 59)
                 .AddFrame(50, alpha: 255)
