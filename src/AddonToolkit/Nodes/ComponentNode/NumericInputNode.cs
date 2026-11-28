@@ -309,10 +309,16 @@ public unsafe class NumericInputNode : ComponentNode<AtkComponentNumericInput, A
             spec.Cursor.ApplyTo(cursor.CursorImageNode);
 
         if (AddButton is ButtonNode addBtn)
+        {
             spec.AddButton.ApplyTo(addBtn.ImageNode);
+            addBtn.ImageNode.IsVisible = true;
+        }
 
         if (SubtractButton is ButtonNode subBtn)
+        {
             spec.SubtractButton.ApplyTo(subBtn.ImageNode);
+            subBtn.ImageNode.IsVisible = true;
+        }
 
         ValueTextNode.Role = spec.ValueRole;
 
