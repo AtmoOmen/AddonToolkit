@@ -1,6 +1,7 @@
 using System.Numerics;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.BaseTypes;
+using Dalamud.Utility;
 using Lumina.Data.Parsing.Uld;
 using Lumina.Text;
 using Lumina.Text.ReadOnly;
@@ -13,7 +14,7 @@ namespace AddonToolkit.Nodes;
 public unsafe partial class TextNode : NodeBase<AtkTextNode>
 {
     private ReadOnlySeString originalString;
-    private byte[]           renderedText = [];
+    private ReadOnlySeString renderedText;
 
     /// <summary>
     ///     Constructs a new <see cref="TextNode" />
@@ -327,19 +328,19 @@ public unsafe partial class TextNode : NodeBase<AtkTextNode>
     {
         var previousVisible = ResNode->NodeFlags.HasFlag(NodeFlags.Visible);
         var previousSize    = ResNode->Size;
-        var currentText     = Node->GetText().AsSpan();
+        var currentText     = Node->GetText().AsReadOnlySeString();
 
         if (text is { } source)
-            originalString = new ReadOnlySeString(source.Data.ToArray());
-        else if (!currentText.SequenceEqual(renderedText))
-            originalString = new ReadOnlySeString(currentText.ToArray());
+            originalString = source;
+        else if (!currentText.Equals(renderedText))
+            originalString = currentText;
 
         using var _ = SeStringBuilder.Rent(out var builder);
         Node->SetText(builder.Append(originalString).GetViewAsSpan());
 
-        currentText = Node->GetText().AsSpan();
-        if (!currentText.SequenceEqual(renderedText))
-            renderedText = [.. currentText];
+        currentText = Node->GetText().AsReadOnlySeString();
+        if (!currentText.Equals(renderedText))
+            renderedText = currentText;
 
         if (ResNode->NodeFlags.HasFlag(NodeFlags.Visible) != previousVisible ||
             ResNode->Size                                 != previousSize)

@@ -1,3 +1,4 @@
+using Dalamud.Utility;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using Lumina.Text;
 using Lumina.Text.ReadOnly;
@@ -85,7 +86,7 @@ public unsafe class DragDropPayload : ICloneable
             ReferenceIndex = dragDropInterface->DragDropReferenceIndex,
             Int1           = payloadContainer->Int1,
             Int2           = payloadContainer->Int2,
-            Text           = new ReadOnlySeString(payloadContainer->Text)
+            Text           = payloadContainer->Text.AsReadOnlySeString()
         };
     }
 
