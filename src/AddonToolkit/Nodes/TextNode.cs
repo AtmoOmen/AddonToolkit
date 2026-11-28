@@ -313,6 +313,16 @@ public unsafe partial class TextNode : NodeBase<AtkTextNode>
         return new Vector2(sizeX, sizeY);
     }
 
+    /// <summary>
+    ///     根据当前的 <see cref="String" /> 宽度和节点宽度，自动<b>缩小</b> <see cref="FontSize" /> 到合适的宽度。
+    /// </summary>
+    /// <remarks><see cref="FontSize" />最小会为 1。</remarks>
+    public void AutoAdjustTextSize()
+    {
+        while (FontSize > 1 && GetTextDrawSize(String).X > Size.X)
+            FontSize--;
+    }
+
     private void UpdateText(ReadOnlySeString? text = null)
     {
         var previousVisible = ResNode->Visible;
