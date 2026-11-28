@@ -304,7 +304,7 @@ public class RadioButtonGroupNode : ResNode, IControllerNavigable
             Callback = callback
         };
 
-        var labelSize = newRadioButton.LabelNode.GetTextDrawSize(considerScale: false);
+        var labelSize = newRadioButton.LabelNode.GetTextDrawSize();
         newRadioButton.LabelNode.Size = new Vector2(MathF.Ceiling(labelSize.X), newRadioButton.Height);
         newRadioButton.Width          = newRadioButton.LabelNode.X + newRadioButton.LabelNode.Width;
 

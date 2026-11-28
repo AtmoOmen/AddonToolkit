@@ -1,3 +1,4 @@
+using System.Numerics;
 using System.Runtime.CompilerServices;
 using FFXIVClientStructs.FFXIV.Client.UI;
 using FFXIVClientStructs.FFXIV.Component.GUI;
@@ -360,8 +361,7 @@ public abstract unsafe partial class NodeBase
             foreach (var child in GetLocalChildren(this))
                 child.ParentUldManager = ParentUldManager;
 
-            if (this is TextNode { TextId: not 0 })
-                ParentUldManager->SetupText();
+            SetupTextAndNotifyLayout(ParentUldManager);
         }
 
         if (ParentAddon is not null)
@@ -455,4 +455,54 @@ public abstract unsafe partial class NodeBase
                 yield return childNode;
         }
     }
+
+    internal void SetupTextAndNotifyLayout
+    (
+        AtkUldManager* uldManager,
+        bool           forceSetup = false
+    )
+    {
+        if (uldManager is null)
+            return;
+
+        List<TextLayoutSnapshot>? snapshots = null;
+
+        if (this is TextNode { IsDisposed: false, TextId: not 0 } selfTextNode)
+            snapshots = [new(selfTextNode, selfTextNode.ResNode->Visible, selfTextNode.ResNode->Size)];
+
+        foreach (var child in GetAllChildren(this))
+        {
+            if (child is not TextNode { IsDisposed: false, TextId: not 0 } textNode)
+                continue;
+
+            snapshots ??= [];
+            snapshots.Add(new(textNode, textNode.ResNode->Visible, textNode.ResNode->Size));
+        }
+
+        if (snapshots is null &&
+            !forceSetup)
+            return;
+
+        uldManager->SetupTextRecursive();
+
+        if (snapshots is null)
+            return;
+
+        foreach (var snapshot in snapshots)
+        {
+            if (snapshot.Node.IsDisposed)
+                continue;
+
+            if (snapshot.Node.ResNode->Visible != snapshot.Visible ||
+                snapshot.Node.ResNode->Size    != snapshot.Size)
+                snapshot.Node.NotifyParentLayoutInvalidated();
+        }
+    }
+
+    private readonly record struct TextLayoutSnapshot
+    (
+        TextNode Node,
+        bool     Visible,
+        Vector2  Size
+    );
 }

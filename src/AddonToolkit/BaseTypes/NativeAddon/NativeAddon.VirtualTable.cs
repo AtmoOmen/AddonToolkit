@@ -1,6 +1,5 @@
 using System.Numerics;
 using System.Runtime.InteropServices;
-using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.System.Memory;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.Enums;
@@ -351,8 +350,7 @@ public unsafe partial class NativeAddon
             DLog.Error(e);
         }
 
-        // Initialize all TextId fields that were attached in OnSetup
-        addon->UldManager.SetupTextRecursive();
+        RootNode.SetupTextAndNotifyLayout(&addon->UldManager, true);
 
         isSetup = true;
     }

@@ -238,7 +238,7 @@ public unsafe class TextInputNode : ComponentNode<AtkComponentTextInput, AtkUldC
             isUpdatingHeight)
             return;
 
-        var textHeight    = CurrentTextNode.GetTextDrawSize(false).Y;
+        var textHeight    = CurrentTextNode.GetTextDrawSize().Y;
         var contentHeight = MathF.Ceiling(MathF.Max(minimumHeight, MathF.Max(textHeight, CurrentTextNode.LineSpacing) + 20.0f));
         contentHeight = MathF.Min(contentHeight, ushort.MaxValue);
 
