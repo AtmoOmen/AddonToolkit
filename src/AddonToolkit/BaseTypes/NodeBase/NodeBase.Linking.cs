@@ -468,7 +468,7 @@ public abstract unsafe partial class NodeBase
         List<TextLayoutSnapshot>? snapshots = null;
 
         if (this is TextNode { IsDisposed: false, TextId: not 0 } selfTextNode)
-            snapshots = [new(selfTextNode, selfTextNode.ResNode->Visible, selfTextNode.ResNode->Size)];
+            snapshots = [new(selfTextNode, selfTextNode.ResNode->NodeFlags.HasFlag(NodeFlags.Visible), selfTextNode.ResNode->Size)];
 
         foreach (var child in GetAllChildren(this))
         {
@@ -476,7 +476,7 @@ public abstract unsafe partial class NodeBase
                 continue;
 
             snapshots ??= [];
-            snapshots.Add(new(textNode, textNode.ResNode->Visible, textNode.ResNode->Size));
+            snapshots.Add(new(textNode, textNode.ResNode->NodeFlags.HasFlag(NodeFlags.Visible), textNode.ResNode->Size));
         }
 
         if (snapshots is null &&
@@ -493,8 +493,8 @@ public abstract unsafe partial class NodeBase
             if (snapshot.Node.IsDisposed)
                 continue;
 
-            if (snapshot.Node.ResNode->Visible != snapshot.Visible ||
-                snapshot.Node.ResNode->Size    != snapshot.Size)
+            if (snapshot.Node.ResNode->NodeFlags.HasFlag(NodeFlags.Visible) != snapshot.Visible ||
+                snapshot.Node.ResNode->Size                                 != snapshot.Size)
                 snapshot.Node.NotifyParentLayoutInvalidated();
         }
     }

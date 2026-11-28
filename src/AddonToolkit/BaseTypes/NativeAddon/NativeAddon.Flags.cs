@@ -97,6 +97,21 @@ public unsafe partial class NativeAddon
     /// </summary>
     public bool IgnoreGlobalScale { get; set; } = false;
 
+    /// <summary>
+    ///     获取或设置是否启用原生裁剪碰撞检测。
+    /// </summary>
+    public bool EnableCollisionClipping
+    {
+        get;
+        set
+        {
+            field = value;
+
+            if (InternalAddon is not null)
+                InternalAddon->EnableCollisionClipping = value;
+        }
+    } = true;
+
     private void UpdateFlags()
     {
 
@@ -106,6 +121,7 @@ public unsafe partial class NativeAddon
         InternalAddon->DisableHideTransition            = DisableCloseTransition;
         InternalAddon->EnableTitleBarContextMenu        = EnableContextMenu;
         InternalAddon->DisableUserScaling               = DisableScaleContextOption;
+        InternalAddon->EnableCollisionClipping          = EnableCollisionClipping;
 
         InternalAddon->Flags1A3.UpdateFlag((byte)(1 << 5), DisableClamping);
 

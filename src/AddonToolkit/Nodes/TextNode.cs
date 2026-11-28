@@ -234,13 +234,13 @@ public unsafe partial class TextNode : NodeBase<AtkTextNode>
         bool zeroPad      = false
     )
     {
-        var previousVisible = ResNode->Visible;
+        var previousVisible = ResNode->NodeFlags.HasFlag(NodeFlags.Visible);
         var previousSize    = ResNode->Size;
 
         Node->SetNumber(number, showCommas, showPlusSign, (byte)digits, zeroPad);
 
-        if (ResNode->Visible != previousVisible ||
-            ResNode->Size    != previousSize)
+        if (ResNode->NodeFlags.HasFlag(NodeFlags.Visible) != previousVisible ||
+            ResNode->Size                                 != previousSize)
             NotifyParentLayoutInvalidated();
     }
 
@@ -325,7 +325,7 @@ public unsafe partial class TextNode : NodeBase<AtkTextNode>
 
     private void UpdateText(ReadOnlySeString? text = null)
     {
-        var previousVisible = ResNode->Visible;
+        var previousVisible = ResNode->NodeFlags.HasFlag(NodeFlags.Visible);
         var previousSize    = ResNode->Size;
         var currentText     = Node->GetText().AsSpan();
 
@@ -341,8 +341,8 @@ public unsafe partial class TextNode : NodeBase<AtkTextNode>
         if (!currentText.SequenceEqual(renderedText))
             renderedText = [.. currentText];
 
-        if (ResNode->Visible != previousVisible ||
-            ResNode->Size    != previousSize)
+        if (ResNode->NodeFlags.HasFlag(NodeFlags.Visible) != previousVisible ||
+            ResNode->Size                                 != previousSize)
             NotifyParentLayoutInvalidated();
     }
 }

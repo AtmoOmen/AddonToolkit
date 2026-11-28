@@ -276,11 +276,11 @@ public abstract unsafe partial class NodeBase
     /// </remarks>
     public virtual bool IsVisible
     {
-        get => ResNode->Visible;
+        get => ResNode->NodeFlags.HasFlag(NodeFlags.Visible);
         set
         {
-            var previousVisible = ResNode->Visible;
-            ResNode->Visible = value;
+            var previousVisible = ResNode->NodeFlags.HasFlag(NodeFlags.Visible);
+            ResNode->ToggleVisibility(value);
 
             if (!value &&
                 AtkStage.Instance()->TooltipManager.TargetNode == ResNode)
