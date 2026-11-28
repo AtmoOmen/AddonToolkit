@@ -13,9 +13,14 @@ public unsafe class SliderNode : ComponentNode<AtkComponentSlider, AtkUldCompone
     private readonly SliderBackgroundButtonNode backgroundButtonNode;
     private readonly SliderForegroundButtonNode foregroundButtonNode;
 
-    private int              decimalDigits;
-    private float            scaleFactor = 1.0f;
-    private NumberFormatInfo formatInfo  = new() { NumberDecimalDigits = 0 };
+    private float            min;
+    private float            max  = 100.0f;
+    private float            step = 1.0f;
+    private float            value;
+    private int?             explicitDecimalDigits;
+    private int              nativeDecimalDigits;
+    private double           scaleFactor = 1.0;
+    private NumberFormatInfo formatInfo  = CreateFormatInfo(0);
     private bool             showValue   = true;
 
     public SliderNode()
@@ -47,7 +52,7 @@ public unsafe class SliderNode : ComponentNode<AtkComponentSlider, AtkUldCompone
         {
             Size          = new Vector2(24.0f, 16.0f),
             FontType      = FontType.Axis,
-            FontSize      = 12,
+            FontSize      = VALUE_FONT_SIZE,
             AlignmentType = AlignmentType.TopLeft,
             TextFlags     = TextFlags.AutoAdjustNodeSize
         };
@@ -56,23 +61,25 @@ public unsafe class SliderNode : ComponentNode<AtkComponentSlider, AtkUldCompone
         Data->Step     = 1;
         Data->Min      = 0;
         Data->Max      = 100;
-        Data->OfffsetL = 4;
-        Data->OffsetR  = 50;
+        Data->OfffsetL = DEFAULT_OFFSET_LEFT;
+        Data->OffsetR  = DEFAULT_OFFSET_RIGHT;
 
         Data->Nodes[0] = progressTextureNode.NodeId;
         Data->Nodes[1] = foregroundButtonNode.NodeId;
-        Data->Nodes[2] = ValueNode.NodeId;
+        Data->Nodes[2] = 0;
         Data->Nodes[3] = backgroundButtonNode.NodeId;
 
         BuildTimelines();
         InitializeComponentEvents();
 
         Component->SliderSize = 220;
-        Component->OffsetR    = 50;
-        Component->OffsetL    = 4;
+        Component->OffsetR    = DEFAULT_OFFSET_RIGHT;
+        Component->OffsetL    = DEFAULT_OFFSET_LEFT;
 
         AddEvent(AtkEventType.SliderValueUpdate, ValueChangedHandler);
         FocusNode = foregroundButtonNode;
+
+        SyncNativeState(false);
     }
 
     public TextNode ValueNode { get; }
@@ -81,29 +88,15 @@ public unsafe class SliderNode : ComponentNode<AtkComponentSlider, AtkUldCompone
 
     public int DecimalDigits
     {
-        get => decimalDigits;
+        get => explicitDecimalDigits ?? nativeDecimalDigits;
         set
         {
-            var clamped = Math.Clamp(value, 0, 4);
-            if (decimalDigits == clamped)
+            var clamped = Math.Clamp(value, 0, MAX_DECIMAL_DIGITS);
+            if (explicitDecimalDigits == clamped)
                 return;
 
-            var oldMin   = Min;
-            var oldMax   = Max;
-            var oldStep  = Step;
-            var oldValue = Value;
-
-            decimalDigits = clamped;
-            scaleFactor   = MathF.Pow(10.0f, clamped);
-            formatInfo    = new NumberFormatInfo { NumberDecimalDigits = clamped };
-
-            SyncValueNodeBinding();
-
-            Component->SetMinValue(ToNative(oldMin));
-            Component->SetMaxValue(ToNative(oldMax));
-            Component->Steps = Math.Max(1, ToNative(oldStep));
-            Component->SetValue(ToNative(oldValue), false);
-            UpdateFormattedText();
+            explicitDecimalDigits = clamped;
+            SyncNativeState(false);
         }
     }
 
@@ -116,7 +109,7 @@ public unsafe class SliderNode : ComponentNode<AtkComponentSlider, AtkUldCompone
                 return;
 
             showValue = value;
-            SyncValueNodeBinding();
+            SyncValueNodeState();
             UpdateLayout();
             Component->SetValue(Component->Value, false);
             UpdateFormattedText();
@@ -125,28 +118,54 @@ public unsafe class SliderNode : ComponentNode<AtkComponentSlider, AtkUldCompone
 
     public float Min
     {
-        get => Component->MinValue / scaleFactor;
-        set => Component->SetMinValue(ToNative(value));
+        get => min;
+        set
+        {
+            if (!float.IsFinite(value))
+                return;
+
+            min = value;
+            SyncNativeState(false);
+        }
     }
 
     public float Max
     {
-        get => Component->MaxValue / scaleFactor;
-        set => Component->SetMaxValue(ToNative(value));
+        get => max;
+        set
+        {
+            if (!float.IsFinite(value))
+                return;
+
+            max = value;
+            SyncNativeState(false);
+        }
     }
 
     public float Step
     {
-        get => Component->Steps / scaleFactor;
-        set => Component->Steps = Math.Max(1, ToNative(value));
+        get => step;
+        set
+        {
+            if (!float.IsFinite(value) ||
+                value <= 0.0f)
+                return;
+
+            step = value;
+            SyncNativeState(false);
+        }
     }
 
     public float Value
     {
-        get => Component->Value / scaleFactor;
+        get => FromNative(Component->Value);
         set
         {
-            Component->SetValue(ToNative(value));
+            if (!float.IsFinite(value))
+                return;
+
+            this.value = ClampLogicalValue(value);
+            Component->SetValue(ToNative(this.value));
             UpdateFormattedText();
         }
     }
@@ -163,7 +182,11 @@ public unsafe class SliderNode : ComponentNode<AtkComponentSlider, AtkUldCompone
 
     public void SetValueSilent(float value)
     {
-        Component->SetValue(ToNative(value), false);
+        if (!float.IsFinite(value))
+            return;
+
+        this.value = ClampLogicalValue(value);
+        Component->SetValue(ToNative(this.value), false);
         UpdateFormattedText();
     }
 
@@ -174,29 +197,91 @@ public unsafe class SliderNode : ComponentNode<AtkComponentSlider, AtkUldCompone
         Component->SetValue(Component->Value, false);
     }
 
-    protected override void OnReceiveEvent
-    (
-        AtkComponentBase* component,
-        AtkEventType      eventType,
-        int               eventParam,
-        AtkEvent*         atkEvent,
-        AtkEventData*     atkEventData
-    )
-    {
-        base.OnReceiveEvent(component, eventType, eventParam, atkEvent, atkEventData);
+    private int ToNative(float logicalValue) =>
+        (int)Math.Clamp(Math.Round(logicalValue * scaleFactor), int.MinValue, int.MaxValue);
 
-        if (showValue &&
-            decimalDigits > 0)
-            UpdateFormattedText();
+    private float FromNative(int nativeValue) =>
+        (float)(nativeValue / scaleFactor);
+
+    private float ClampLogicalValue(float logicalValue) =>
+        max >= min ?
+            Math.Clamp(logicalValue, min, max) :
+            min;
+
+    private void SyncNativeState(bool dispatchEvent)
+    {
+        var inferredDigits = Math.Max(InferDecimalDigits(step), Math.Max(InferDecimalDigits(min), InferDecimalDigits(max)));
+        var displayDigits  = explicitDecimalDigits ?? inferredDigits;
+        var targetDigits   = Math.Max(displayDigits, inferredDigits);
+
+        nativeDecimalDigits = ComputeSafeDecimalDigits(targetDigits);
+        scaleFactor         = Math.Pow(10.0, nativeDecimalDigits);
+
+        if (formatInfo.NumberDecimalDigits != displayDigits)
+            formatInfo = CreateFormatInfo(displayDigits);
+
+        var nativeMin = ToNative(min);
+        var nativeMax = ToNative(max);
+        if (nativeMax < nativeMin)
+            nativeMax = nativeMin;
+
+        var nativeStep = Math.Max(1, ToNative(step));
+
+        Component->MinValue = nativeMin;
+        Component->MaxValue = nativeMax;
+        Component->Steps    = nativeStep;
+
+        value = ClampLogicalValue(value);
+        Component->SetValue(ToNative(value), dispatchEvent);
+        UpdateFormattedText();
     }
 
-    private int ToNative(float value) =>
-        (int)MathF.Round(value * scaleFactor);
+    private int ComputeSafeDecimalDigits(int targetDigits)
+    {
+        var digits   = Math.Clamp(targetDigits, 0, MAX_DECIMAL_DIGITS);
+        var maxBound = Math.Max(Math.Abs((double)min), Math.Abs((double)max));
+        var range    = Math.Abs((double)max - min);
+        var limitRef = Math.Max(maxBound, range);
+
+        while (digits                            > 0 &&
+               limitRef * Math.Pow(10.0, digits) > MAX_NATIVE_VALUE)
+            digits--;
+
+        return digits;
+    }
+
+    private static int InferDecimalDigits(float logicalValue)
+    {
+        if (!float.IsFinite(logicalValue))
+            return 0;
+
+        var absValue = MathF.Abs(logicalValue);
+        if (absValue == 0.0f)
+            return 0;
+
+        for (var digits = 0; digits < MAX_DECIMAL_DIGITS; digits++)
+        {
+            var scaled  = absValue * MathF.Pow(10.0f, digits);
+            var rounded = MathF.Round(scaled);
+            if (rounded                     > 0.0f &&
+                MathF.Abs(scaled - rounded) <= FLOAT_PRECISION_EPSILON)
+                return digits;
+        }
+
+        return MAX_DECIMAL_DIGITS;
+    }
+
+    private static NumberFormatInfo CreateFormatInfo(int digits) =>
+        new()
+        {
+            NumberDecimalDigits = digits
+        };
 
     private void ValueChangedHandler()
     {
+        value = FromNative(Component->Value);
         UpdateFormattedText();
-        OnValueChanged?.Invoke(Value);
+        OnValueChanged?.Invoke(value);
     }
 
     private void UpdateFormattedText()
@@ -207,15 +292,11 @@ public unsafe class SliderNode : ComponentNode<AtkComponentSlider, AtkUldCompone
             return;
         }
 
-        if (decimalDigits > 0)
-            ValueNode.String = string.Format(formatInfo, "{0:F}", Value);
+        ValueNode.String = string.Format(formatInfo, "{0:F}", Value);
     }
 
-    private void SyncValueNodeBinding()
+    private void SyncValueNodeState()
     {
-        Data->Nodes[2] = showValue && decimalDigits == 0 ?
-                             ValueNode.NodeId :
-                             0;
         ValueNode.IsVisible = showValue;
         ValueNode.FontSize = showValue ?
                                  VALUE_FONT_SIZE :
@@ -311,12 +392,15 @@ public unsafe class SliderNode : ComponentNode<AtkComponentSlider, AtkUldCompone
 
     #region 常量
 
-    private const string SLIDER_TEXTURE       = "ui/uld/SliderGaugeHorizontalA.tex";
-    private const float  VALUE_AREA_WIDTH     = 43.0f;
-    private const float  VALUE_LABEL_OFFSET   = 38.0f;
-    private const byte   VALUE_FONT_SIZE      = 12;
-    private const short  DEFAULT_OFFSET_LEFT  = 4;
-    private const short  DEFAULT_OFFSET_RIGHT = 50;
+    private const string SLIDER_TEXTURE          = "ui/uld/SliderGaugeHorizontalA.tex";
+    private const float  VALUE_AREA_WIDTH        = 43.0f;
+    private const float  VALUE_LABEL_OFFSET      = 38.0f;
+    private const byte   VALUE_FONT_SIZE         = 12;
+    private const short  DEFAULT_OFFSET_LEFT     = 4;
+    private const short  DEFAULT_OFFSET_RIGHT    = 50;
+    private const int    MAX_DECIMAL_DIGITS      = 4;
+    private const double MAX_NATIVE_VALUE        = 500_000_000.0;
+    private const float  FLOAT_PRECISION_EPSILON = 1e-4f;
 
     #endregion
 }
