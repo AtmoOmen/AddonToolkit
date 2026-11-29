@@ -62,7 +62,7 @@ public unsafe partial class NativeAddon
         onRefreshFunction           = Refresh;
         onScreenSizeChangedFunction = ScreenSizeChange;
         onFocusChangeFunction       = FocusChange;
-        receiveGlobalEventFunction  = OnReceiveGlobalEvent;
+        receiveGlobalEventFunction  = ReceiveGlobalEvent;
 
         modifiedVirtualTable->Initialize = (delegate* unmanaged<AtkUnitBase*, void>)Marshal.GetFunctionPointerForDelegate(initializeFunction);
         modifiedVirtualTable->OnSetup    = (delegate* unmanaged<AtkUnitBase*, uint, AtkValue*, void>)Marshal.GetFunctionPointerForDelegate(onSetupFunction);
@@ -273,6 +273,64 @@ public unsafe partial class NativeAddon
     {
     }
 
+    private void ReceiveGlobalEvent
+    (
+        AtkUnitBase*  thisPtr,
+        AtkEventType  eventType,
+        int           eventParam,
+        AtkEvent*     atkEvent,
+        AtkEventData* atkEventData
+    )
+    {
+        if (TryHandleGlobalEvent(thisPtr, eventType, eventParam, atkEvent, atkEventData))
+            return;
+
+        OnReceiveGlobalEvent(thisPtr, eventType, eventParam, atkEvent, atkEventData);
+    }
+
+    /// <summary>
+    ///     在处理原生全局事件前拦截，返回 true 表示事件已处理且不再向原生与派生类转发。
+    /// </summary>
+    internal virtual bool TryHandleGlobalEvent
+    (
+        AtkUnitBase*  addon,
+        AtkEventType  eventType,
+        int           eventParam,
+        AtkEvent*     atkEvent,
+        AtkEventData* atkEventData
+    ) =>
+        false;
+
+    /// <summary>
+    ///     在原生界面完成初始化定位后、派生类的 <see cref="OnSetupComplete" /> 之前执行。
+    /// </summary>
+    internal virtual void OnInternalSetupComplete
+    (
+        AtkUnitBase* addon
+    )
+    {
+    }
+
+    /// <summary>
+    ///     在每帧更新中、派生类的 <see cref="OnUpdate" /> 之后执行。
+    /// </summary>
+    internal virtual void OnInternalUpdate
+    (
+        AtkUnitBase* addon
+    )
+    {
+    }
+
+    /// <summary>
+    ///     在原生界面终结时、派生类的 <see cref="OnFinalize" /> 之后执行。
+    /// </summary>
+    internal virtual void OnInternalFinalize
+    (
+        AtkUnitBase* addon
+    )
+    {
+    }
+
     private void Initialize
     (
         AtkUnitBase* thisPtr
@@ -401,6 +459,15 @@ public unsafe partial class NativeAddon
 
         try
         {
+            OnInternalSetupComplete((AtkUnitBase*)addon);
+        }
+        catch (Exception e)
+        {
+            DLog.Error(e);
+        }
+
+        try
+        {
             OnSetupComplete((AtkUnitBase*)addon);
         }
         catch (Exception e)
@@ -439,7 +506,10 @@ public unsafe partial class NativeAddon
         try
         {
             if (disposeState is AddonDisposeState.Alive)
+            {
                 OnUpdate(addon);
+                OnInternalUpdate(addon);
+            }
         }
         catch (Exception e)
         {
@@ -518,6 +588,15 @@ public unsafe partial class NativeAddon
         try
         {
             OnFinalize(addon);
+        }
+        catch (Exception e)
+        {
+            DLog.Error(e);
+        }
+
+        try
+        {
+            OnInternalFinalize(addon);
         }
         catch (Exception e)
         {

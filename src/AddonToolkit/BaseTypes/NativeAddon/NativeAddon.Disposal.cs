@@ -45,6 +45,8 @@ public partial class NativeAddon : IDisposable, IAsyncDisposable
     {
         if (disposeState is not AddonDisposeState.Alive) return;
 
+        OnInternalDispose();
+
         if (IsOverlayAddon)
         {
             RestoreVirtualTable();
@@ -70,6 +72,13 @@ public partial class NativeAddon : IDisposable, IAsyncDisposable
 
         GC.SuppressFinalize(this);
         // disposeState will be set to Disposed when the game calls Destructor
+    }
+
+    /// <summary>
+    ///     在释放流程开始时执行，用于在原生界面关闭前解除派生类的额外资源。
+    /// </summary>
+    internal virtual void OnInternalDispose()
+    {
     }
 
     internal static void WarnLeakedAddons()
