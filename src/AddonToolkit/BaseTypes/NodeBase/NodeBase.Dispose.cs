@@ -1,8 +1,9 @@
 using System.Runtime.InteropServices;
+using AddonToolkit.Classes;
+using AddonToolkit.Enums;
 using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.System.Memory;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using AddonToolkit.Enums;
 
 namespace AddonToolkit.BaseTypes;
 
@@ -14,6 +15,10 @@ public abstract unsafe partial class NodeBase : IDisposable
     internal const uint NODE_ID_BASE = 100_000_000;
 
     internal static uint CurrentOffset;
+
+    private static readonly List<NodeBase> deferredDisposeNodes = [];
+
+    private static bool isDeferredDisposeScheduled;
 
     private static int logIndent = -1;
 
@@ -51,7 +56,68 @@ public abstract unsafe partial class NodeBase : IDisposable
     /// </remarks>
     public void Dispose()
     {
-        if (disposeState is not DisposeState.Alive) return;
+        if (disposeState is DisposeState.Disposing or DisposeState.Disposed)
+            return;
+
+        GC.SuppressFinalize(this);
+
+        if (CustomEventListener.IsDispatchingEvent)
+        {
+            EnqueueDeferredDispose();
+            return;
+        }
+
+        DisposeNow();
+    }
+
+    /// <summary>
+    ///     立即回收全部在事件回调用途中入队的节点。
+    /// </summary>
+    internal static void DrainDeferredDisposalsNow()
+    {
+        if (isDeferredDisposeScheduled)
+        {
+            isDeferredDisposeScheduled = false;
+            IFramework.Instance().Update -= OnDeferredDisposeUpdate;
+        }
+
+        if (deferredDisposeNodes.Count is 0)
+            return;
+
+        var nodes = deferredDisposeNodes.ToArray();
+        deferredDisposeNodes.Clear();
+
+        foreach (var node in nodes)
+            node.DisposeNow();
+    }
+
+    private void EnqueueDeferredDispose()
+    {
+        IsVisible = false;
+
+        if (disposeState is DisposeState.PendingDispose)
+            return;
+
+        disposeState = DisposeState.PendingDispose;
+        deferredDisposeNodes.Add(this);
+
+        if (isDeferredDisposeScheduled)
+            return;
+
+        isDeferredDisposeScheduled = true;
+        IFramework.Instance().Update += OnDeferredDisposeUpdate;
+    }
+
+    private static void OnDeferredDisposeUpdate
+    (
+        IFramework framework
+    ) =>
+        DrainDeferredDisposalsNow();
+
+    private void DisposeNow()
+    {
+        if (disposeState is DisposeState.Disposing or DisposeState.Disposed)
+            return;
 
         try
         {
@@ -107,7 +173,6 @@ public abstract unsafe partial class NodeBase : IDisposable
         {
             if (disposeState is DisposeState.Disposing)
                 disposeState = DisposeState.Disposed;
-            GC.SuppressFinalize(this);
             logIndent--;
             LogIndented("释放完成。", true);
             logIndent--;
@@ -304,7 +369,8 @@ public abstract unsafe partial class NodeBase : IDisposable
         bool        free
     )
     {
-        if (disposeState is not DisposeState.Alive) return;
+        if (disposeState is DisposeState.Disposing or DisposeState.Disposed)
+            return;
         disposeState = DisposeState.Disposing;
 
         var timeline = Timeline;
@@ -365,8 +431,9 @@ public abstract unsafe partial class NodeBase : IDisposable
 
     private enum DisposeState : byte
     {
-        Alive     = 0,
-        Disposing = 1,
-        Disposed  = 2
+        Alive          = 0,
+        PendingDispose = 1,
+        Disposing      = 2,
+        Disposed       = 3
     }
 }

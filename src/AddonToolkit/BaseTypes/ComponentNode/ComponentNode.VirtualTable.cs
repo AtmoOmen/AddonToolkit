@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using AddonToolkit.Classes;
 using FFXIVClientStructs.FFXIV.Client.System.Memory;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 
@@ -110,8 +111,19 @@ public abstract unsafe partial class ComponentNode
         int               eventParam,
         AtkEvent*         atkEvent,
         AtkEventData*     atkEventData
-    ) =>
-        originalVirtualTable->ReceiveGlobalEvent(thisPtr, eventType, eventParam, atkEvent, atkEventData);
+    )
+    {
+        CustomEventListener.EnterDispatch();
+
+        try
+        {
+            originalVirtualTable->ReceiveGlobalEvent(thisPtr, eventType, eventParam, atkEvent, atkEventData);
+        }
+        finally
+        {
+            CustomEventListener.ExitDispatch();
+        }
+    }
 
     /// <summary>
     ///     Event callback for events that the game wired up to this component.
@@ -123,8 +135,19 @@ public abstract unsafe partial class ComponentNode
         int               eventParam,
         AtkEvent*         atkEvent,
         AtkEventData*     atkEventData
-    ) =>
-        originalVirtualTable->ReceiveEvent(thisPtr, eventType, eventParam, atkEvent, atkEventData);
+    )
+    {
+        CustomEventListener.EnterDispatch();
+
+        try
+        {
+            originalVirtualTable->ReceiveEvent(thisPtr, eventType, eventParam, atkEvent, atkEventData);
+        }
+        finally
+        {
+            CustomEventListener.ExitDispatch();
+        }
+    }
 
     /// <summary>
     ///     Initialize callback for this component.

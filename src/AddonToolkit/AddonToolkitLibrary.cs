@@ -10,7 +10,6 @@ using AddonToolkit.Classes;
 using AddonToolkit.Controllers;
 using AddonToolkit.Debug;
 using OmenTools;
-using OmenTools.Dalamud;
 using OmenTools.OmenService;
 using OmenTools.Threading;
 
@@ -89,6 +88,8 @@ public static class AddonToolkitLibrary
         await framework.Run
         (() =>
             {
+                NodeBase.DrainDeferredDisposalsNow();
+                CustomEventListener.DrainDeferredFreesNow();
                 NodeBase.WarnLeakedNodes();
                 NativeAddon.WarnLeakedAddons();
             }

@@ -1,4 +1,3 @@
-using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.Classes;
 using AddonToolkit.Internal.Classes;
@@ -172,7 +171,9 @@ public abstract unsafe partial class NodeBase
         AtkEventData*     atkEventData
     )
     {
-        if (!IsVisible) return;
+        if (IsDisposed ||
+            !IsVisible)
+            return;
 
         if (eventHandlers.TryGetValue(eventType, out var handler))
         {
