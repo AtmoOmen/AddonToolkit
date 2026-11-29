@@ -195,13 +195,19 @@ public unsafe class ButtonNode : ButtonBase
         set
         {
             field = value;
+
             if (value is not { } icon)
+            {
+                ApplyForegroundTimeline();
                 return;
+            }
 
             NodePresets.ApplyCircleIcon(ImageNode, icon);
             ImageNode.IsVisible = true;
             if (buttonStyle == ButtonStyle.ButtonA)
                 ButtonStyle = ButtonStyle.None;
+            else
+                ApplyForegroundTimeline();
             UpdateContentLayout();
         }
     }
@@ -271,24 +277,26 @@ public unsafe class ButtonNode : ButtonBase
 
         uiStyle.ListItem.SelectedBackground.ApplyTo(selectedBackgroundNode);
 
-        var foregroundOffset = GetForegroundOffset(GetContentPadding());
+        var foregroundOffset  = GetForegroundOffset(GetContentPadding());
+        var imageBaseAddColor = GetImageBaseAddColor();
 
         switch (buttonStyle)
         {
             case ButtonStyle.None:
-                LoadTwoPartTimelines(this, ImageNode, foregroundOffset);
+                LoadTwoPartTimelines(this, ImageNode, foregroundOffset, imageBaseAddColor);
                 LoadTwoPartForegroundTimeline(LabelNode, foregroundOffset);
                 break;
 
             case ButtonStyle.IconFrame:
                 uiStyle.GetButtonSpec(ButtonStyle.IconFrame).Background.ApplyTo(BackgroundNode);
-                LoadThreePartTimelines(this, BackgroundNode, ImageNode, foregroundOffset);
+                LoadThreePartTimelines(this, BackgroundNode, ImageNode, foregroundOffset, imageBaseAddColor);
                 break;
 
             case ButtonStyle.ListItem:
             {
                 var spec = uiStyle.GetButtonSpec(ButtonStyle.ListItem);
                 spec.Background.ApplyTo(BackgroundNode);
+                ImageNode.AddColor      = imageBaseAddColor / 255.0f;
                 LabelNode.Role          = spec.TextRole;
                 LabelNode.AlignmentType = AlignmentType.Left;
                 LabelNode.AddTextFlags(TextFlags.Ellipsis);
@@ -300,6 +308,7 @@ public unsafe class ButtonNode : ButtonBase
             {
                 var spec = uiStyle.GetButtonSpec(buttonStyle);
                 spec.Background.ApplyTo(BackgroundNode);
+                ImageNode.AddColor      = imageBaseAddColor / 255.0f;
                 LabelNode.Role          = spec.TextRole;
                 LabelNode.AlignmentType = AlignmentType.Center;
                 LoadThreePartTimelines(this, BackgroundNode, LabelNode, foregroundOffset);
@@ -313,23 +322,29 @@ public unsafe class ButtonNode : ButtonBase
 
     private void ApplyForegroundTimeline()
     {
+        var imageBaseAddColor = GetImageBaseAddColor();
+
         if (buttonStyle == ButtonStyle.ListItem)
+        {
+            ImageNode.AddColor = imageBaseAddColor / 255.0f;
             return;
+        }
 
         var foregroundOffset = GetForegroundOffset(GetContentPadding());
 
         switch (buttonStyle)
         {
             case ButtonStyle.IconFrame:
-                LoadThreePartForegroundTimeline(ImageNode, foregroundOffset);
+                LoadThreePartForegroundTimeline(ImageNode, foregroundOffset, imageBaseAddColor);
                 break;
 
             case ButtonStyle.None:
-                LoadTwoPartForegroundTimeline(ImageNode, foregroundOffset);
+                LoadTwoPartForegroundTimeline(ImageNode, foregroundOffset, imageBaseAddColor);
                 LoadTwoPartForegroundTimeline(LabelNode, foregroundOffset);
                 break;
 
             default:
+                ImageNode.AddColor = imageBaseAddColor / 255.0f;
                 LoadThreePartForegroundTimeline(LabelNode, foregroundOffset);
                 break;
         }
@@ -337,6 +352,11 @@ public unsafe class ButtonNode : ButtonBase
         if (isComponentInitialized)
             SyncTimelineState();
     }
+
+    private Vector3 GetImageBaseAddColor() =>
+        CircleIcon is not null ?
+            ResolvedStyle.CircleIconAddColor :
+            Vector3.Zero;
 
     private void SyncTimelineState()
     {

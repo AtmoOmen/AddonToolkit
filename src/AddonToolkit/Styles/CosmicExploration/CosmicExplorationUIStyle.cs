@@ -12,6 +12,8 @@ public sealed class CosmicExplorationUIStyle : UIStyle
 
     public override WindowChrome CreateWindowChrome() => new CosmicExplorationWindowChrome();
 
+    public override Vector3 CircleIconAddColor => new(0.0f, -32.0f, 128.0f);
+
     public override DropDownStyleSpec DropDown => WKS_DROP_DOWN;
 
     public override ScrollBarStyleSpec ScrollBar => WKS_SCROLL_BAR;

@@ -11,6 +11,8 @@ public sealed class OccultCrescentUIStyle : UIStyle
 
     public override Vector3 HeaderIconButtonAddColor => new(140.0f);
 
+    public override Vector3 CircleIconAddColor => new(-32.0f, -8.0f, 32.0f);
+
     public override WindowChrome CreateWindowChrome() => new OccultCrescentWindowChrome();
 
     public override TextStyleSpec GetTextStyle(UITextRole role) =>

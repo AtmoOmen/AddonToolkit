@@ -26,6 +26,9 @@ public abstract class UIStyle
     /// <summary>窗口标题栏辅助图标按钮（设置/帮助）常态叠加亮度（0~255）。</summary>
     public virtual Vector3 HeaderIconButtonAddColor => Vector3.Zero;
 
+    /// <summary>圆形图标（CircleButtons.tex）常态叠加色（-255~255）。</summary>
+    public virtual Vector3 CircleIconAddColor => Vector3.Zero;
+
     /// <summary>复选框皮肤规格。</summary>
     public virtual CheckBoxStyleSpec CheckBox => STANDARD_CHECKBOX;
 

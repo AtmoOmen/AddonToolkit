@@ -56,7 +56,8 @@ public abstract unsafe class ButtonBase : ComponentNode<AtkComponentButton, AtkU
     (
         NodeBase parent,
         NodeBase foreground,
-        Vector2  foregroundPositionOffset = default
+        Vector2  foregroundPositionOffset = default,
+        Vector3  foregroundBaseAddColor   = default
     )
     {
         parent.AddTimeline
@@ -73,7 +74,7 @@ public abstract unsafe class ButtonBase : ComponentNode<AtkComponentButton, AtkU
                 .Build()
         );
 
-        LoadTwoPartForegroundTimeline(foreground, foregroundPositionOffset);
+        LoadTwoPartForegroundTimeline(foreground, foregroundPositionOffset, foregroundBaseAddColor);
     }
 
     /// <summary>
@@ -82,26 +83,32 @@ public abstract unsafe class ButtonBase : ComponentNode<AtkComponentButton, AtkU
     protected static void LoadTwoPartForegroundTimeline
     (
         NodeBase foreground,
-        Vector2  foregroundPositionOffset = default
-    ) =>
+        Vector2  foregroundPositionOffset = default,
+        Vector3  foregroundBaseAddColor   = default
+    )
+    {
+        var hoverAddColor = Vector3.Clamp(foregroundBaseAddColor + new Vector3(16.0f), new Vector3(-255.0f), new Vector3(255.0f));
+        foreground.AddColor = foregroundBaseAddColor / 255.0f;
+
         foreground.AddTimeline
         (
             new TimelineBuilder()
-                .AddFrameSetWithFrame(1, 9, 1, foregroundPositionOffset, 255, multiplyColor: new Vector3(100.0f))
+                .AddFrameSetWithFrame(1, 9, 1, foregroundPositionOffset, 255, addColor: foregroundBaseAddColor, multiplyColor: new Vector3(100.0f))
                 .BeginFrameSet(10, 19)
-                .AddFrame(10, foregroundPositionOffset, 255, multiplyColor: new Vector3(100.0f))
-                .AddFrame(12, foregroundPositionOffset, 255, multiplyColor: new Vector3(100.0f), addColor: new Vector3(16.0f))
+                .AddFrame(10, foregroundPositionOffset, 255, addColor: foregroundBaseAddColor, multiplyColor: new Vector3(100.0f))
+                .AddFrame(12, foregroundPositionOffset, 255, addColor: hoverAddColor,          multiplyColor: new Vector3(100.0f))
                 .EndFrameSet()
                 .AddFrameSetWithFrame
-                    (20, 29, 20, foregroundPositionOffset + new Vector2(0.0f, 1.0f), 255, multiplyColor: new Vector3(100.0f), addColor: new Vector3(16.0f))
-                .AddFrameSetWithFrame(30, 39, 30, foregroundPositionOffset, 178, multiplyColor: new Vector3(50.0f))
-                .AddFrameSetWithFrame(40, 49, 40, foregroundPositionOffset, 255, multiplyColor: new Vector3(100.0f), addColor: new Vector3(16.0f))
+                    (20, 29, 20, foregroundPositionOffset + new Vector2(0.0f, 1.0f), 255, addColor: hoverAddColor, multiplyColor: new Vector3(100.0f))
+                .AddFrameSetWithFrame(30, 39, 30, foregroundPositionOffset, 178, addColor: foregroundBaseAddColor, multiplyColor: new Vector3(50.0f))
+                .AddFrameSetWithFrame(40, 49, 40, foregroundPositionOffset, 255, addColor: hoverAddColor, multiplyColor: new Vector3(100.0f))
                 .BeginFrameSet(50, 59)
-                .AddFrame(50, foregroundPositionOffset, 255, multiplyColor: new Vector3(100.0f), addColor: new Vector3(16.0f))
-                .AddFrame(52, foregroundPositionOffset, 255, multiplyColor: new Vector3(100.0f))
+                .AddFrame(50, foregroundPositionOffset, 255, addColor: hoverAddColor,          multiplyColor: new Vector3(100.0f))
+                .AddFrame(52, foregroundPositionOffset, 255, addColor: foregroundBaseAddColor, multiplyColor: new Vector3(100.0f))
                 .EndFrameSet()
                 .Build()
         );
+    }
 
     /// <summary>
     ///     Loads a timeline for a button with three parts.
@@ -111,7 +118,8 @@ public abstract unsafe class ButtonBase : ComponentNode<AtkComponentButton, AtkU
         NodeBase parent,
         NodeBase background,
         NodeBase foreground,
-        Vector2  foregroundPositionOffset
+        Vector2  foregroundPositionOffset,
+        Vector3  foregroundBaseAddColor = default
     )
     {
         parent.AddTimeline
@@ -146,7 +154,7 @@ public abstract unsafe class ButtonBase : ComponentNode<AtkComponentButton, AtkU
                 .Build()
         );
 
-        LoadThreePartForegroundTimeline(foreground, foregroundPositionOffset);
+        LoadThreePartForegroundTimeline(foreground, foregroundPositionOffset, foregroundBaseAddColor);
     }
 
     /// <summary>
@@ -155,17 +163,23 @@ public abstract unsafe class ButtonBase : ComponentNode<AtkComponentButton, AtkU
     protected static void LoadThreePartForegroundTimeline
     (
         NodeBase foreground,
-        Vector2  foregroundPositionOffset
-    ) =>
+        Vector2  foregroundPositionOffset,
+        Vector3  foregroundBaseAddColor = default
+    )
+    {
+        foreground.AddColor = foregroundBaseAddColor / 255.0f;
+
         foreground.AddTimeline
         (
             new TimelineBuilder()
-                .AddFrameSetWithFrame(1,  10, 1,  foregroundPositionOffset,                           255, multiplyColor: new Vector3(100.0f))
-                .AddFrameSetWithFrame(11, 17, 11, foregroundPositionOffset,                           255, multiplyColor: new Vector3(100.0f))
-                .AddFrameSetWithFrame(18, 26, 18, foregroundPositionOffset + new Vector2(0.0f, 1.0f), 255, multiplyColor: new Vector3(100.0f))
-                .AddFrameSetWithFrame(27, 36, 27, foregroundPositionOffset,                           153, multiplyColor: new Vector3(80.0f))
-                .AddFrameSetWithFrame(37, 46, 37, foregroundPositionOffset,                           255, multiplyColor: new Vector3(100.0f))
-                .AddFrameSetWithFrame(47, 53, 47, foregroundPositionOffset,                           255, multiplyColor: new Vector3(100.0f))
+                .AddFrameSetWithFrame(1,  10, 1,  foregroundPositionOffset, 255, addColor: foregroundBaseAddColor, multiplyColor: new Vector3(100.0f))
+                .AddFrameSetWithFrame(11, 17, 11, foregroundPositionOffset, 255, addColor: foregroundBaseAddColor, multiplyColor: new Vector3(100.0f))
+                .AddFrameSetWithFrame
+                    (18, 26, 18, foregroundPositionOffset + new Vector2(0.0f, 1.0f), 255, addColor: foregroundBaseAddColor, multiplyColor: new Vector3(100.0f))
+                .AddFrameSetWithFrame(27, 36, 27, foregroundPositionOffset, 153, addColor: foregroundBaseAddColor, multiplyColor: new Vector3(80.0f))
+                .AddFrameSetWithFrame(37, 46, 37, foregroundPositionOffset, 255, addColor: foregroundBaseAddColor, multiplyColor: new Vector3(100.0f))
+                .AddFrameSetWithFrame(47, 53, 47, foregroundPositionOffset, 255, addColor: foregroundBaseAddColor, multiplyColor: new Vector3(100.0f))
                 .Build()
         );
+    }
 }

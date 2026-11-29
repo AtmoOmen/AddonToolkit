@@ -1,3 +1,4 @@
+using System.Numerics;
 using AddonToolkit.Styles.Specs;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 
@@ -6,6 +7,8 @@ namespace AddonToolkit.Styles.Beastmaster;
 /// <summary>驯兽师（XBM）界面风格基类，统一提供暖色描边文字色板，交互控件沿用标准皮肤。</summary>
 public abstract class BeastmasterUIStyleBase : UIStyle
 {
+    public override Vector3 CircleIconAddColor => new(32.0f, 16.0f, 0.0f);
+
     public override TextStyleSpec GetTextStyle(UITextRole role) =>
         role switch
         {
