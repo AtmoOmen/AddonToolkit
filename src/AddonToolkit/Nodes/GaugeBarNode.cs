@@ -1,6 +1,6 @@
 using System.Numerics;
+using AddonToolkit.BaseTypes;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using AddonToolkit.BaseTypes.ComponentNode;
 
 namespace AddonToolkit.Nodes;
 

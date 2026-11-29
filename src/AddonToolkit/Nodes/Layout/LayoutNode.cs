@@ -1,6 +1,5 @@
 using System.Numerics;
 using AddonToolkit.BaseTypes;
-using AddonToolkit.BaseTypes.ComponentNode;
 using AddonToolkit.Classes;
 using AddonToolkit.Enums;
 using AddonToolkit.Interfaces;

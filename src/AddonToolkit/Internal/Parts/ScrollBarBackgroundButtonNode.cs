@@ -1,4 +1,4 @@
-using AddonToolkit.BaseTypes.ComponentNode;
+using AddonToolkit.BaseTypes;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 
 namespace AddonToolkit.Internal.Parts;

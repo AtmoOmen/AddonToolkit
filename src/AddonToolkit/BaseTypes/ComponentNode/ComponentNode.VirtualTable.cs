@@ -3,7 +3,7 @@ using AddonToolkit.Classes;
 using FFXIVClientStructs.FFXIV.Client.System.Memory;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 
-namespace AddonToolkit.BaseTypes.ComponentNode;
+namespace AddonToolkit.BaseTypes;
 
 public abstract unsafe partial class ComponentNode
 {

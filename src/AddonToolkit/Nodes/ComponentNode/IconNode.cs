@@ -1,5 +1,5 @@
 using System.Numerics;
-using AddonToolkit.BaseTypes.ComponentNode;
+using AddonToolkit.BaseTypes;
 using AddonToolkit.Classes;
 using AddonToolkit.Enums;
 using AddonToolkit.Timelines;

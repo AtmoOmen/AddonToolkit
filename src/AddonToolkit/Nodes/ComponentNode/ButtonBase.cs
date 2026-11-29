@@ -1,7 +1,6 @@
 using System.Numerics;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.BaseTypes;
-using AddonToolkit.BaseTypes.ComponentNode;
 using AddonToolkit.Timelines;
 
 namespace AddonToolkit.Nodes;

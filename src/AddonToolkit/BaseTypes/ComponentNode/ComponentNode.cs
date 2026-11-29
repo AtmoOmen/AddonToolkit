@@ -1,9 +1,9 @@
+using AddonToolkit.Nodes;
 using FFXIVClientStructs.FFXIV.Client.System.Memory;
 using FFXIVClientStructs.FFXIV.Client.UI;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using AddonToolkit.Nodes;
 
-namespace AddonToolkit.BaseTypes.ComponentNode;
+namespace AddonToolkit.BaseTypes;
 
 /// <summary>
 ///     为 AddonToolkit 组件节点提供游戏原生组件的通用实现。

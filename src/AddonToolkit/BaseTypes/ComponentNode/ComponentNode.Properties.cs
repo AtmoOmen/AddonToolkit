@@ -1,7 +1,7 @@
-using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.Nodes;
+using FFXIVClientStructs.FFXIV.Component.GUI;
 
-namespace AddonToolkit.BaseTypes.ComponentNode;
+namespace AddonToolkit.BaseTypes;
 
 /// <summary>
 ///     Abstract implementation of the base class for all component nodes use in AddonToolkit.

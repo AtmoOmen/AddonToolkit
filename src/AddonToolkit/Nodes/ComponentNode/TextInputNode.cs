@@ -1,12 +1,12 @@
 using System.Numerics;
 using System.Runtime.InteropServices;
+using AddonToolkit.BaseTypes;
 using Dalamud.Plugin.Services;
 using Dalamud.Utility;
 using FFXIVClientStructs.FFXIV.Client.Graphics;
 using FFXIVClientStructs.FFXIV.Client.System.Input;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using InteropGenerator.Runtime;
-using AddonToolkit.BaseTypes.ComponentNode;
 using AddonToolkit.Enums;
 using AddonToolkit.Internal.Parts;
 using AddonToolkit.Styles;

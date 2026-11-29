@@ -261,7 +261,7 @@ public unsafe partial class NodeBase
         bool isVisible
     )
     {
-        if (this is ComponentNode.ComponentNode) return;
+        if (this is ComponentNode) return;
 
         if (isVisible)
             AddNodeFlags(NodeFlags.HasCollision);
