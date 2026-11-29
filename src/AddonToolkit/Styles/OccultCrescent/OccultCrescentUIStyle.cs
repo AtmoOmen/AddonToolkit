@@ -9,15 +9,20 @@ public sealed class OccultCrescentUIStyle : UIStyle
 {
     public override WindowMetricsSpec WindowMetrics => METRICS;
 
+    public override Vector3 HeaderIconButtonAddColor => new(140.0f);
+
     public override WindowChrome CreateWindowChrome() => new OccultCrescentWindowChrome();
 
     public override TextStyleSpec GetTextStyle(UITextRole role) =>
         role switch
         {
-            UITextRole.Title    => MKD_TITLE_TEXT,
-            UITextRole.Subtitle => MKD_SUBTITLE_TEXT,
-            UITextRole.Accent   => MKD_ACCENT_TEXT,
-            _                   => base.GetTextStyle(role)
+            UITextRole.Title     => MKD_TITLE_TEXT,
+            UITextRole.Subtitle  => MKD_SUBTITLE_TEXT,
+            UITextRole.Heading   => MKD_HEADING_TEXT,
+            UITextRole.Body      => MKD_BODY_TEXT,
+            UITextRole.Secondary => MKD_SECONDARY_TEXT,
+            UITextRole.Accent    => MKD_ACCENT_TEXT,
+            _                    => base.GetTextStyle(role)
         };
 
     public override SeparatorStyleSpec GetSeparatorSpec(SeparatorKind kind) =>
@@ -49,9 +54,9 @@ public sealed class OccultCrescentUIStyle : UIStyle
         40.0f,
         new Vector2(16.0f, 10.0f),
         20.0f,
-        new Vector2(12.0f, 12.0f),
-        new Vector2(40.0f, 8.0f),
-        new Vector2(54.0f, 8.0f),
+        new Vector2(10.0f, 9.0f),
+        new Vector2(42.0f, 15.0f),
+        new Vector2(62.0f, 15.0f),
         38.0f,
         6.0f
     );
@@ -61,10 +66,9 @@ public sealed class OccultCrescentUIStyle : UIStyle
         FontType.TrumpGothic,
         23,
         24,
-        2,
-        7,
-        TextFlags.Ellipsis,
-        true
+        50,
+        54,
+        TextFlags.Edge | TextFlags.Ellipsis
     );
 
     private static readonly TextStyleSpec MKD_SUBTITLE_TEXT = new
@@ -72,10 +76,39 @@ public sealed class OccultCrescentUIStyle : UIStyle
         FontType.Axis,
         12,
         20,
-        8,
-        7,
-        TextFlags.Ellipsis,
-        true
+        50,
+        54,
+        TextFlags.Edge | TextFlags.Ellipsis
+    );
+
+    private static readonly TextStyleSpec MKD_HEADING_TEXT = new
+    (
+        FontType.Axis,
+        14,
+        22,
+        50,
+        54,
+        TextFlags.Edge
+    );
+
+    private static readonly TextStyleSpec MKD_BODY_TEXT = new
+    (
+        FontType.Axis,
+        14,
+        20,
+        50,
+        54,
+        TextFlags.Edge
+    );
+
+    private static readonly TextStyleSpec MKD_SECONDARY_TEXT = new
+    (
+        FontType.Axis,
+        12,
+        18,
+        50,
+        54,
+        TextFlags.Edge
     );
 
     private static readonly TextStyleSpec MKD_ACCENT_TEXT = new
@@ -84,7 +117,7 @@ public sealed class OccultCrescentUIStyle : UIStyle
         14,
         20,
         22,
-        7,
+        54,
         TextFlags.Edge
     );
 

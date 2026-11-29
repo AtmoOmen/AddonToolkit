@@ -23,6 +23,9 @@ public abstract class UIStyle
     /// <summary>窗口帮助按钮切片。</summary>
     public virtual TextureSlice HelpButton => STANDARD_HELP_BUTTON;
 
+    /// <summary>窗口标题栏辅助图标按钮（设置/帮助）常态叠加亮度（0~255）。</summary>
+    public virtual Vector3 HeaderIconButtonAddColor => Vector3.Zero;
+
     /// <summary>复选框皮肤规格。</summary>
     public virtual CheckBoxStyleSpec CheckBox => STANDARD_CHECKBOX;
 

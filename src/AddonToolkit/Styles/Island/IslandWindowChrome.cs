@@ -1,4 +1,5 @@
 using System.Numerics;
+using AddonToolkit.BaseTypes;
 using AddonToolkit.Nodes;
 using AddonToolkit.Styles.Specs;
 using AddonToolkit.Timelines;
@@ -31,7 +32,7 @@ public sealed class IslandWindowChrome : WindowChrome
         }
     }
 
-    public override void AttachUnderlay(WindowNode window)
+    public override void AttachUnderlay(NodeBase window)
     {
         background = new NineGridNode();
         BACKGROUND_SPEC.ApplyTo(background);

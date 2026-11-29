@@ -1,4 +1,5 @@
 using System.Numerics;
+using AddonToolkit.BaseTypes;
 using AddonToolkit.Enums;
 using AddonToolkit.Nodes;
 using AddonToolkit.Styles.Specs;
@@ -19,7 +20,7 @@ public sealed class BlueMageWindowChrome : WindowChrome
         set => watermark?.IsVisible = value;
     }
 
-    public override void AttachUnderlay(WindowNode window)
+    public override void AttachUnderlay(NodeBase window)
     {
         background = new NineGridNode();
         BACKGROUND_SPEC.ApplyTo(background);

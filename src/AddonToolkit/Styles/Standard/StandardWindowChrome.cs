@@ -1,4 +1,5 @@
 using System.Numerics;
+using AddonToolkit.BaseTypes;
 using AddonToolkit.Enums;
 using AddonToolkit.Nodes;
 using AddonToolkit.Styles.Specs;
@@ -16,7 +17,7 @@ public sealed class StandardWindowChrome : WindowChrome
 
     public override bool IsFocused => borderTexture?.IsVisible ?? false;
 
-    public override void AttachUnderlay(WindowNode window)
+    public override void AttachUnderlay(NodeBase window)
     {
         backgroundTexture = new NineGridNode
         {

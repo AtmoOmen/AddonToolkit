@@ -1,4 +1,5 @@
 using System.Numerics;
+using AddonToolkit.BaseTypes;
 using AddonToolkit.Enums;
 using AddonToolkit.Nodes;
 using AddonToolkit.Styles.Specs;
@@ -23,7 +24,7 @@ public sealed class OccultCrescentWindowChrome : WindowChrome
 
     public override bool IsFocused => (borderOverlayNode?.AddColor.X ?? 0.0f) > 0.0f;
 
-    public override void AttachUnderlay(WindowNode window)
+    public override void AttachUnderlay(NodeBase window)
     {
         backingNode = new NineGridNode
         {
@@ -63,7 +64,7 @@ public sealed class OccultCrescentWindowChrome : WindowChrome
                         NodeFlags.Clip       |
                         NodeFlags.EmitsEvents
         };
-        decorationClipNode.AddTimeline(CreateFocusAlphaTimeline(160, 255));
+        decorationClipNode.AddTimeline(CreateDecorationTimeline());
         decorationClipNode.AttachNode(window);
 
         moonNode = new ImageNode
@@ -124,7 +125,7 @@ public sealed class OccultCrescentWindowChrome : WindowChrome
         topRightPatternNode.AttachNode(decorationClipNode);
     }
 
-    public override void AttachOverlay(WindowNode window)
+    public override void AttachOverlay(NodeBase window)
     {
         borderOverlayNode = new NineGridNode();
         BORDER_OVERLAY_SPEC.ApplyTo(borderOverlayNode);
@@ -164,6 +165,17 @@ public sealed class OccultCrescentWindowChrome : WindowChrome
             .AddFrame(12, alpha: focusedAlpha,   multiplyColor: new Vector3(100.0f))
             .EndFrameSet()
             .AddFrameSetWithFrame(20, 29, 20, alpha: unfocusedAlpha, multiplyColor: new Vector3(60.0f))
+            .Build();
+
+    private static Timeline CreateDecorationTimeline() =>
+        new TimelineBuilder()
+            .AddFrameSetWithFrame(1, 9, 1, alpha: 160, multiplyColor: new Vector3(100.0f))
+            .BeginFrameSet(10, 19)
+            .AddFrame(10, alpha: 160, addColor: Vector3.Zero,       multiplyColor: new Vector3(100.0f))
+            .AddFrame(13, alpha: 255, addColor: new Vector3(64.0f), multiplyColor: new Vector3(100.0f))
+            .AddFrame(19, alpha: 255, addColor: Vector3.Zero,       multiplyColor: new Vector3(100.0f))
+            .EndFrameSet()
+            .AddFrameSetWithFrame(20, 29, 20, alpha: 160, multiplyColor: new Vector3(60.0f))
             .Build();
 
     private static Timeline CreateBorderTimeline() =>

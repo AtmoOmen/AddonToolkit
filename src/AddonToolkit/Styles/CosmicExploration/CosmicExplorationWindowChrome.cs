@@ -1,4 +1,5 @@
 using System.Numerics;
+using AddonToolkit.BaseTypes;
 using AddonToolkit.Enums;
 using AddonToolkit.Nodes;
 using AddonToolkit.Styles.Specs;
@@ -22,7 +23,7 @@ public sealed class CosmicExplorationWindowChrome : WindowChrome
     private NineGridNode? overlayFrameNode;
     private NineGridNode? overlayTopBarNode;
 
-    public override void AttachUnderlay(WindowNode window)
+    public override void AttachUnderlay(NodeBase window)
     {
         outerBaseNode = new NineGridNode
         {
@@ -110,7 +111,7 @@ public sealed class CosmicExplorationWindowChrome : WindowChrome
         rightEdgeGlowNode.AttachNode(window);
     }
 
-    public override void AttachOverlay(WindowNode window)
+    public override void AttachOverlay(NodeBase window)
     {
         headerAccentNode = new ImageNode
         {

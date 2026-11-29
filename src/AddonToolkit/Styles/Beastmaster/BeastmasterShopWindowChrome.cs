@@ -1,4 +1,5 @@
 using System.Numerics;
+using AddonToolkit.BaseTypes;
 using AddonToolkit.Nodes;
 using AddonToolkit.Styles.Specs;
 using AddonToolkit.Timelines;
@@ -11,7 +12,7 @@ public sealed class BeastmasterShopWindowChrome : WindowChrome
     private NineGridNode? background;
     private NineGridNode? overlayFrame;
 
-    public override void AttachUnderlay(WindowNode window)
+    public override void AttachUnderlay(NodeBase window)
     {
         background = new NineGridNode
         {
@@ -22,7 +23,7 @@ public sealed class BeastmasterShopWindowChrome : WindowChrome
         background.AttachNode(window);
     }
 
-    public override void AttachOverlay(WindowNode window)
+    public override void AttachOverlay(NodeBase window)
     {
         overlayFrame = new NineGridNode();
         OVERLAY_FRAME_SPEC.ApplyTo(overlayFrame);

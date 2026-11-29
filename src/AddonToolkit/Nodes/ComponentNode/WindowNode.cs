@@ -119,6 +119,7 @@ public unsafe class WindowNode : ComponentNode<AtkComponentWindow, AtkUldCompone
                         NodeFlags.EmitsEvents
         };
         ConfigurationButtonNode.AttachNode(HeaderContainerNode);
+        ApplyHeaderIconButtonTimelines(ConfigurationButtonNode, windowStyle.HeaderIconButtonAddColor);
 
         var helpSlice = windowStyle.HelpButton;
         InformationButtonNode = new ButtonNode
@@ -135,6 +136,7 @@ public unsafe class WindowNode : ComponentNode<AtkComponentWindow, AtkUldCompone
                         NodeFlags.EmitsEvents
         };
         InformationButtonNode.AttachNode(HeaderContainerNode);
+        ApplyHeaderIconButtonTimelines(InformationButtonNode, windowStyle.HeaderIconButtonAddColor);
 
         SubtitleNode = new TextNode
         {
@@ -256,13 +258,21 @@ public unsafe class WindowNode : ComponentNode<AtkComponentWindow, AtkUldCompone
     public bool ShowConfigButton
     {
         get => ConfigurationButtonNode.IsVisible;
-        set => ConfigurationButtonNode.IsVisible = value;
+        set
+        {
+            ConfigurationButtonNode.IsVisible = value;
+            UpdateHeaderTextLayout();
+        }
     }
 
     public bool ShowHelpButton
     {
         get => InformationButtonNode.IsVisible;
-        set => InformationButtonNode.IsVisible = value;
+        set
+        {
+            InformationButtonNode.IsVisible = value;
+            UpdateHeaderTextLayout();
+        }
     }
 
     public bool Focused
@@ -358,9 +368,17 @@ public unsafe class WindowNode : ComponentNode<AtkComponentWindow, AtkUldCompone
 
     private void UpdateHeaderTextLayout()
     {
-        var metrics        = windowStyle.WindowMetrics;
-        var leftEdge       = metrics.TitlePosition.X;
-        var rightLimit     = CloseButtonNode.X - 8.0f;
+        var metrics   = windowStyle.WindowMetrics;
+        var leftEdge  = metrics.TitlePosition.X;
+        var rightEdge = CloseButtonNode.X;
+
+        if (ConfigurationButtonNode.IsVisible)
+            rightEdge = MathF.Min(rightEdge, ConfigurationButtonNode.X);
+
+        if (InformationButtonNode.IsVisible)
+            rightEdge = MathF.Min(rightEdge, InformationButtonNode.X);
+
+        var rightLimit     = rightEdge - 8.0f;
         var availableWidth = MathF.Max(0.0f, rightLimit - leftEdge);
         var titleDrawWidth = TitleNode.GetTextDrawSize().X;
         var subtitleWidth  = MathF.Min(SubtitleNode.GetTextDrawSize().X, availableWidth * 0.5f);
@@ -370,5 +388,47 @@ public unsafe class WindowNode : ComponentNode<AtkComponentWindow, AtkUldCompone
         TitleNode.Size        = new Vector2(MathF.Max(titleWidth, titleDrawWidth), MathF.Max(24.0f, metrics.HeaderHeight - metrics.TitlePosition.Y));
         SubtitleNode.Position = new Vector2(leftEdge + MathF.Min(titleDrawWidth + 8.0f, titleWidth), metrics.SubtitleOffsetY);
         SubtitleNode.Size     = new Vector2(MathF.Max(0.0f, rightLimit - SubtitleNode.X), 20.0f);
+    }
+
+    private static void ApplyHeaderIconButtonTimelines
+    (
+        ButtonNode button,
+        Vector3    baseAddColor
+    )
+    {
+        var hoverAddColor = Vector3.Min(baseAddColor + new Vector3(60.0f), new Vector3(255.0f));
+        button.ImageNode.AddColor = baseAddColor / 255.0f;
+
+        button.AddTimeline
+        (
+            new TimelineBuilder()
+                .BeginFrameSet(1, 59)
+                .AddLabelPair(1,  9,  1)
+                .AddLabelPair(10, 19, 2)
+                .AddLabelPair(20, 29, 3)
+                .AddLabelPair(30, 39, 7)
+                .AddLabelPair(40, 49, 6)
+                .AddLabelPair(50, 59, 4)
+                .EndFrameSet()
+                .Build()
+        );
+
+        button.ImageNode.AddTimeline
+        (
+            new TimelineBuilder()
+                .AddFrameSetWithFrame(1, 9, 1, Vector2.Zero, 230, addColor: baseAddColor, multiplyColor: new Vector3(100.0f))
+                .BeginFrameSet(10, 19)
+                .AddFrame(10, Vector2.Zero, 230, addColor: baseAddColor,  multiplyColor: new Vector3(100.0f))
+                .AddFrame(12, Vector2.Zero, 255, addColor: hoverAddColor, multiplyColor: new Vector3(100.0f))
+                .EndFrameSet()
+                .AddFrameSetWithFrame(20, 29, 20, new Vector2(0.0f, 1.0f), 255, addColor: hoverAddColor, multiplyColor: new Vector3(100.0f))
+                .AddFrameSetWithFrame(30, 39, 30, Vector2.Zero,            150, addColor: baseAddColor,  multiplyColor: new Vector3(60.0f))
+                .AddFrameSetWithFrame(40, 49, 40, Vector2.Zero,            255, addColor: hoverAddColor, multiplyColor: new Vector3(100.0f))
+                .BeginFrameSet(50, 59)
+                .AddFrame(50, Vector2.Zero, 255, addColor: hoverAddColor, multiplyColor: new Vector3(100.0f))
+                .AddFrame(52, Vector2.Zero, 230, addColor: baseAddColor,  multiplyColor: new Vector3(100.0f))
+                .EndFrameSet()
+                .Build()
+        );
     }
 }
