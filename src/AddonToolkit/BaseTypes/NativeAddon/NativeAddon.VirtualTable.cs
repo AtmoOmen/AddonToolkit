@@ -27,6 +27,7 @@ public unsafe partial class NativeAddon
     private AtkUnitBase.Delegates.Show                    showFunction                  = null!;
     private AtkUnitBase.Delegates.Hide2                   softHideFunction              = null!;
     private AtkUnitBase.Delegates.Update                  updateFunction                = null!;
+    private AtkUnitBase.Delegates.OnFocusChange           onFocusChangeFunction         = null!;
     private AtkUnitBase.Delegates.ShouldIgnoreInputs      shouldIgnoreInputsFunction    = null!;
     private AtkUnitBase.Delegates.HandleBackButtonInput   handleBackButtonInputFunction = null!;
 
@@ -60,6 +61,7 @@ public unsafe partial class NativeAddon
         onRequestedUpdateFunction   = RequestedUpdate;
         onRefreshFunction           = Refresh;
         onScreenSizeChangedFunction = ScreenSizeChange;
+        onFocusChangeFunction       = FocusChange;
         receiveGlobalEventFunction  = OnReceiveGlobalEvent;
 
         modifiedVirtualTable->Initialize = (delegate* unmanaged<AtkUnitBase*, void>)Marshal.GetFunctionPointerForDelegate(initializeFunction);
@@ -78,6 +80,7 @@ public unsafe partial class NativeAddon
         modifiedVirtualTable->OnRefresh = (delegate* unmanaged<AtkUnitBase*, uint, AtkValue*, bool>)Marshal.GetFunctionPointerForDelegate(onRefreshFunction);
         modifiedVirtualTable->OnScreenSizeChange = (delegate* unmanaged<AtkUnitBase*, int, int, void>)Marshal.GetFunctionPointerForDelegate
             (onScreenSizeChangedFunction);
+        modifiedVirtualTable->OnFocusChange = (delegate* unmanaged<AtkUnitBase*, bool, void>)Marshal.GetFunctionPointerForDelegate(onFocusChangeFunction);
         modifiedVirtualTable->ReceiveGlobalEvent =
             (delegate* unmanaged<AtkUnitBase*, AtkEventType, int, AtkEvent*, AtkEventData*, void>)Marshal.GetFunctionPointerForDelegate(receiveGlobalEventFunction);
 
@@ -142,6 +145,27 @@ public unsafe partial class NativeAddon
     private bool isFinalized;
 
     private bool isSetup;
+
+    /// <summary>
+    ///     窗口原生焦点状态变化时触发（对应 AtkUnitBase.OnFocusChange）。
+    /// </summary>
+    protected virtual void OnFocusChange
+    (
+        AtkUnitBase* addon,
+        bool         isFocused
+    )
+    {
+    }
+
+    private void FocusChange
+    (
+        AtkUnitBase* thisPtr,
+        bool         isFocused
+    )
+    {
+        originalVirtualTable->OnFocusChange(thisPtr, isFocused);
+        OnFocusChange(thisPtr, isFocused);
+    }
 
     /// <summary>
     ///     Handles native events routed to this addon after component event processing.
