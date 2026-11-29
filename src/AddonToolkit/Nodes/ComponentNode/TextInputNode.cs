@@ -26,6 +26,8 @@ public unsafe class TextInputNode : ComponentNode<AtkComponentTextInput, AtkUldC
     private float minimumHeight;
     private float lastHeight;
     private bool  isUpdatingHeight;
+    private bool  isFocusedSession;
+    private bool  hasCompletedSession = true;
 
     public TextInputNode(bool multiLine = false)
     {
@@ -461,43 +463,38 @@ public unsafe class TextInputNode : ComponentNode<AtkComponentTextInput, AtkUldC
     public bool AutoSelectAll { get; set; } = true;
 
     /// <summary>
-    ///     Gets or sets the action to be invoked when typing into the input, is triggered for each letter/symbol.
-    ///     Includes a reference to the modified string.
+    ///     输入内容发生变化时触发的回调，每次键入或删除字符均会调用。
     /// </summary>
     public virtual Action<ReadOnlySeString>? OnInputReceived { get; set; }
 
     /// <summary>
-    ///     Gets or sets the action to be invoked when input is completed via pressing return.
-    ///     Includes a reference to the modified string.
+    ///     按下回车键确认输入时触发的回调。
     /// </summary>
     public Action<ReadOnlySeString>? OnInputComplete { get; set; }
 
     /// <summary>
-    ///     Gets or sets the action to be called once the element has lost focus.
+    ///     本次编辑结束并提交时触发的回调（回车确认、Tab 或失焦时均会触发，单次编辑内仅触发一次，按 Escape 取消时不触发）。
     /// </summary>
-    public Action? OnFocusLost { get; set; }
+    public Action<ReadOnlySeString>? OnInputCommitted { get; set; }
 
     /// <summary>
-    ///     Gets or sets the action to be called when input is canceled via escape.
+    ///     按下 Escape 键取消输入时触发的回调。
     /// </summary>
     public Action? OnEscapeEntered { get; set; }
 
     /// <summary>
-    ///     Gets or sets the action to be called when tab is input.
+    ///     按下 Tab 键时触发的回调。
     /// </summary>
     public Action? OnTabEntered { get; set; }
 
     /// <summary>
-    ///     Gets or sets the action to be called when the input is focused.
+    ///     输入框获得焦点时触发的回调。
     /// </summary>
     public Action? OnFocused { get; set; }
 
     /// <summary>
-    ///     Gets or sets the action to be called when the node loses focus.
+    ///     输入框失去焦点时触发的回调（单次聚焦周期内仅触发一次）。
     /// </summary>
-    /// <remarks>
-    ///     May be redundant with <see cref="OnFocusLost" />
-    /// </remarks>
     public Action? OnUnfocused { get; set; }
 
     /// <summary>
@@ -528,12 +525,18 @@ public unsafe class TextInputNode : ComponentNode<AtkComponentTextInput, AtkUldC
             {
                 case AtkEventType.FocusStart:
                     if (IsFocused)
+                    {
+                        isFocusedSession    = true;
+                        hasCompletedSession = false;
                         OnInputFocusStarted();
+                    }
+
                     break;
                 case AtkEventType.FocusStop:
                     focusVersion++;
                     UpdatePlaceholderVisibility();
-                    OnUnfocused?.Invoke();
+                    CommitPendingInput();
+                    NotifyUnfocused();
                     break;
             }
         }
@@ -601,27 +604,34 @@ public unsafe class TextInputNode : ComponentNode<AtkComponentTextInput, AtkUldC
                 case InputCallbackType.Enter:
                     if (!AllowEnterToComplete)
                         return InputCallbackResult.InsertLineBreak;
+
                     var completedString = String;
+                    hasCompletedSession = true;
                     ClearFocus();
                     OnInputComplete?.Invoke(completedString);
+                    OnInputCommitted?.Invoke(completedString);
                     break;
 
                 case InputCallbackType.TextChanged:
                     var receivedString = String;
+                    hasCompletedSession = false;
                     OnTextChanged();
                     OnInputReceived?.Invoke(receivedString);
                     break;
 
                 case InputCallbackType.Escape:
+                    hasCompletedSession = true;
                     OnEscapeEntered?.Invoke();
                     break;
 
                 case InputCallbackType.FocusLost:
-                    OnFocusLost?.Invoke();
+                    CommitPendingInput();
+                    NotifyUnfocused();
                     break;
 
                 case InputCallbackType.Tab:
                     OnTabEntered?.Invoke();
+                    CommitPendingInput();
                     break;
             }
 
@@ -632,6 +642,24 @@ public unsafe class TextInputNode : ComponentNode<AtkComponentTextInput, AtkUldC
             DLog.Error(e);
             return InputCallbackResult.None;
         }
+    }
+
+    private void CommitPendingInput()
+    {
+        if (hasCompletedSession)
+            return;
+
+        hasCompletedSession = true;
+        OnInputCommitted?.Invoke(String);
+    }
+
+    private void NotifyUnfocused()
+    {
+        if (!isFocusedSession)
+            return;
+
+        isFocusedSession = false;
+        OnUnfocused?.Invoke();
     }
 
     private void OnInputFocusStarted()
