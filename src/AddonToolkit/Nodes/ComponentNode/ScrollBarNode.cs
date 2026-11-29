@@ -240,25 +240,19 @@ public unsafe class ScrollBarNode : ComponentNode<AtkComponentScrollBar, AtkUldC
         {
             var clamped = Math.Clamp(Component->ScrollPosition, 0, distance);
 
+            Component->PendingScrollPosition = Math.Clamp(Component->PendingScrollPosition, 0, distance);
+
             if (Component->ScrollPosition != clamped)
                 Component->SetScrollPosition(clamped);
 
             var thumbOffset = (float)clamped / distance * emptyLength;
 
             if (IsHorizontalMode)
-            {
                 ForegroundButtonNode.X = thumbOffset;
-
-                if (Component->ContentNode is not null)
-                    Component->ContentNode->X = Component->ContentNodeOffset - clamped;
-            }
             else
-            {
                 ForegroundButtonNode.Y = thumbOffset;
 
-                if (Component->ContentNode is not null)
-                    Component->ContentNode->Y = Component->ContentNodeOffset - clamped;
-            }
+            SetContentOffset(Component->ContentNodeOffset - clamped);
         }
 
         var enabledState = distance    > 0 &&
@@ -284,15 +278,18 @@ public unsafe class ScrollBarNode : ComponentNode<AtkComponentScrollBar, AtkUldC
     private void UpdateHandler() =>
         OnValueChanged?.Invoke(Component->PendingScrollPosition);
 
-    private void ResetContentOffset()
+    private void ResetContentOffset() =>
+        SetContentOffset(Component->ContentNodeOffset);
+
+    private void SetContentOffset(float offset)
     {
         if (Component->ContentNode is null)
             return;
 
         if (IsHorizontalMode)
-            Component->ContentNode->X = Component->ContentNodeOffset;
+            Component->ContentNode->SetPositionFloat(offset, Component->ContentNode->Y);
         else
-            Component->ContentNode->Y = Component->ContentNodeOffset;
+            Component->ContentNode->SetPositionFloat(Component->ContentNode->X, offset);
     }
 
     private void UpdateChildVisibility(bool enabledState)
