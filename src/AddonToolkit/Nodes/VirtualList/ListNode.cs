@@ -3,6 +3,7 @@ using AddonToolkit.Interfaces;
 using AddonToolkit.Internal.Parts;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using Lumina.Data.Parsing.Uld;
+using Lumina.Text.ReadOnly;
 
 namespace AddonToolkit.Nodes;
 
@@ -27,7 +28,7 @@ public unsafe class ListNode<T, TU> : ResNode, IControllerNavigable, ILayoutUpda
         ScrollBarNode = new ScrollBarNode
         {
             OnValueChanged = OnScrollUpdate,
-            ScrollSpeed    = (int)itemHeight
+            ScrollSpeed    = (int)(itemHeight + ItemSpacing)
         };
         ScrollBarNode.AttachNode(this);
 
@@ -72,6 +73,28 @@ public unsafe class ListNode<T, TU> : ResNode, IControllerNavigable, ILayoutUpda
     ///     列表为空时是否显示占位提示文本。
     /// </summary>
     public bool ShowNoResultsPlaceholder { get; set; } = true;
+
+    /// <summary>
+    ///     列表为空时显示的占位提示文本，为 <see langword="null" /> 时使用游戏内置文本。
+    /// </summary>
+    public ReadOnlySeString? NoResultsString
+    {
+        get;
+        set
+        {
+            field = value;
+
+            if (value is null)
+            {
+                NoResultsTextNode.TextId = NO_RESULTS_TEXT_ID;
+                return;
+            }
+
+            NoResultsTextNode.TextId = 0;
+            NoResultsTextNode.String = value.Value;
+            NoResultsTextNode.AddTextFlags(TextFlags.MultiLine);
+        }
+    }
 
     /// <summary>
     ///     选中列表项时触发的回调。
@@ -134,6 +157,8 @@ public unsafe class ListNode<T, TU> : ResNode, IControllerNavigable, ILayoutUpda
 
             field = value;
 
+            ScrollBarNode.ScrollSpeed = (int)(itemHeight + ItemSpacing);
+
             if (Height > 0)
                 FullRebuild();
         }
@@ -154,12 +179,13 @@ public unsafe class ListNode<T, TU> : ResNode, IControllerNavigable, ILayoutUpda
         {
             field = value;
 
-            var newNodeCount = (int)(Height / (itemHeight + ItemSpacing));
+            var newNodeCount = ComputeNodeCount();
 
             if (newNodeCount != nodeCount)
                 FullRebuild();
             else
             {
+                scrollPosition = Math.Clamp(scrollPosition, 0, Math.Max(0, field.Count - nodeCount));
                 PopulateNodes();
                 RecalculateScroll();
             }
@@ -211,6 +237,26 @@ public unsafe class ListNode<T, TU> : ResNode, IControllerNavigable, ILayoutUpda
     {
         SelectedItems.Clear();
         PopulateNodes();
+    }
+
+    /// <summary>
+    ///     将选中项替换为指定数据项，为 <see langword="null" /> 时清空选中项。
+    /// </summary>
+    public void SetSelectedItem
+    (
+        T? item
+    )
+    {
+        SelectedItems.Clear();
+
+        if (item is not null)
+            SelectedItems.Add(item);
+
+        foreach (var node in nodeList)
+        {
+            node.IsSelected = node.HasItemData &&
+                              SelectedItems.Any(selectedItem => node.ItemData.AreEqual(selectedItem));
+        }
     }
 
     /// <summary>
@@ -281,12 +327,12 @@ public unsafe class ListNode<T, TU> : ResNode, IControllerNavigable, ILayoutUpda
         NoResultsTextNode.Size     = NoResultsTextNodeContainer.Size;
         NoResultsTextNode.Position = Vector2.Zero;
 
-        var newNodeCount = (int)(Height / (itemHeight + ItemSpacing));
+        var newNodeCount = ComputeNodeCount();
 
         if (newNodeCount != nodeCount)
             FullRebuild();
 
-        var itemWidth = MathF.Max(0, ScrollBarNode.Bounds.Left - SCROLL_BAR_WIDTH);
+        var itemWidth = ComputeItemWidth();
 
         foreach (var node in nodeList)
             node.Width = itemWidth;
@@ -306,12 +352,12 @@ public unsafe class ListNode<T, TU> : ResNode, IControllerNavigable, ILayoutUpda
 
     private void RebuildNodeList()
     {
-        nodeCount = (int)(Height / (itemHeight + ItemSpacing));
+        nodeCount = ComputeNodeCount();
 
         if (nodeCount < 1)
             return;
 
-        var itemWidth = MathF.Max(0, ScrollBarNode.Bounds.Left - SCROLL_BAR_WIDTH);
+        var itemWidth = ComputeItemWidth();
 
         for (var index = 0; index < nodeCount; index++)
         {
@@ -339,6 +385,16 @@ public unsafe class ListNode<T, TU> : ResNode, IControllerNavigable, ILayoutUpda
             nodeList.Add(node);
         }
     }
+
+    private int ComputeNodeCount()
+        => Height <= 0 ?
+               0 :
+               (int)((Height + ItemSpacing) / (itemHeight + ItemSpacing));
+
+    private float ComputeItemWidth()
+        => OptionsList.Count > nodeCount ?
+               MathF.Max(0, Width - SCROLL_BAR_WIDTH - SCROLL_BAR_GAP) :
+               MathF.Max(0, Width);
 
     private void PopulateNodes()
     {
@@ -396,7 +452,7 @@ public unsafe class ListNode<T, TU> : ResNode, IControllerNavigable, ILayoutUpda
 
     private void RecalculateScroll()
     {
-        if (OptionsList.Count < nodeCount)
+        if (OptionsList.Count <= nodeCount)
         {
             ScrollBarNode.ScrollPosition = 0;
             ScrollBarNode.IsEnabled      = false;
@@ -432,14 +488,29 @@ public unsafe class ListNode<T, TU> : ResNode, IControllerNavigable, ILayoutUpda
                 node.ProcessNav((index * 4) + NavIndex + 1, ((index - 1) * 4) + NavIndex + 1, ((index + 1) * 4) + NavIndex + 1, NavLeft, NavRight);
         }
 
-        var totalHeight = (int)((OptionsList.Count * (itemHeight + ItemSpacing)) + ItemSpacing);
-        ScrollBarNode.UpdateScrollParams((int)(nodeList.Count * (itemHeight + ItemSpacing)), totalHeight);
+        var itemWidth = ComputeItemWidth();
+
+        foreach (var node in nodeList)
+            node.Width = itemWidth;
+
+        var barLength = nodeList.Count is 0 ?
+                            0 :
+                            (int)((nodeList.Count * itemHeight) + ((nodeList.Count - 1) * ItemSpacing));
+        var totalHeight = OptionsList.Count is 0 ?
+                              0 :
+                              (int)((OptionsList.Count * itemHeight) + ((OptionsList.Count - 1) * ItemSpacing));
+        ScrollBarNode.UpdateScrollParams(barLength, totalHeight);
         ScrollBarNode.ScrollPosition = (int)(scrollPosition * (itemHeight + ItemSpacing));
     }
 
     private void OnScrollUpdate(int newPosition)
     {
-        scrollPosition = (int)(newPosition / (itemHeight + ItemSpacing));
+        scrollPosition = Math.Clamp
+        (
+            (int)MathF.Round(newPosition / (itemHeight + ItemSpacing)),
+            0,
+            Math.Max(0, OptionsList.Count - nodeCount)
+        );
         PopulateNodes();
 
         if (ParentAddon is not null)
@@ -515,6 +586,7 @@ public unsafe class ListNode<T, TU> : ResNode, IControllerNavigable, ILayoutUpda
 
     private const uint  NO_RESULTS_TEXT_ID  = 5494;
     private const float SCROLL_BAR_WIDTH    = 8;
+    private const float SCROLL_BAR_GAP      = 4;
     private const float NAV_SENTINEL_HEIGHT = 4;
 
     #endregion
