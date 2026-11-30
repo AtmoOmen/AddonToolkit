@@ -8,15 +8,13 @@ namespace AddonToolkit.BaseTypes;
 /// <summary>
 ///     包含原生部件列表的节点基类，统一支持单纹理便捷操作与多部件管理。
 /// </summary>
-public abstract unsafe class PartsNodeBase<T> : NodeBase<T> where T : unmanaged, ICreatable<T>
+public abstract unsafe class PartsNodeBase<T>
+(
+    NodeType nodeType
+) : NodeBase<T>(nodeType)
+    where T : unmanaged, ICreatable<T>
 {
-    protected PartsNodeBase
-    (
-        NodeType nodeType
-    ) : base(nodeType) =>
-        PartsList = new PartsList();
-
-    public PartsList PartsList { get; }
+    public PartsList PartsList { get; } = new();
 
     public ICollection<Part> Parts
     {

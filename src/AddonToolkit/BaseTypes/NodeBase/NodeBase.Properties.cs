@@ -402,7 +402,7 @@ public abstract unsafe partial class NodeBase
     /// <summary>
     ///     Gets or sets this nodes id.
     /// </summary>
-    public uint NodeId
+    public uint NodeID
     {
         get => ResNode->NodeId;
         set => ResNode->NodeId = value;

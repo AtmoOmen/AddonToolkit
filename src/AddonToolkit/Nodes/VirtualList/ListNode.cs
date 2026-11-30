@@ -41,7 +41,7 @@ public unsafe class ListNode<T, TU> : ResNode, IControllerNavigable, ILayoutUpda
         NoResultsTextNode = new TextNode
         {
             AlignmentType = AlignmentType.Center,
-            TextId        = NO_RESULTS_TEXT_ID,
+            TextID        = NO_RESULTS_TEXT_ID,
             SheetType     = NodeData.SheetType.Addon
         };
         NoResultsTextNode.AttachNode(NoResultsTextNodeContainer);
@@ -86,11 +86,11 @@ public unsafe class ListNode<T, TU> : ResNode, IControllerNavigable, ILayoutUpda
 
             if (value is null)
             {
-                NoResultsTextNode.TextId = NO_RESULTS_TEXT_ID;
+                NoResultsTextNode.TextID = NO_RESULTS_TEXT_ID;
                 return;
             }
 
-            NoResultsTextNode.TextId = 0;
+            NoResultsTextNode.TextID = 0;
             NoResultsTextNode.String = value.Value;
             NoResultsTextNode.AddTextFlags(TextFlags.MultiLine);
         }

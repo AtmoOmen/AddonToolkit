@@ -79,7 +79,7 @@ public unsafe partial class NativeAddon
 
         RootNode = new ResNode
         {
-            NodeId          = 1,
+            NodeID          = 1,
             NodeFlags       = NodeFlags.Visible | NodeFlags.Enabled | NodeFlags.Fill,
             IsAddonRootNode = true,
             Style           = Style
@@ -87,11 +87,11 @@ public unsafe partial class NativeAddon
 
         if (!IsOverlayAddon &&
             HasWindowNode)
-            WindowNode = new WindowNode(Style, ShowWindowHeader) { NodeId = 2 };
+            WindowNode = new WindowNode(Style, ShowWindowHeader) { NodeID = 2 };
 
         InternalAddon->NameString = InternalName;
 
-        InternalAddon->ShowSoundEffectId = (short)OpenWindowSoundEffectId;
+        InternalAddon->ShowSoundEffectId = (short)OpenWindowSoundEffectID;
 
         UpdateFlags();
 
@@ -115,7 +115,7 @@ public unsafe partial class NativeAddon
     {
         WindowNode?.SetTitle(Title.ToString(), Subtitle?.ToString() ?? string.Empty);
 
-        InternalAddon->ShowSoundEffectId = (short)OpenWindowSoundEffectId;
+        InternalAddon->ShowSoundEffectId = (short)OpenWindowSoundEffectID;
 
         if (!UsesWindowConfiguration)
         {

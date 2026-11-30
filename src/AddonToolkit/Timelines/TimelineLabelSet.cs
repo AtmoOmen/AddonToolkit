@@ -27,7 +27,7 @@ public unsafe class TimelineLabelSet : IDisposable
     /// <summary>
     ///     Gets or sets start frame id.
     /// </summary>
-    public int StartFrameId
+    public int StartFrameID
     {
         get => InternalLabelSet->StartFrameIdx;
         set => InternalLabelSet->StartFrameIdx = (ushort)value;
@@ -36,7 +36,7 @@ public unsafe class TimelineLabelSet : IDisposable
     /// <summary>
     ///     Gets or sets end frame id.
     /// </summary>
-    public int EndFrameId
+    public int EndFrameID
     {
         get => InternalLabelSet->EndFrameIdx;
         set => InternalLabelSet->EndFrameIdx = (ushort)value;

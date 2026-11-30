@@ -11,13 +11,13 @@ public unsafe class ClippingMaskNode : PartsNodeBase<AtkClippingMaskNode>
     public ClippingMaskNode() : base(NodeType.ClippingMask) =>
         Node->PartsList = PartsList.InternalPartsList;
 
-    public ushort PartId
+    public ushort PartID
     {
         get => Node->PartId;
         set => Node->PartId = value;
     }
 
-    protected override int ActivePartIndex => PartId;
+    protected override int ActivePartIndex => PartID;
 
     protected override void ClearNativePartsList() =>
         Node->PartsList = null;

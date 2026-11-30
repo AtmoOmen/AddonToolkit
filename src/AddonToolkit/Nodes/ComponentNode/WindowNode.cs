@@ -35,7 +35,7 @@ public unsafe class WindowNode : ComponentNode<AtkComponentWindow, AtkUldCompone
                     NodeFlags.Enabled    |
                     NodeFlags.EmitsEvents;
 
-        CollisionNode.NodeId = 13;
+        CollisionNode.NodeID = 13;
         CollisionNode.NodeFlags = NodeFlags.AnchorTop    |
                                   NodeFlags.AnchorLeft   |
                                   NodeFlags.Visible      |
@@ -49,7 +49,7 @@ public unsafe class WindowNode : ComponentNode<AtkComponentWindow, AtkUldCompone
         HeaderCollisionNode = new CollisionNode
         {
             Uses     = 2,
-            NodeId   = 12,
+            NodeID   = 12,
             Size     = new Vector2(0.0f, metrics.DragHeight),
             Position = Vector2.Zero,
             NodeFlags = NodeFlags.AnchorTop      |
@@ -68,7 +68,7 @@ public unsafe class WindowNode : ComponentNode<AtkComponentWindow, AtkUldCompone
 
         HeaderContainerNode = new ResNode
         {
-            NodeId   = 2,
+            NodeID   = 2,
             Position = metrics.HeaderPosition,
             Size     = new Vector2(0.0f, metrics.HeaderHeight),
             NodeFlags = NodeFlags.AnchorTop   |
@@ -82,7 +82,7 @@ public unsafe class WindowNode : ComponentNode<AtkComponentWindow, AtkUldCompone
 
         DividingLineNode = new SeparatorNode(SeparatorKind.Header)
         {
-            NodeId = 8,
+            NodeID = 8,
             NodeFlags = NodeFlags.AnchorTop   |
                         NodeFlags.AnchorLeft  |
                         NodeFlags.AnchorRight |
@@ -94,7 +94,7 @@ public unsafe class WindowNode : ComponentNode<AtkComponentWindow, AtkUldCompone
 
         CloseButtonNode = new WindowCloseButtonNode(windowStyle.CloseButton)
         {
-            NodeId = 7,
+            NodeID = 7,
             NodeFlags = NodeFlags.AnchorTop   |
                         NodeFlags.AnchorRight |
                         NodeFlags.Visible     |
@@ -107,7 +107,7 @@ public unsafe class WindowNode : ComponentNode<AtkComponentWindow, AtkUldCompone
         ConfigurationButtonNode = new ButtonNode
         {
             ButtonStyle        = ButtonStyle.None,
-            NodeId             = 6,
+            NodeID             = 6,
             Size               = configSlice.Size,
             TexturePath        = configSlice.TexturePath,
             TextureCoordinates = configSlice.Coordinates,
@@ -124,7 +124,7 @@ public unsafe class WindowNode : ComponentNode<AtkComponentWindow, AtkUldCompone
         InformationButtonNode = new ButtonNode
         {
             ButtonStyle        = ButtonStyle.None,
-            NodeId             = 5,
+            NodeID             = 5,
             Size               = helpSlice.Size,
             TexturePath        = helpSlice.TexturePath,
             TextureCoordinates = helpSlice.Coordinates,
@@ -139,7 +139,7 @@ public unsafe class WindowNode : ComponentNode<AtkComponentWindow, AtkUldCompone
 
         SubtitleNode = new TextNode
         {
-            NodeId        = 4,
+            NodeID        = 4,
             Role          = UITextRole.Subtitle,
             AlignmentType = AlignmentType.Left,
             NodeFlags = NodeFlags.AnchorTop  |
@@ -154,7 +154,7 @@ public unsafe class WindowNode : ComponentNode<AtkComponentWindow, AtkUldCompone
 
         TitleNode = new TextNode
         {
-            NodeId        = 3,
+            NodeID        = 3,
             Role          = UITextRole.Title,
             AlignmentType = AlignmentType.Left,
             NodeFlags = NodeFlags.AnchorTop  |
@@ -178,13 +178,13 @@ public unsafe class WindowNode : ComponentNode<AtkComponentWindow, AtkUldCompone
         Data->ShowHeader = (byte)(showHeader ?
                                       1 :
                                       0);
-        Data->Nodes[0] = TitleNode.NodeId;
-        Data->Nodes[1] = SubtitleNode.NodeId;
-        Data->Nodes[2] = CloseButtonNode.NodeId;
-        Data->Nodes[3] = ConfigurationButtonNode.NodeId;
-        Data->Nodes[4] = InformationButtonNode.NodeId;
+        Data->Nodes[0] = TitleNode.NodeID;
+        Data->Nodes[1] = SubtitleNode.NodeID;
+        Data->Nodes[2] = CloseButtonNode.NodeID;
+        Data->Nodes[3] = ConfigurationButtonNode.NodeID;
+        Data->Nodes[4] = InformationButtonNode.NodeID;
         Data->Nodes[5] = 0;
-        Data->Nodes[6] = HeaderContainerNode.NodeId;
+        Data->Nodes[6] = HeaderContainerNode.NodeID;
         Data->Nodes[7] = 0;
 
         AddTimeline

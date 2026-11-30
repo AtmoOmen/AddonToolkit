@@ -21,7 +21,7 @@ public unsafe class DragDropNode : ComponentNode<AtkComponentDragDrop, AtkUldCom
 
         DragDropBackgroundNode = new ImageNode
         {
-            NodeId             = 3,
+            NodeID             = 3,
             Size               = new Vector2(DRAG_DROP_BACKGROUND_SIZE),
             TextureCoordinates = Vector2.Zero,
             TextureSize        = new Vector2(DRAG_DROP_BACKGROUND_SIZE),
@@ -33,14 +33,14 @@ public unsafe class DragDropNode : ComponentNode<AtkComponentDragDrop, AtkUldCom
 
         IconNode = new IconNode
         {
-            NodeId    = 2,
+            NodeID    = 2,
             NodeFlags = NodeFlags.Visible | NodeFlags.Enabled | NodeFlags.EmitsEvents
         };
         IconNode.AttachNode(this);
 
         BuildTimelines();
 
-        Data->Nodes[0] = IconNode.NodeId;
+        Data->Nodes[0] = IconNode.NodeID;
 
         AcceptedType = DragDropType.Everything;
         Payload      = new DragDropPayload();
@@ -96,7 +96,7 @@ public unsafe class DragDropNode : ComponentNode<AtkComponentDragDrop, AtkUldCom
     } = new();
 
     public bool IsEmpty =>
-        IconId is 0 &&
+        IconID is 0 &&
         Payload.IsEmpty;
 
     public bool IsDragging
@@ -113,12 +113,12 @@ public unsafe class DragDropNode : ComponentNode<AtkComponentDragDrop, AtkUldCom
         }
     }
 
-    public uint IconId
+    public uint IconID
     {
-        get => IconNode.IconId;
+        get => IconNode.IconID;
         set
         {
-            IconNode.IconId    = value;
+            IconNode.IconID    = value;
             IconNode.IsVisible = value is not 0;
         }
     }
@@ -261,25 +261,25 @@ public unsafe class DragDropNode : ComponentNode<AtkComponentDragDrop, AtkUldCom
 
     public void SetAction
     (
-        uint actionId,
+        uint actionID,
         bool withTooltip = true
     )
     {
-        if (actionId is 0)
+        if (actionID is 0)
         {
             Clear(withTooltip);
             return;
         }
 
-        IconId  = LuminaWrapper.GetActionIconID(actionId);
-        Payload = DragDropPayload.FromAction(actionId);
+        IconID  = LuminaWrapper.GetActionIconID(actionID);
+        Payload = DragDropPayload.FromAction(actionID);
 
         if (withTooltip)
         {
             SetActionTooltip
             (
-                actionId,
-                actionId > CRAFTING_ACTION_THRESHOLD ?
+                actionID,
+                actionID > CRAFTING_ACTION_THRESHOLD ?
                     DetailKind.CraftingAction :
                     DetailKind.Action
             );
@@ -288,40 +288,40 @@ public unsafe class DragDropNode : ComponentNode<AtkComponentDragDrop, AtkUldCom
 
     public void SetGeneralAction
     (
-        uint generalActionId,
+        uint generalActionID,
         bool withTooltip = true
     )
     {
-        if (generalActionId is 0)
+        if (generalActionID is 0)
         {
             Clear(withTooltip);
             return;
         }
 
-        if (LuminaGetter.TryGetRow<GeneralAction>(generalActionId, out var row))
-            IconId = (uint)row.Icon;
+        if (LuminaGetter.TryGetRow<GeneralAction>(generalActionID, out var row))
+            IconID = (uint)row.Icon;
 
-        Payload = DragDropPayload.FromGeneralAction(generalActionId);
+        Payload = DragDropPayload.FromGeneralAction(generalActionID);
 
         if (withTooltip)
-            SetActionTooltip(generalActionId, DetailKind.GeneralAction);
+            SetActionTooltip(generalActionID, DetailKind.GeneralAction);
     }
 
     public void SetItem
     (
-        uint itemId,
+        uint itemID,
         int  quantity    = 0,
         bool withTooltip = true
     )
     {
-        if (itemId is 0)
+        if (itemID is 0)
         {
             Clear(withTooltip);
             return;
         }
 
-        IconId  = LuminaWrapper.GetItemIconID(itemId);
-        Payload = DragDropPayload.FromItem(itemId);
+        IconID  = LuminaWrapper.GetItemIconID(itemID);
+        Payload = DragDropPayload.FromItem(itemID);
 
         if (quantity > 0)
             Quantity = quantity;
@@ -329,19 +329,19 @@ public unsafe class DragDropNode : ComponentNode<AtkComponentDragDrop, AtkUldCom
             ClearQuantity();
 
         if (withTooltip)
-            ItemTooltip = itemId;
+            ItemTooltip = itemID;
     }
 
     public void SetMacro
     (
         int              macroIndex,
-        uint             iconId,
+        uint             iconID,
         bool             isShared = false,
         ReadOnlySeString text     = default
     )
     {
-        IconId  = iconId;
-        IsMacro = iconId is not 0;
+        IconID  = iconID;
+        IsMacro = iconID is not 0;
         Payload = DragDropPayload.FromMacro(macroIndex, isShared, text);
     }
 
@@ -353,7 +353,7 @@ public unsafe class DragDropNode : ComponentNode<AtkComponentDragDrop, AtkUldCom
         Payload.Clear();
         SyncPayloadToInterface();
 
-        IconId     = 0;
+        IconID     = 0;
         IsMacro    = false;
         IsRecipe   = false;
         ComboLevel = 0;
@@ -519,9 +519,9 @@ public unsafe class DragDropNode : ComponentNode<AtkComponentDragDrop, AtkUldCom
         AtkEventData*     atkEventData
     )
     {
-        var buttonId = atkEventData->DragDropData.MouseButtonId;
+        var buttonID = atkEventData->DragDropData.MouseButtonId;
 
-        if (buttonId is 1)
+        if (buttonID is 1)
         {
             if (OnRightClick is null)
                 return;
@@ -534,7 +534,7 @@ public unsafe class DragDropNode : ComponentNode<AtkComponentDragDrop, AtkUldCom
             return;
         }
 
-        if (buttonId is not 0)
+        if (buttonID is not 0)
             return;
 
         atkEvent->SetEventIsHandled();

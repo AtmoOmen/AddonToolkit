@@ -210,7 +210,7 @@ public abstract unsafe partial class AttachedAddon : NativeAddon
         OpenInBounds            = false;
         EnableContextMenu       = false;
         RespectCloseAll         = false;
-        OpenWindowSoundEffectId = 0;
+        OpenWindowSoundEffectID = 0;
 
         RegisterHostEvents(extraHostEvents);
     }

@@ -254,7 +254,7 @@ public class TabBarNode : ResNode, IControllerNavigable, ILayoutUpdatable
         {
             Height      = Height,
             String      = entry.Label,
-            TextId      = entry.TextId,
+            TextID      = entry.TextID,
             SheetType   = entry.SheetType,
             OnClick     = entry.OnClick,
             IsEnabled   = entry.IsEnabled,

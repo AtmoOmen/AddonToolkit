@@ -76,7 +76,7 @@ public sealed record NineGridSpec
     {
         node.Offsets         = Offsets;
         node.PartsRenderType = PartsRenderType;
-        node.PartId          = 0;
+        node.PartID          = 0;
 
         if (Parts is { Count: > 0 })
         {
@@ -89,7 +89,7 @@ public sealed record NineGridSpec
                 var item = Parts[index];
                 parts[index] = new Part
                 {
-                    Id                 = (uint)index,
+                    ID                 = (uint)index,
                     TexturePath        = item.TexturePath,
                     TextureCoordinates = item.Coordinates,
                     Size               = item.Size

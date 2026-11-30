@@ -467,12 +467,12 @@ public abstract unsafe partial class NodeBase
 
         List<TextLayoutSnapshot>? snapshots = null;
 
-        if (this is TextNode { IsDisposed: false, TextId: not 0 } selfTextNode)
+        if (this is TextNode { IsDisposed: false, TextID: not 0 } selfTextNode)
             snapshots = [new(selfTextNode, selfTextNode.ResNode->NodeFlags.HasFlag(NodeFlags.Visible), selfTextNode.ResNode->Size)];
 
         foreach (var child in GetAllChildren(this))
         {
-            if (child is not TextNode { IsDisposed: false, TextId: not 0 } textNode)
+            if (child is not TextNode { IsDisposed: false, TextID: not 0 } textNode)
                 continue;
 
             snapshots ??= [];

@@ -21,7 +21,7 @@ public sealed class StandardWindowChrome : WindowChrome
     {
         backgroundTexture = new NineGridNode
         {
-            NodeId = 11,
+            NodeID = 11,
             NodeFlags = NodeFlags.AnchorTop  |
                         NodeFlags.AnchorLeft |
                         NodeFlags.Visible    |
@@ -42,7 +42,7 @@ public sealed class StandardWindowChrome : WindowChrome
 
         borderTexture = new NineGridNode
         {
-            NodeId = 10,
+            NodeID = 10,
             NodeFlags = NodeFlags.AnchorTop  |
                         NodeFlags.AnchorLeft |
                         NodeFlags.Enabled    |
@@ -63,7 +63,7 @@ public sealed class StandardWindowChrome : WindowChrome
 
         backgroundImage = new ImageNode
         {
-            NodeId   = 9,
+            NodeID   = 9,
             WrapMode = WrapMode.Stretch,
             NodeFlags = NodeFlags.AnchorTop    |
                         NodeFlags.AnchorLeft   |

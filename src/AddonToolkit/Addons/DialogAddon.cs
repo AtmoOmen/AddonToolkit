@@ -250,14 +250,14 @@ public abstract unsafe class DialogAddon : NativeAddon
         {
             Size      = new Vector2(100.0f, 28.0f),
             SheetType = NodeData.SheetType.Addon,
-            TextId    = defaultTextID,
+            TextID    = defaultTextID,
             OnClick   = onClick
         };
 
         if (text is not { } customText)
             return button;
 
-        button.TextId = 0;
+        button.TextID = 0;
         button.String = customText;
 
         return button;

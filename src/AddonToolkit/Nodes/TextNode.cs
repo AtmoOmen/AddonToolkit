@@ -163,7 +163,7 @@ public unsafe partial class TextNode : NodeBase<AtkTextNode>
         set => Node->SheetType = (byte)value;
     }
 
-    public uint TextId
+    public uint TextID
     {
         get => Node->TextId;
         set => Node->TextId = value;

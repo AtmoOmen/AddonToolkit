@@ -12,7 +12,7 @@ internal sealed unsafe class ScrollBarBackgroundButtonNode : ComponentNode<AtkCo
         Component->ButtonBGNode = CollisionNode;
 
         Data->Nodes[0] = 0;
-        Data->Nodes[1] = CollisionNode.NodeId;
+        Data->Nodes[1] = CollisionNode.NodeID;
 
         InitializeComponentEvents();
     }

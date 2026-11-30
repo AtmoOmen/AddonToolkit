@@ -714,8 +714,8 @@ public unsafe class DropDownNode<T> : CustomComponentNode
         if (!isOpen) return;
         if (atkEventData is null) return;
 
-        var inputId = atkEventData->InputData.InputId;
-        if (inputId is not (2 or 3)) return;
+        var inputID = atkEventData->InputData.InputId;
+        if (inputID is not (2 or 3)) return;
 
         Collapse();
 

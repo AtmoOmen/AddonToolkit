@@ -62,7 +62,7 @@ public unsafe class TimelineResource : IDisposable
     /// <summary>
     ///     Gets or sets the internal resource id.
     /// </summary>
-    public int Id
+    public int ID
     {
         get => (int)InternalResource->Id;
         set => InternalResource->Id = (uint)value;

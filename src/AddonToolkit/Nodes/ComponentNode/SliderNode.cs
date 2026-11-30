@@ -64,10 +64,10 @@ public unsafe class SliderNode : ComponentNode<AtkComponentSlider, AtkUldCompone
         Data->OfffsetL = DEFAULT_OFFSET_LEFT;
         Data->OffsetR  = DEFAULT_OFFSET_RIGHT;
 
-        Data->Nodes[0] = progressTextureNode.NodeId;
-        Data->Nodes[1] = foregroundButtonNode.NodeId;
+        Data->Nodes[0] = progressTextureNode.NodeID;
+        Data->Nodes[1] = foregroundButtonNode.NodeID;
         Data->Nodes[2] = 0;
-        Data->Nodes[3] = backgroundButtonNode.NodeId;
+        Data->Nodes[3] = backgroundButtonNode.NodeID;
 
         BuildTimelines();
         InitializeComponentEvents();

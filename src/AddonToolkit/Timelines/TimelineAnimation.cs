@@ -30,9 +30,9 @@ public unsafe class TimelineAnimation : IDisposable
     ///     The starting frame index for this animation.
     /// </summary>
     /// <remarks>
-    ///     Must be less than <see cref="EndFrameId" />
+    ///     Must be less than <see cref="EndFrameID" />
     /// </remarks>
-    public int StartFrameId
+    public int StartFrameID
     {
         get => InternalAnimation->StartFrameIdx;
         set => InternalAnimation->StartFrameIdx = (ushort)value;
@@ -42,9 +42,9 @@ public unsafe class TimelineAnimation : IDisposable
     ///     The ending frame index for this animation.
     /// </summary>
     /// <remarks>
-    ///     Must be greater than <see cref="StartFrameId" />
+    ///     Must be greater than <see cref="StartFrameID" />
     /// </remarks>
-    public int EndFrameId
+    public int EndFrameID
     {
         get => InternalAnimation->EndFrameIdx;
         set => InternalAnimation->EndFrameIdx = (ushort)value;

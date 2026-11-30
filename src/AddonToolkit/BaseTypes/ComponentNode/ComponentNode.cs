@@ -26,7 +26,7 @@ public abstract unsafe class ComponentNode<T, TU> : ComponentNode where T : unma
 
         CollisionNode = new CollisionNode
         {
-            NodeId          = 1,
+            NodeID          = 1,
             LinkedComponent = ComponentBase,
             NodeFlags = NodeFlags.Visible        |
                         NodeFlags.Enabled        |

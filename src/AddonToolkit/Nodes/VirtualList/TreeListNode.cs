@@ -44,7 +44,7 @@ public unsafe class TreeListNode<T, TU> : ResNode, ILayoutUpdatable where TU : L
         NoResultsTextNode = new TextNode
         {
             AlignmentType = AlignmentType.Center,
-            TextId        = NO_RESULTS_TEXT_ID,
+            TextID        = NO_RESULTS_TEXT_ID,
             SheetType     = NodeData.SheetType.Addon
         };
         NoResultsTextNode.AttachNode(NoResultsTextNodeContainer);

@@ -330,7 +330,7 @@ public class NativeListController<T, TU> : IDisposable, IAsyncDisposable where T
                 ItemInfo  = itemInfo,
                 NodeList  = nodeList,
                 ItemIndex = itemInfo->ListItemIndex,
-                NodeId    = itemInfo->ListItem->Renderer->OwnerNode->NodeId
+                NodeID    = itemInfo->ListItem->Renderer->OwnerNode->NodeId
             };
 
             var shouldModifyElement = false;
@@ -346,7 +346,7 @@ public class NativeListController<T, TU> : IDisposable, IAsyncDisposable where T
 
             if (!shouldModifyElement)
             {
-                if (ModifiedIndexes.Contains(listItemData.NodeId))
+                if (ModifiedIndexes.Contains(listItemData.NodeID))
                 {
                     try
                     {
@@ -357,7 +357,7 @@ public class NativeListController<T, TU> : IDisposable, IAsyncDisposable where T
                         DLog.Error(e);
                     }
 
-                    ModifiedIndexes.Remove(listItemData.NodeId);
+                    ModifiedIndexes.Remove(listItemData.NodeID);
                 }
             }
 
@@ -374,7 +374,7 @@ public class NativeListController<T, TU> : IDisposable, IAsyncDisposable where T
                     DLog.Error(e);
                 }
 
-                ModifiedIndexes.Add(listItemData.NodeId);
+                ModifiedIndexes.Add(listItemData.NodeID);
             }
         }
         catch (Exception e)
@@ -408,7 +408,7 @@ public class NativeListController<T, TU> : IDisposable, IAsyncDisposable where T
                 ItemRenderer = listItemRenderer,
                 NodeList     = nodeList,
                 ItemIndex    = listItemIndex,
-                NodeId       = listItemRenderer->OwnerNode->NodeId
+                NodeID       = listItemRenderer->OwnerNode->NodeId
             };
 
             var shouldModifyElement = false;
@@ -424,7 +424,7 @@ public class NativeListController<T, TU> : IDisposable, IAsyncDisposable where T
 
             if (!shouldModifyElement)
             {
-                if (ModifiedIndexes.Contains(listItemData.NodeId))
+                if (ModifiedIndexes.Contains(listItemData.NodeID))
                 {
                     try
                     {
@@ -435,7 +435,7 @@ public class NativeListController<T, TU> : IDisposable, IAsyncDisposable where T
                         DLog.Error(e);
                     }
 
-                    ModifiedIndexes.Remove(listItemData.NodeId);
+                    ModifiedIndexes.Remove(listItemData.NodeID);
                 }
             }
 
@@ -452,7 +452,7 @@ public class NativeListController<T, TU> : IDisposable, IAsyncDisposable where T
                     DLog.Error(e);
                 }
 
-                ModifiedIndexes.Add(listItemData.NodeId);
+                ModifiedIndexes.Add(listItemData.NodeID);
             }
         }
         catch (Exception e)

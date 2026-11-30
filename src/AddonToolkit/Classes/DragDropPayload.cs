@@ -37,27 +37,27 @@ public unsafe class DragDropPayload : ICloneable
     public static implicit operator DragDropPayload(AtkDragDropInterface* dragDropInterface) =>
         FromDragDropInterface(dragDropInterface);
 
-    public static DragDropPayload FromAction(uint actionId) =>
+    public static DragDropPayload FromAction(uint actionID) =>
         new()
         {
-            Type = actionId > CRAFTING_ACTION_THRESHOLD ?
+            Type = actionID > CRAFTING_ACTION_THRESHOLD ?
                        DragDropType.CraftingAction :
                        DragDropType.Action,
-            Int2 = (int)actionId
+            Int2 = (int)actionID
         };
 
-    public static DragDropPayload FromGeneralAction(uint generalActionId) =>
+    public static DragDropPayload FromGeneralAction(uint generalActionID) =>
         new()
         {
             Type = DragDropType.GeneralAction,
-            Int2 = (int)generalActionId
+            Int2 = (int)generalActionID
         };
 
-    public static DragDropPayload FromItem(uint itemId) =>
+    public static DragDropPayload FromItem(uint itemID) =>
         new()
         {
             Type = DragDropType.Item,
-            Int2 = (int)itemId
+            Int2 = (int)itemID
         };
 
     public static DragDropPayload FromMacro

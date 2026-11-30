@@ -6,7 +6,7 @@ namespace AddonToolkit.BaseTypes;
 public unsafe partial class NativeAddon
 {
     /// <summary>
-    ///     Applies <see cref="ParentAddonId" /> and <see cref="BlockedParentAddonId" /> to the allocated addon.
+    ///     Applies <see cref="ParentAddonID" /> and <see cref="BlockedParentAddonID" /> to the allocated addon.
     /// </summary>
     /// <remarks>
     ///     The game resolves the target addon through its loaded unit list, so this only runs once the own addon has an ID and
@@ -17,12 +17,12 @@ public unsafe partial class NativeAddon
     {
         if (IsOverlayAddon) return;
 
-        if (ParentAddonId is not 0)
-            InternalAddon->ParentId = (ushort)ParentAddonId;
+        if (ParentAddonID is not 0)
+            InternalAddon->ParentId = (ushort)ParentAddonID;
 
-        if (BlockedParentAddonId is 0) return;
+        if (BlockedParentAddonID is 0) return;
 
-        InternalAddon->BlockedParentId = (ushort)BlockedParentAddonId;
-        ((AtkUnitManager*)RaptureAtkUnitManager.Instance())->SetAddonBlocking((ushort)BlockedParentAddonId, true);
+        InternalAddon->BlockedParentId = (ushort)BlockedParentAddonID;
+        ((AtkUnitManager*)RaptureAtkUnitManager.Instance())->SetAddonBlocking((ushort)BlockedParentAddonID, true);
     }
 }

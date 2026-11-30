@@ -18,7 +18,7 @@ internal sealed unsafe class ScrollBarForegroundButtonNode : ComponentNode<AtkCo
         ButtonTexture.AttachNode(this);
 
         Data->Nodes[0] = 0;
-        Data->Nodes[1] = ButtonTexture.NodeId;
+        Data->Nodes[1] = ButtonTexture.NodeID;
 
         BuildTimelines();
         InitializeComponentEvents();

@@ -51,8 +51,8 @@ public unsafe class CheckboxNode : ComponentNode<AtkComponentCheckBox, AtkUldCom
 
         Component->Flags = 606464;
 
-        Data->Nodes[0] = Label.NodeId;
-        Data->Nodes[1] = BoxBackground.NodeId;
+        Data->Nodes[0] = Label.NodeID;
+        Data->Nodes[1] = BoxBackground.NodeID;
         Data->Nodes[2] = 0;
 
         LoadTimelines();

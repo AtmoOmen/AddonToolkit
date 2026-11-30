@@ -52,7 +52,7 @@ public unsafe partial class NativeAddon
     /// <summary>
     ///     Sound effect to play when opening or closing this addon.
     /// </summary>
-    public int OpenWindowSoundEffectId
+    public int OpenWindowSoundEffectID
     {
         get;
         set
@@ -142,7 +142,7 @@ public unsafe partial class NativeAddon
     /// <summary>
     ///     Gets this addons ID.
     /// </summary>
-    public ushort AddonId
+    public ushort AddonID
         => InternalAddon is null ?
                (ushort)0 :
                InternalAddon->Id;
@@ -154,7 +154,7 @@ public unsafe partial class NativeAddon
     ///     AtkUnitBase.FireCallback passes AtkUnitBase.ParentId instead of the own ID, so setting this delegates the callback
     ///     to another addon.
     /// </remarks>
-    public int ParentAddonId { get; init; }
+    public int ParentAddonID { get; init; }
 
     /// <summary>
     ///     Gets or inits the addons ID that this window blocks while it is shown.
@@ -163,7 +163,7 @@ public unsafe partial class NativeAddon
     ///     Setting this increments AtkUnitBase.NumBlockingAddons of the target addon, the game decrements it again when this
     ///     window hides.
     /// </remarks>
-    public int BlockedParentAddonId { get; init; }
+    public int BlockedParentAddonID { get; init; }
 
     /// <summary>
     ///     Gets or sets whether this addon should remove its close position.

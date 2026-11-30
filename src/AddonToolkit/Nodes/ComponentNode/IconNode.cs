@@ -42,7 +42,7 @@ public unsafe class IconNode : ComponentNode<AtkComponentIcon, AtkUldComponentDa
 
         IconImage = new ImageNode
         {
-            NodeId         = 20,
+            NodeID         = 20,
             Size           = new Vector2(ICON_IMAGE_SIZE),
             Position       = Vector2.Zero,
             TextureSize    = new Vector2(32.0f, 32.0f),
@@ -53,7 +53,7 @@ public unsafe class IconNode : ComponentNode<AtkComponentIcon, AtkUldComponentDa
 
         extrasContainer = new ResNode
         {
-            NodeId   = 6,
+            NodeID   = 6,
             Size     = new Vector2(60.0f, 60.0f),
             Position = new Vector2(-2.0f, 0.0f)
         };
@@ -61,7 +61,7 @@ public unsafe class IconNode : ComponentNode<AtkComponentIcon, AtkUldComponentDa
 
         timelineImageNode = new ImageNode
         {
-            NodeId         = 19,
+            NodeID         = 19,
             Size           = new Vector2(40.0f, 40.0f),
             Position       = new Vector2(4.0f,  4.0f),
             NodeFlags      = NodeFlags.Enabled | NodeFlags.EmitsEvents,
@@ -72,7 +72,7 @@ public unsafe class IconNode : ComponentNode<AtkComponentIcon, AtkUldComponentDa
 
         cooldownContainer = new ResNode
         {
-            NodeId    = 16,
+            NodeID    = 16,
             Size      = new Vector2(48.0f, 48.0f),
             NodeFlags = NodeFlags.Enabled | NodeFlags.EmitsEvents
         };
@@ -80,7 +80,7 @@ public unsafe class IconNode : ComponentNode<AtkComponentIcon, AtkUldComponentDa
 
         glossyImageFrame = new ImageNode
         {
-            NodeId    = 18,
+            NodeID    = 18,
             Size      = new Vector2(48.0f, 48.0f),
             NodeFlags = NodeFlags.Visible | NodeFlags.Enabled | NodeFlags.EmitsEvents,
             WrapMode  = WrapMode.Tile
@@ -90,19 +90,19 @@ public unsafe class IconNode : ComponentNode<AtkComponentIcon, AtkUldComponentDa
 
         cooldownImage = new ImageNode
         {
-            NodeId    = 17,
+            NodeID    = 17,
             Size      = new Vector2(44.0f, 46.0f),
             Position  = new Vector2(2.0f,  2.0f),
             NodeFlags = NodeFlags.Visible | NodeFlags.Enabled | NodeFlags.EmitsEvents,
             WrapMode  = WrapMode.Tile,
-            PartId    = 80
+            PartID    = 80
         };
         IconNodeTextureHelper.LoadIconARecastTexture(cooldownImage);
         cooldownImage.AttachNode(cooldownContainer);
 
         alternateCooldownContainer = new ResNode
         {
-            NodeId    = 14,
+            NodeID    = 14,
             Size      = new Vector2(44.0f, 48.0f),
             Position  = new Vector2(2.0f,  0.0f),
             NodeFlags = NodeFlags.Enabled | NodeFlags.EmitsEvents
@@ -111,20 +111,20 @@ public unsafe class IconNode : ComponentNode<AtkComponentIcon, AtkUldComponentDa
 
         alternateCooldownImage = new ImageNode
         {
-            NodeId    = 15,
+            NodeID    = 15,
             Size      = new Vector2(44.0f, 46.0f),
             Position  = new Vector2(0.0f,  2.0f),
             Origin    = new Vector2(22.0f, 23.0f),
             NodeFlags = NodeFlags.Visible | NodeFlags.Enabled | NodeFlags.EmitsEvents,
             WrapMode  = WrapMode.Tile,
-            PartId    = 80
+            PartID    = 80
         };
         IconNodeTextureHelper.LoadIconARecast2Texture(alternateCooldownImage);
         alternateCooldownImage.AttachNode(alternateCooldownContainer);
 
         antsContainer = new ResNode
         {
-            NodeId    = 12,
+            NodeID    = 12,
             Size      = new Vector2(48.0f, 48.0f),
             NodeFlags = NodeFlags.Enabled | NodeFlags.EmitsEvents
         };
@@ -132,22 +132,22 @@ public unsafe class IconNode : ComponentNode<AtkComponentIcon, AtkUldComponentDa
 
         antsImageNode = new ImageNode
         {
-            NodeId    = 13,
+            NodeID    = 13,
             Size      = new Vector2(48.0f, 48.0f),
             NodeFlags = NodeFlags.Visible | NodeFlags.Enabled | NodeFlags.EmitsEvents,
             WrapMode  = WrapMode.Tile,
-            PartId    = 13
+            PartID    = 13
         };
         IconNodeTextureHelper.LoadIconAFrameTexture(antsImageNode);
         antsImageNode.AttachNode(antsContainer);
 
         hoveredBorderImageNode = new ImageNode
         {
-            NodeId    = 11,
+            NodeID    = 11,
             Size      = new Vector2(72.0f,  72.0f),
             Position  = new Vector2(-12.0f, -12.0f),
             NodeFlags = NodeFlags.Visible | NodeFlags.Enabled | NodeFlags.EmitsEvents,
-            PartId    = 16,
+            PartID    = 16,
             WrapMode  = WrapMode.Tile
         };
         IconNodeTextureHelper.LoadIconAFrameTexture(hoveredBorderImageNode);
@@ -155,7 +155,7 @@ public unsafe class IconNode : ComponentNode<AtkComponentIcon, AtkUldComponentDa
 
         chargeCountImageNode = new ImageNode
         {
-            NodeId    = 10,
+            NodeID    = 10,
             Size      = new Vector2(20.0f, 20.0f),
             Position  = new Vector2(28.0f, 28.0f),
             NodeFlags = NodeFlags.Enabled | NodeFlags.EmitsEvents,
@@ -173,7 +173,7 @@ public unsafe class IconNode : ComponentNode<AtkComponentIcon, AtkUldComponentDa
                         TexturePath        = CHARGE_ICON_TEXTURE,
                         TextureCoordinates = new Vector2(xIndex * 20.0f, yIndex * 20.0f),
                         Size               = new Vector2(20.0f,          20.0f),
-                        Id                 = (uint)(xIndex + yIndex)
+                        ID                 = (uint)(xIndex + yIndex)
                     }
                 );
             }
@@ -183,7 +183,7 @@ public unsafe class IconNode : ComponentNode<AtkComponentIcon, AtkUldComponentDa
 
         QuantityTextNode = new TextNode
         {
-            NodeId             = 9,
+            NodeID             = 9,
             Size               = new Vector2(40.0f, 12.0f),
             Position           = new Vector2(4.0f,  34.0f),
             NodeFlags          = NodeFlags.Enabled | NodeFlags.EmitsEvents,
@@ -195,7 +195,7 @@ public unsafe class IconNode : ComponentNode<AtkComponentIcon, AtkUldComponentDa
 
         resourceCostTextNode = new TextNode
         {
-            NodeId           = 8,
+            NodeID           = 8,
             Size             = new Vector2(48.0f, 12.0f),
             Position         = new Vector2(3.0f,  37.0f),
             NodeFlags        = NodeFlags.Enabled | NodeFlags.EmitsEvents,
@@ -210,7 +210,7 @@ public unsafe class IconNode : ComponentNode<AtkComponentIcon, AtkUldComponentDa
 
         cooldownTextNode = new TextNode
         {
-            NodeId           = 22,
+            NodeID           = 22,
             Size             = new Vector2(40.0f, 35.0f),
             Position         = new Vector2(4.0f,  7.0f),
             NodeFlags        = NodeFlags.Enabled | NodeFlags.EmitsEvents,
@@ -225,20 +225,20 @@ public unsafe class IconNode : ComponentNode<AtkComponentIcon, AtkUldComponentDa
 
         clickFlashImageNode = new ImageNode
         {
-            NodeId    = 7,
+            NodeID    = 7,
             Size      = new Vector2(64.0f, 64.0f),
             Position  = new Vector2(-8.0f, -8.0f),
             Origin    = new Vector2(32.0f, 32.0f),
             NodeFlags = NodeFlags.Enabled | NodeFlags.EmitsEvents,
             WrapMode  = WrapMode.Tile,
-            PartId    = 17
+            PartID    = 17
         };
         IconNodeTextureHelper.LoadIconAFrameTexture(clickFlashImageNode);
         clickFlashImageNode.AttachNode(extrasContainer);
 
         indicator1Container = new ResNode
         {
-            NodeId   = 4,
+            NodeID   = 4,
             Size     = new Vector2(18.0f, 18.0f),
             Position = new Vector2(27.0f, 11.0f)
         };
@@ -249,7 +249,7 @@ public unsafe class IconNode : ComponentNode<AtkComponentIcon, AtkUldComponentDa
 
         indicator2Container = new ResNode
         {
-            NodeId   = 2,
+            NodeID   = 2,
             Size     = new Vector2(18.0f, 18.0f),
             Position = new Vector2(27.0f, -2.0f)
         };
@@ -260,14 +260,14 @@ public unsafe class IconNode : ComponentNode<AtkComponentIcon, AtkUldComponentDa
 
         BuildTimelines();
 
-        Data->Nodes[0] = IconImage.NodeId;
-        Data->Nodes[1] = cooldownContainer.NodeId;
-        Data->Nodes[2] = extrasContainer.NodeId;
-        Data->Nodes[3] = resourceCostTextNode.NodeId;
-        Data->Nodes[4] = QuantityTextNode.NodeId;
-        Data->Nodes[5] = antsContainer.NodeId;
-        Data->Nodes[6] = indicator1Image.NodeId;
-        Data->Nodes[7] = indicator2Image.NodeId;
+        Data->Nodes[0] = IconImage.NodeID;
+        Data->Nodes[1] = cooldownContainer.NodeID;
+        Data->Nodes[2] = extrasContainer.NodeID;
+        Data->Nodes[3] = resourceCostTextNode.NodeID;
+        Data->Nodes[4] = QuantityTextNode.NodeID;
+        Data->Nodes[5] = antsContainer.NodeID;
+        Data->Nodes[6] = indicator1Image.NodeID;
+        Data->Nodes[7] = indicator2Image.NodeID;
 
         InitializeComponentEvents();
 
@@ -278,7 +278,7 @@ public unsafe class IconNode : ComponentNode<AtkComponentIcon, AtkUldComponentDa
 
     public TextNode QuantityTextNode { get; }
 
-    public uint IconId
+    public uint IconID
     {
         get => Component->IconId;
         set => Component->LoadIcon(value);
@@ -296,7 +296,7 @@ public unsafe class IconNode : ComponentNode<AtkComponentIcon, AtkUldComponentDa
                 return;
 
             field       = value;
-            IconId      = row.Icon;
+            IconID      = row.Icon;
             ItemTooltip = row.RowId;
         }
     }
@@ -383,8 +383,8 @@ public unsafe class IconNode : ComponentNode<AtkComponentIcon, AtkUldComponentDa
 
     public int ChargeCount
     {
-        get => (int)chargeCountImageNode.PartId;
-        set => chargeCountImageNode.PartId = (uint)value;
+        get => (int)chargeCountImageNode.PartID;
+        set => chargeCountImageNode.PartID = (uint)value;
     }
 
     public bool ChargeCountVisible
@@ -400,8 +400,8 @@ public unsafe class IconNode : ComponentNode<AtkComponentIcon, AtkUldComponentDa
 
     public float ChargePercent
     {
-        get => alternateCooldownImage.PartId;
-        set => alternateCooldownImage.PartId = (uint)((value * 80.0f) + 81.0f);
+        get => alternateCooldownImage.PartID;
+        set => alternateCooldownImage.PartID = (uint)((value * 80.0f) + 81.0f);
     }
 
     public ReadOnlySeString CooldownSecondsString
@@ -428,8 +428,8 @@ public unsafe class IconNode : ComponentNode<AtkComponentIcon, AtkUldComponentDa
 
     public float CooldownPercent
     {
-        get => cooldownImage.PartId;
-        set => cooldownImage.PartId = (uint)(value * 80.0f);
+        get => cooldownImage.PartID;
+        set => cooldownImage.PartID = (uint)(value * 80.0f);
     }
 
     public bool CooldownPercentVisible
@@ -479,7 +479,7 @@ public unsafe class IconNode : ComponentNode<AtkComponentIcon, AtkUldComponentDa
             field = value;
 
             if (value)
-                indicator2Image.PartId = 14;
+                indicator2Image.PartID = 14;
 
             indicator2Image.IsVisible = value;
         }
@@ -501,7 +501,7 @@ public unsafe class IconNode : ComponentNode<AtkComponentIcon, AtkUldComponentDa
 
     public bool IsAnts
     {
-        get => antsContainer.Timeline?.ActiveLabelId is 26;
+        get => antsContainer.Timeline?.ActiveLabelID is 26;
         set
         {
             antsContainer.Timeline?.PlayAnimation
@@ -544,32 +544,32 @@ public unsafe class IconNode : ComponentNode<AtkComponentIcon, AtkUldComponentDa
     ) =>
         OnClick?.Invoke(thisPtr, eventType, eventParam, atkEvent, atkEventData);
 
-    private static ImageNode CreateIndicatorImage(uint nodeId, uint partId)
+    private static ImageNode CreateIndicatorImage(uint nodeID, uint partID)
     {
         var image = new ImageNode
         {
-            NodeId    = nodeId,
+            NodeID    = nodeID,
             Size      = new Vector2(18.0f, 18.0f),
             NodeFlags = NodeFlags.Visible | NodeFlags.Enabled | NodeFlags.EmitsEvents,
             WrapMode  = WrapMode.Stretch,
-            PartId    = partId
+            PartID    = partID
         };
         IconNodeTextureHelper.LoadIconAFrameTexture(image);
         image.AddTimeline
         (
             new TimelineBuilder()
-                .AddFrameSetWithFrame(11,  20,  11,  partId: 14)
-                .AddFrameSetWithFrame(21,  30,  21,  partId: 15)
-                .AddFrameSetWithFrame(31,  40,  31,  partId: 21)
-                .AddFrameSetWithFrame(41,  50,  41,  partId: 22)
-                .AddFrameSetWithFrame(51,  60,  51,  partId: 23)
-                .AddFrameSetWithFrame(61,  70,  61,  partId: 24)
-                .AddFrameSetWithFrame(71,  79,  71,  partId: 29)
-                .AddFrameSetWithFrame(80,  89,  80,  partId: 30)
-                .AddFrameSetWithFrame(90,  99,  90,  partId: 25)
-                .AddFrameSetWithFrame(100, 109, 100, partId: 26)
-                .AddFrameSetWithFrame(110, 119, 110, partId: 27)
-                .AddFrameSetWithFrame(120, 129, 120, partId: 28)
+                .AddFrameSetWithFrame(11,  20,  11,  partID: 14)
+                .AddFrameSetWithFrame(21,  30,  21,  partID: 15)
+                .AddFrameSetWithFrame(31,  40,  31,  partID: 21)
+                .AddFrameSetWithFrame(41,  50,  41,  partID: 22)
+                .AddFrameSetWithFrame(51,  60,  51,  partID: 23)
+                .AddFrameSetWithFrame(61,  70,  61,  partID: 24)
+                .AddFrameSetWithFrame(71,  79,  71,  partID: 29)
+                .AddFrameSetWithFrame(80,  89,  80,  partID: 30)
+                .AddFrameSetWithFrame(90,  99,  90,  partID: 25)
+                .AddFrameSetWithFrame(100, 109, 100, partID: 26)
+                .AddFrameSetWithFrame(110, 119, 110, partID: 27)
+                .AddFrameSetWithFrame(120, 129, 120, partID: 28)
                 .Build()
         );
         return image;
@@ -662,13 +662,13 @@ public unsafe class IconNode : ComponentNode<AtkComponentIcon, AtkUldComponentDa
         glossyImageFrame.AddTimeline
         (
             new TimelineBuilder()
-                .AddFrameSetWithFrame(1,   10,  1,   partId: 0)
-                .AddFrameSetWithFrame(11,  20,  11,  partId: 1)
-                .AddFrameSetWithFrame(21,  30,  21,  partId: 2)
-                .AddFrameSetWithFrame(31,  40,  31,  partId: 3)
-                .AddFrameSetWithFrame(41,  50,  41,  partId: 18)
-                .AddFrameSetWithFrame(51,  60,  51,  partId: 19)
-                .AddFrameSetWithFrame(143, 165, 143, partId: 0)
+                .AddFrameSetWithFrame(1,   10,  1,   partID: 0)
+                .AddFrameSetWithFrame(11,  20,  11,  partID: 1)
+                .AddFrameSetWithFrame(21,  30,  21,  partID: 2)
+                .AddFrameSetWithFrame(31,  40,  31,  partID: 3)
+                .AddFrameSetWithFrame(41,  50,  41,  partID: 18)
+                .AddFrameSetWithFrame(51,  60,  51,  partID: 19)
+                .AddFrameSetWithFrame(143, 165, 143, partID: 0)
                 .Build()
         );
 
@@ -676,12 +676,12 @@ public unsafe class IconNode : ComponentNode<AtkComponentIcon, AtkUldComponentDa
         (
             new TimelineBuilder()
                 .BeginFrameSet(61, 142)
-                .AddFrame(61,  alpha: 255, partId: 1)
-                .AddFrame(142, alpha: 255, partId: 79)
+                .AddFrame(61,  alpha: 255, partID: 1)
+                .AddFrame(142, alpha: 255, partID: 79)
                 .EndFrameSet()
                 .BeginFrameSet(143, 165)
-                .AddFrame(143, alpha: 255, partId: 80)
-                .AddFrame(165, alpha: 0,   partId: 79)
+                .AddFrame(143, alpha: 255, partID: 80)
+                .AddFrame(165, alpha: 0,   partID: 79)
                 .EndFrameSet()
                 .Build()
         );
@@ -705,17 +705,17 @@ public unsafe class IconNode : ComponentNode<AtkComponentIcon, AtkUldComponentDa
         (
             new TimelineBuilder()
                 .BeginFrameSet(11, 92)
-                .AddFrame(11, alpha: 255, scale: Vector2.One, multiplyColor: new Vector3(100.0f), addColor: Vector3.Zero, partId: 1)
-                .AddFrame(92, alpha: 255, scale: Vector2.One, multiplyColor: new Vector3(100.0f), addColor: Vector3.Zero, partId: 79)
+                .AddFrame(11, alpha: 255, scale: Vector2.One, multiplyColor: new Vector3(100.0f), addColor: Vector3.Zero, partID: 1)
+                .AddFrame(92, alpha: 255, scale: Vector2.One, multiplyColor: new Vector3(100.0f), addColor: Vector3.Zero, partID: 79)
                 .EndFrameSet()
                 .BeginFrameSet(93, 174)
-                .AddFrame(93,  alpha: 255, scale: Vector2.One, multiplyColor: new Vector3(100.0f), addColor: Vector3.Zero, partId: 82)
-                .AddFrame(174, alpha: 255, scale: Vector2.One, multiplyColor: new Vector3(100.0f), addColor: Vector3.Zero, partId: 160)
+                .AddFrame(93,  alpha: 255, scale: Vector2.One, multiplyColor: new Vector3(100.0f), addColor: Vector3.Zero, partID: 82)
+                .AddFrame(174, alpha: 255, scale: Vector2.One, multiplyColor: new Vector3(100.0f), addColor: Vector3.Zero, partID: 160)
                 .EndFrameSet()
                 .BeginFrameSet(175, 205)
-                .AddFrame(175, alpha: 255, scale: Vector2.One,        multiplyColor: new Vector3(100.0f), addColor: Vector3.Zero,        partId: 80)
-                .AddFrame(191, alpha: 255, scale: new Vector2(1.2f),  multiplyColor: new Vector3(100.0f), addColor: new Vector3(200.0f), partId: 80)
-                .AddFrame(205, alpha: 0,   scale: new Vector2(1.25f), multiplyColor: new Vector3(100.0f), addColor: new Vector3(200.0f), partId: 80)
+                .AddFrame(175, alpha: 255, scale: Vector2.One,        multiplyColor: new Vector3(100.0f), addColor: Vector3.Zero,        partID: 80)
+                .AddFrame(191, alpha: 255, scale: new Vector2(1.2f),  multiplyColor: new Vector3(100.0f), addColor: new Vector3(200.0f), partID: 80)
+                .AddFrame(205, alpha: 0,   scale: new Vector2(1.25f), multiplyColor: new Vector3(100.0f), addColor: new Vector3(200.0f), partID: 80)
                 .EndFrameSet()
                 .Build()
         );
@@ -735,8 +735,8 @@ public unsafe class IconNode : ComponentNode<AtkComponentIcon, AtkUldComponentDa
         (
             new TimelineBuilder()
                 .BeginFrameSet(2, 9)
-                .AddFrame(2, partId: 6)
-                .AddFrame(9, partId: 13)
+                .AddFrame(2, partID: 6)
+                .AddFrame(9, partID: 13)
                 .EndFrameSet()
                 .Build()
         );

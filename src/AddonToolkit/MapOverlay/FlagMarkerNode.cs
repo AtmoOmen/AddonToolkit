@@ -15,7 +15,7 @@ public unsafe class FlagMarkerNode : MapMarkerNode
     /// </summary>
     public FlagMarkerNode()
     {
-        IconId      = 60561;
+        IconID      = 60561;
         AllowAnyMap = true;
         Size        = new Vector2(32.0f, 32.0f);
     }
@@ -27,11 +27,11 @@ public unsafe class FlagMarkerNode : MapMarkerNode
 
         ref var flagMarker = ref agentMap->FlagMapMarkers[0];
 
-        if (IconId != flagMarker.MapMarker.IconId)
-            IconId = flagMarker.MapMarker.IconId;
+        if (IconID != flagMarker.MapMarker.IconId)
+            IconID = flagMarker.MapMarker.IconId;
 
         // Follow the currently selected map so Update() can convert the world position
-        MapId = agentMap->SelectedMapId;
+        MapID = agentMap->SelectedMapId;
 
         // The flag position is already in world coordinates
         Position  = new Vector2(flagMarker.XFloat, flagMarker.YFloat);

@@ -12,7 +12,7 @@ public unsafe class NineGridNode : PartsNodeBase<AtkNineGridNode>
     public NineGridNode() : base(NodeType.NineGrid) =>
         Node->PartsList = PartsList.InternalPartsList;
 
-    public uint PartId
+    public uint PartID
     {
         get => Node->PartId;
         set => Node->PartId = value;
@@ -66,7 +66,7 @@ public unsafe class NineGridNode : PartsNodeBase<AtkNineGridNode>
         set => Node->PartsTypeRenderType = value;
     }
 
-    protected override int ActivePartIndex => (int)PartId;
+    protected override int ActivePartIndex => (int)PartID;
 
     protected override void ClearNativePartsList() =>
         Node->PartsList = null;

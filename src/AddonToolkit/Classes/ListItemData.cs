@@ -49,7 +49,7 @@ public unsafe class ListItemData
     /// <summary>
     ///     The NodeId for this list item. This is mostly used for tracking purposes.
     /// </summary>
-    public uint NodeId { get; init; }
+    public uint NodeID { get; init; }
 
     /// <summary>
     ///     Gets the list item renderer for this entry. If this is the other kind of list item, fetches it from there instead.

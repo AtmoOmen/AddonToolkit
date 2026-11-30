@@ -150,7 +150,7 @@ public class TimelineAnimationKeyFrame : TimelineKeyFrame
     /// <summary>
     ///     Part id to use.
     /// </summary>
-    public uint PartId
+    public uint PartID
     {
         set
         {

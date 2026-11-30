@@ -51,7 +51,7 @@ public unsafe class HoldButtonNode : ComponentNode<AtkComponentHoldButton, AtkUl
 
         progressImageNode = new NineGridNode
         {
-            NodeId             = 4,
+            NodeID             = 4,
             TexturePath        = HOLD_BUTTON_TEXTURE,
             TextureCoordinates = new Vector2(0.0f,   36.0f),
             TextureSize        = new Vector2(100.0f, 36.0f),
@@ -71,10 +71,10 @@ public unsafe class HoldButtonNode : ComponentNode<AtkComponentHoldButton, AtkUl
         };
         TextNode.AttachNode(this);
 
-        Data->Nodes[0] = TextNode.NodeId;
-        Data->Nodes[1] = backgroundNode.NodeId;
-        Data->Nodes[2] = progressContainer.NodeId;
-        Data->Nodes[3] = progressImageNode.NodeId;
+        Data->Nodes[0] = TextNode.NodeID;
+        Data->Nodes[1] = backgroundNode.NodeID;
+        Data->Nodes[2] = progressContainer.NodeID;
+        Data->Nodes[3] = progressImageNode.NodeID;
 
         BuildTimelines();
         InitializeComponentEvents();

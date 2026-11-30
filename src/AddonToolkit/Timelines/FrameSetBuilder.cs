@@ -15,8 +15,8 @@ namespace AddonToolkit.Timelines;
 public class FrameSetBuilder
 (
     TimelineBuilder parent,
-    int             startFrameId,
-    int             endFrameId
+    int             startFrameID,
+    int             endFrameID
 )
 {
     private readonly List<TimelineKeyFrame> animationKeyFrames = [];
@@ -61,14 +61,14 @@ public class FrameSetBuilder
     /// </summary>
     public FrameSetBuilder AddEmptyFrame
     (
-        int frameId
+        int frameID
     )
     {
         animationKeyFrames.Add
         (
             new TimelineAnimationKeyFrame
             {
-                FrameIndex = frameId, GroupType = AtkTimelineKeyGroupType.None
+                FrameIndex = frameID, GroupType = AtkTimelineKeyGroupType.None
             }
         );
 
@@ -78,7 +78,7 @@ public class FrameSetBuilder
     /// <summary>
     ///     Adds a keyframe with the specified properties.
     /// </summary>
-    /// <param name="frameId">Frame index</param>
+    /// <param name="frameID">Frame index</param>
     /// <param name="position">Position Offset from nodes original position.</param>
     /// <param name="alpha">Transparency, range from 0 to 255, if 0 the node will not be visible.</param>
     /// <param name="addColor">RGB Color to add, range from 0 to 255</param>
@@ -87,12 +87,12 @@ public class FrameSetBuilder
     /// <param name="scale">Scale</param>
     /// <param name="textColor">Text Color</param>
     /// <param name="textOutlineColor">Outline Color</param>
-    /// <param name="partId">PartId, this is smoothly transitioned to change which part an image node shows over time.</param>
+    /// <param name="partID">PartId, this is smoothly transitioned to change which part an image node shows over time.</param>
     /// <param name="interpolation">What kind of interpolation to use.</param>
     /// <param name="rotationDegrees">Rotation in degrees.</param>
     public FrameSetBuilder AddFrame
     (
-        int                       frameId,
+        int                       frameID,
         Vector2?                  position         = null,
         byte?                     alpha            = null,
         Vector3?                  addColor         = null,
@@ -101,7 +101,7 @@ public class FrameSetBuilder
         Vector2?                  scale            = null,
         Vector3?                  textColor        = null,
         Vector3?                  textOutlineColor = null,
-        uint?                     partId           = null,
+        uint?                     partID           = null,
         AtkTimelineInterpolation? interpolation    = null,
         float?                    rotationDegrees  = null
     )
@@ -112,7 +112,7 @@ public class FrameSetBuilder
             (
                 new TimelineAnimationKeyFrame
                 {
-                    FrameIndex = frameId, Position = position.Value, Interpolation = interpolation ?? AtkTimelineInterpolation.Linear
+                    FrameIndex = frameID, Position = position.Value, Interpolation = interpolation ?? AtkTimelineInterpolation.Linear
                 }
             );
         }
@@ -123,7 +123,7 @@ public class FrameSetBuilder
             (
                 new TimelineAnimationKeyFrame
                 {
-                    FrameIndex = frameId, Alpha = alpha.Value, Interpolation = interpolation ?? AtkTimelineInterpolation.Linear
+                    FrameIndex = frameID, Alpha = alpha.Value, Interpolation = interpolation ?? AtkTimelineInterpolation.Linear
                 }
             );
         }
@@ -134,7 +134,7 @@ public class FrameSetBuilder
             (
                 new TimelineAnimationKeyFrame
                 {
-                    FrameIndex = frameId, AddColor = addColor ?? new Vector3(0.0f, 0.0f, 0.0f), MultiplyColor = multiplyColor ?? new Vector3(100.0f, 100.0f, 100.0f),
+                    FrameIndex = frameID, AddColor = addColor ?? new Vector3(0.0f, 0.0f, 0.0f), MultiplyColor = multiplyColor ?? new Vector3(100.0f, 100.0f, 100.0f),
                     Interpolation = interpolation ?? AtkTimelineInterpolation.Linear
                 }
             );
@@ -146,7 +146,7 @@ public class FrameSetBuilder
             (
                 new TimelineAnimationKeyFrame
                 {
-                    FrameIndex = frameId, Rotation = rotation.Value, Interpolation = interpolation ?? AtkTimelineInterpolation.Linear
+                    FrameIndex = frameID, Rotation = rotation.Value, Interpolation = interpolation ?? AtkTimelineInterpolation.Linear
                 }
             );
         }
@@ -157,7 +157,7 @@ public class FrameSetBuilder
             (
                 new TimelineAnimationKeyFrame
                 {
-                    FrameIndex = frameId, Rotation = rotationDegrees.Value * MathF.PI / 180.0f, Interpolation = interpolation ?? AtkTimelineInterpolation.Linear
+                    FrameIndex = frameID, Rotation = rotationDegrees.Value * MathF.PI / 180.0f, Interpolation = interpolation ?? AtkTimelineInterpolation.Linear
                 }
             );
         }
@@ -168,7 +168,7 @@ public class FrameSetBuilder
             (
                 new TimelineAnimationKeyFrame
                 {
-                    FrameIndex = frameId, Scale = scale.Value, Interpolation = interpolation ?? AtkTimelineInterpolation.Linear
+                    FrameIndex = frameID, Scale = scale.Value, Interpolation = interpolation ?? AtkTimelineInterpolation.Linear
                 }
             );
         }
@@ -179,7 +179,7 @@ public class FrameSetBuilder
             (
                 new TimelineAnimationKeyFrame
                 {
-                    FrameIndex = frameId, TextColor = textColor.Value, Interpolation = interpolation ?? AtkTimelineInterpolation.Linear
+                    FrameIndex = frameID, TextColor = textColor.Value, Interpolation = interpolation ?? AtkTimelineInterpolation.Linear
                 }
             );
         }
@@ -190,18 +190,18 @@ public class FrameSetBuilder
             (
                 new TimelineAnimationKeyFrame
                 {
-                    FrameIndex = frameId, TextEdgeColor = textOutlineColor.Value, Interpolation = interpolation ?? AtkTimelineInterpolation.Linear
+                    FrameIndex = frameID, TextEdgeColor = textOutlineColor.Value, Interpolation = interpolation ?? AtkTimelineInterpolation.Linear
                 }
             );
         }
 
-        if (partId is not null)
+        if (partID is not null)
         {
             animationKeyFrames.Add
             (
                 new TimelineAnimationKeyFrame
                 {
-                    FrameIndex = frameId, PartId = partId.Value, Interpolation = interpolation ?? AtkTimelineInterpolation.Linear
+                    FrameIndex = frameID, PartID = partID.Value, Interpolation = interpolation ?? AtkTimelineInterpolation.Linear
                 }
             );
         }
@@ -217,8 +217,8 @@ public class FrameSetBuilder
     /// </remarks>
     public FrameSetBuilder AddLabel
     (
-        int                     frameId,
-        int                     labelId,
+        int                     frameID,
+        int                     labelID,
         AtkTimelineJumpBehavior jumpBehavior,
         int                     labelTarget
     )
@@ -227,11 +227,11 @@ public class FrameSetBuilder
         (
             new TimelineLabelSetKeyFrame
             {
-                FrameIndex   = frameId,
+                FrameIndex   = frameID,
                 GroupType    = AtkTimelineKeyGroupType.Label,
                 JumpBehavior = jumpBehavior,
-                LabelId      = labelId,
-                JumpLabelId  = labelTarget
+                LabelID      = labelID,
+                JumpLabelID  = labelTarget
             }
         );
 
@@ -245,7 +245,7 @@ public class FrameSetBuilder
     (
         int frameStart,
         int frameStop,
-        int labelId
+        int labelID
     )
     {
         labelKeyFrames.Add
@@ -255,7 +255,7 @@ public class FrameSetBuilder
                 FrameIndex   = frameStart,
                 GroupType    = AtkTimelineKeyGroupType.Label,
                 JumpBehavior = AtkTimelineJumpBehavior.Start,
-                LabelId      = labelId
+                LabelID      = labelID
             }
         );
 
@@ -266,8 +266,8 @@ public class FrameSetBuilder
                 FrameIndex   = frameStop,
                 GroupType    = AtkTimelineKeyGroupType.Label,
                 JumpBehavior = AtkTimelineJumpBehavior.PlayOnce,
-                LabelId      = 0,
-                JumpLabelId  = 0
+                LabelID      = 0,
+                JumpLabelID  = 0
             }
         );
 
@@ -295,7 +295,7 @@ public class FrameSetBuilder
             (
                 new TimelineLabelSet
                 {
-                    StartFrameId = startFrameId, EndFrameId = endFrameId, Labels = labelKeyFrames
+                    StartFrameID = startFrameID, EndFrameID = endFrameID, Labels = labelKeyFrames
                 }
             );
         }
@@ -306,7 +306,7 @@ public class FrameSetBuilder
             (
                 new TimelineAnimation
                 {
-                    StartFrameId = startFrameId, EndFrameId = endFrameId, KeyFrames = animationKeyFrames
+                    StartFrameID = startFrameID, EndFrameID = endFrameID, KeyFrames = animationKeyFrames
                 }
             );
         }

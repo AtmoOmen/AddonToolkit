@@ -25,7 +25,7 @@ internal sealed unsafe class SliderBackgroundButtonNode : ComponentNode<AtkCompo
         Component->ButtonBGNode = BackgroundTexture;
 
         Data->Nodes[0] = 0;
-        Data->Nodes[1] = BackgroundTexture.NodeId;
+        Data->Nodes[1] = BackgroundTexture.NodeID;
 
         BuildTimelines();
         InitializeComponentEvents();

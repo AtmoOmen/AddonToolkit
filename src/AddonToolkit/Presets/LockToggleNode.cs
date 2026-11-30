@@ -28,21 +28,21 @@ public sealed class LockToggleNode : CheckboxNode
                 Size               = DEFAULT_SIZE,
                 TexturePath        = ACTION_BAR_TEXTURE,
                 TextureCoordinates = new Vector2(48.0f, 0.0f),
-                Id                 = 1
+                ID                 = 1
             },
             new Part
             {
                 Size               = DEFAULT_SIZE,
                 TexturePath        = ACTION_BAR_TEXTURE,
                 TextureCoordinates = new Vector2(68.0f, 0.0f),
-                Id                 = 2
+                ID                 = 2
             },
             new Part
             {
                 Size               = DEFAULT_SIZE,
                 TexturePath        = ACTION_BAR_TEXTURE,
                 TextureCoordinates = new Vector2(88.0f, 0.0f),
-                Id                 = 3
+                ID                 = 3
             }
         );
         IconNode.AttachNode(this);
@@ -75,63 +75,63 @@ public sealed class LockToggleNode : CheckboxNode
         new TimelineBuilder()
             .BeginFrameSet(1, 10)
             .AddFrame(1, addColor: Vector3.Zero, multiplyColor: new Vector3(100.0f))
-            .AddFrame(1, partId: 1)
+            .AddFrame(1, partID: 1)
             .EndFrameSet()
             .BeginFrameSet(11, 20)
             .AddFrame(11, addColor: Vector3.Zero,       multiplyColor: new Vector3(100.0f))
             .AddFrame(13, addColor: new Vector3(40.0f), multiplyColor: new Vector3(100.0f))
-            .AddFrame(11, partId: 1)
-            .AddFrame(13, partId: 1)
+            .AddFrame(11, partID: 1)
+            .AddFrame(13, partID: 1)
             .EndFrameSet()
             .BeginFrameSet(21, 30)
             .AddFrame(21, addColor: new Vector3(60.0f), multiplyColor: new Vector3(100.0f))
-            .AddFrame(21, partId: 2)
+            .AddFrame(21, partID: 2)
             .EndFrameSet()
             .BeginFrameSet(31, 40)
             .AddFrame(31, addColor: Vector3.Zero, multiplyColor: new Vector3(50.0f))
-            .AddFrame(31, partId: 1)
+            .AddFrame(31, partID: 1)
             .EndFrameSet()
             .BeginFrameSet(41, 50)
             .AddFrame(41, addColor: new Vector3(60.0f), multiplyColor: new Vector3(100.0f))
             .AddFrame(43, addColor: Vector3.Zero,       multiplyColor: new Vector3(100.0f))
-            .AddFrame(41, partId: 1)
-            .AddFrame(43, partId: 1)
+            .AddFrame(41, partID: 1)
+            .AddFrame(43, partID: 1)
             .EndFrameSet()
             .BeginFrameSet(51, 60)
             .AddFrame(51, addColor: new Vector3(40.0f), multiplyColor: new Vector3(100.0f))
             .AddFrame(53, addColor: Vector3.Zero,       multiplyColor: new Vector3(100.0f))
-            .AddFrame(51, partId: 1)
-            .AddFrame(53, partId: 1)
+            .AddFrame(51, partID: 1)
+            .AddFrame(53, partID: 1)
             .EndFrameSet()
             .BeginFrameSet(61, 70)
             .AddFrame(61, addColor: Vector3.Zero, multiplyColor: new Vector3(100.0f))
-            .AddFrame(61, partId: 3)
+            .AddFrame(61, partID: 3)
             .EndFrameSet()
             .BeginFrameSet(71, 80)
             .AddFrame(71, addColor: Vector3.Zero,       multiplyColor: new Vector3(100.0f))
             .AddFrame(73, addColor: new Vector3(40.0f), multiplyColor: new Vector3(100.0f))
-            .AddFrame(71, partId: 3)
-            .AddFrame(73, partId: 3)
+            .AddFrame(71, partID: 3)
+            .AddFrame(73, partID: 3)
             .EndFrameSet()
             .BeginFrameSet(81, 90)
             .AddFrame(81, addColor: new Vector3(60.0f), multiplyColor: new Vector3(100.0f))
-            .AddFrame(81, partId: 2)
+            .AddFrame(81, partID: 2)
             .EndFrameSet()
             .BeginFrameSet(91, 100)
             .AddFrame(91, addColor: Vector3.Zero, multiplyColor: new Vector3(50.0f))
-            .AddFrame(91, partId: 3)
+            .AddFrame(91, partID: 3)
             .EndFrameSet()
             .BeginFrameSet(101, 110)
             .AddFrame(101, addColor: new Vector3(60.0f), multiplyColor: new Vector3(100.0f))
             .AddFrame(103, addColor: Vector3.Zero,       multiplyColor: new Vector3(100.0f))
-            .AddFrame(101, partId: 3)
-            .AddFrame(103, partId: 3)
+            .AddFrame(101, partID: 3)
+            .AddFrame(103, partID: 3)
             .EndFrameSet()
             .BeginFrameSet(111, 120)
             .AddFrame(111, addColor: new Vector3(40.0f), multiplyColor: new Vector3(100.0f))
             .AddFrame(113, addColor: Vector3.Zero,       multiplyColor: new Vector3(100.0f))
-            .AddFrame(111, partId: 3)
-            .AddFrame(113, partId: 3)
+            .AddFrame(111, partID: 3)
+            .AddFrame(113, partID: 3)
             .EndFrameSet()
             .Build();
 

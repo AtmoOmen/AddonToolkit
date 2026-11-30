@@ -26,14 +26,14 @@ public unsafe class RadioButtonNode : ComponentNode<AtkComponentRadioButton, Atk
 
         unselectedImageNode = new ImageNode
         {
-            NodeId = 4,
+            NodeID = 4,
             Size   = new Vector2(16.0f, 16.0f)
         };
         unselectedImageNode.AttachNode(this);
 
         selectedImageNode = new ImageNode
         {
-            NodeId    = 3,
+            NodeID    = 3,
             Size      = new Vector2(16.0f, 16.0f),
             IsVisible = false
         };
@@ -55,7 +55,7 @@ public unsafe class RadioButtonNode : ComponentNode<AtkComponentRadioButton, Atk
 
         LabelNode = new TextNode
         {
-            NodeId        = 2,
+            NodeID        = 2,
             Position      = new Vector2(20.0f, 0.0f),
             Size          = new Vector2(98.0f, 16.0f),
             AlignmentType = AlignmentType.Left
@@ -64,10 +64,10 @@ public unsafe class RadioButtonNode : ComponentNode<AtkComponentRadioButton, Atk
 
         ApplyStyle();
 
-        Data->Nodes[0] = LabelNode.NodeId;
+        Data->Nodes[0] = LabelNode.NodeID;
         Data->Nodes[1] = style == RadioButtonStyle.Tab ?
-                             unselectedTabNode.NodeId :
-                             unselectedImageNode.NodeId;
+                             unselectedTabNode.NodeID :
+                             unselectedImageNode.NodeID;
         Data->Nodes[2] = 0;
         Data->Nodes[3] = 0;
 
@@ -115,10 +115,10 @@ public unsafe class RadioButtonNode : ComponentNode<AtkComponentRadioButton, Atk
         }
     }
 
-    public uint TextId
+    public uint TextID
     {
-        get => LabelNode.TextId;
-        set => LabelNode.TextId = value;
+        get => LabelNode.TextID;
+        set => LabelNode.TextID = value;
     }
 
     public NodeData.SheetType SheetType
@@ -205,8 +205,8 @@ public unsafe class RadioButtonNode : ComponentNode<AtkComponentRadioButton, Atk
         selectedTabNode.IsVisible     = isTab;
 
         Data->Nodes[1] = isTab ?
-                             unselectedTabNode.NodeId :
-                             unselectedImageNode.NodeId;
+                             unselectedTabNode.NodeID :
+                             unselectedImageNode.NodeID;
 
         if (isTab)
         {
@@ -225,7 +225,7 @@ public unsafe class RadioButtonNode : ComponentNode<AtkComponentRadioButton, Atk
 
         if (isComponentInitialized)
         {
-            var labelId = (IsEnabled, IsSelected) switch
+            var labelID = (IsEnabled, IsSelected) switch
             {
                 (true, true)   => 8,
                 (true, false)  => 1,
@@ -233,7 +233,7 @@ public unsafe class RadioButtonNode : ComponentNode<AtkComponentRadioButton, Atk
                 (false, false) => 7
             };
 
-            Timeline?.PlayAnimation(AtkTimelineJumpBehavior.Initialize, labelId, true);
+            Timeline?.PlayAnimation(AtkTimelineJumpBehavior.Initialize, labelID, true);
         }
     }
 

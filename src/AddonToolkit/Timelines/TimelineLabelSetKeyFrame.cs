@@ -26,7 +26,7 @@ public class TimelineLabelSetKeyFrame : TimelineKeyFrame
     /// <summary>
     ///     Gets or sets the timelines label id.
     /// </summary>
-    public int LabelId
+    public int LabelID
     {
         get => data.LabelId;
         set
@@ -39,7 +39,7 @@ public class TimelineLabelSetKeyFrame : TimelineKeyFrame
     /// <summary>
     ///     Gets or sets the id that will be jumped to on completion.
     /// </summary>
-    public int JumpLabelId
+    public int JumpLabelID
     {
         get => data.JumpLabelId;
         set

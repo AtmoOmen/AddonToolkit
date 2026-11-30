@@ -74,7 +74,7 @@ public unsafe class Timeline : IDisposable
         set => InternalTimeline->LabelEndFrameIdx = (ushort)value;
     }
 
-    internal int ActiveLabelId
+    internal int ActiveLabelID
     {
         get => InternalTimeline->ActiveLabelId;
         set => InternalTimeline->ActiveLabelId = (ushort)value;
@@ -104,14 +104,14 @@ public unsafe class Timeline : IDisposable
     /// <summary>
     ///     Plays the specified animation via label ID
     /// </summary>
-    /// <param name="labelId">The label ID to play</param>
+    /// <param name="labelID">The label ID to play</param>
     /// <param name="force">Force the animation to restart even if it was already playing</param>
     public void PlayAnimation
     (
-        int  labelId,
+        int  labelID,
         bool force = false
     )
-        => PlayAnimation(AtkTimelineJumpBehavior.Start, labelId, force);
+        => PlayAnimation(AtkTimelineJumpBehavior.Start, labelID, force);
 
     /// <summary>
     ///     Plays the specified animation via label ID, with option to force it to restart if its already running.
@@ -119,14 +119,14 @@ public unsafe class Timeline : IDisposable
     public void PlayAnimation
     (
         AtkTimelineJumpBehavior behavior,
-        int                     labelId,
+        int                     labelID,
         bool                    force = false
     )
     {
         if (InternalTimeline is null) return;
 
-        if (InternalTimeline->ActiveLabelId != labelId || force)
-            InternalTimeline->PlayAnimation(behavior, (ushort)labelId);
+        if (InternalTimeline->ActiveLabelId != labelID || force)
+            InternalTimeline->PlayAnimation(behavior, (ushort)labelID);
     }
 
     /// <summary>
@@ -144,7 +144,7 @@ public unsafe class Timeline : IDisposable
     /// </summary>
     public void UpdateKeyFrame
     (
-        int                       frameId,
+        int                       frameID,
         KeyFrameGroupType         groupType,
         Vector2?                  position         = null,
         byte?                     alpha            = null,
@@ -154,19 +154,19 @@ public unsafe class Timeline : IDisposable
         Vector2?                  scale            = null,
         Vector3?                  textColor        = null,
         Vector3?                  textOutlineColor = null,
-        uint?                     partId           = null,
+        uint?                     partID           = null,
         AtkTimelineInterpolation? interpolation    = null
     )
     {
 
-        var keyFrame = GetKeyFrame(groupType, frameId);
+        var keyFrame = GetKeyFrame(groupType, frameID);
         if (keyFrame is null) return;
 
         if (position is not null)
         {
             *keyFrame = new TimelineAnimationKeyFrame
             {
-                FrameIndex = frameId, Position = position.Value, Interpolation = interpolation ?? AtkTimelineInterpolation.Linear
+                FrameIndex = frameID, Position = position.Value, Interpolation = interpolation ?? AtkTimelineInterpolation.Linear
             };
         }
 
@@ -174,7 +174,7 @@ public unsafe class Timeline : IDisposable
         {
             *keyFrame = new TimelineAnimationKeyFrame
             {
-                FrameIndex = frameId, Alpha = alpha.Value, Interpolation = interpolation ?? AtkTimelineInterpolation.Linear
+                FrameIndex = frameID, Alpha = alpha.Value, Interpolation = interpolation ?? AtkTimelineInterpolation.Linear
             };
         }
 
@@ -182,7 +182,7 @@ public unsafe class Timeline : IDisposable
         {
             *keyFrame = new TimelineAnimationKeyFrame
             {
-                FrameIndex    = frameId, AddColor = addColor ?? new Vector3(0.0f, 0.0f, 0.0f), MultiplyColor = multiplyColor ?? new Vector3(100.0f, 100.0f, 100.0f),
+                FrameIndex    = frameID, AddColor = addColor ?? new Vector3(0.0f, 0.0f, 0.0f), MultiplyColor = multiplyColor ?? new Vector3(100.0f, 100.0f, 100.0f),
                 Interpolation = interpolation                ?? AtkTimelineInterpolation.Linear
             };
         }
@@ -191,7 +191,7 @@ public unsafe class Timeline : IDisposable
         {
             *keyFrame = new TimelineAnimationKeyFrame
             {
-                FrameIndex = frameId, Rotation = rotation.Value, Interpolation = interpolation ?? AtkTimelineInterpolation.Linear
+                FrameIndex = frameID, Rotation = rotation.Value, Interpolation = interpolation ?? AtkTimelineInterpolation.Linear
             };
         }
 
@@ -199,7 +199,7 @@ public unsafe class Timeline : IDisposable
         {
             *keyFrame = new TimelineAnimationKeyFrame
             {
-                FrameIndex = frameId, Scale = scale.Value, Interpolation = interpolation ?? AtkTimelineInterpolation.Linear
+                FrameIndex = frameID, Scale = scale.Value, Interpolation = interpolation ?? AtkTimelineInterpolation.Linear
             };
         }
 
@@ -207,7 +207,7 @@ public unsafe class Timeline : IDisposable
         {
             *keyFrame = new TimelineAnimationKeyFrame
             {
-                FrameIndex = frameId, TextColor = textColor.Value, Interpolation = interpolation ?? AtkTimelineInterpolation.Linear
+                FrameIndex = frameID, TextColor = textColor.Value, Interpolation = interpolation ?? AtkTimelineInterpolation.Linear
             };
         }
 
@@ -215,15 +215,15 @@ public unsafe class Timeline : IDisposable
         {
             *keyFrame = new TimelineAnimationKeyFrame
             {
-                FrameIndex = frameId, TextEdgeColor = textOutlineColor.Value, Interpolation = interpolation ?? AtkTimelineInterpolation.Linear
+                FrameIndex = frameID, TextEdgeColor = textOutlineColor.Value, Interpolation = interpolation ?? AtkTimelineInterpolation.Linear
             };
         }
 
-        if (partId is not null)
+        if (partID is not null)
         {
             *keyFrame = new TimelineAnimationKeyFrame
             {
-                FrameIndex = frameId, PartId = partId.Value, Interpolation = interpolation ?? AtkTimelineInterpolation.Linear
+                FrameIndex = frameID, PartID = partID.Value, Interpolation = interpolation ?? AtkTimelineInterpolation.Linear
             };
         }
     }
@@ -234,7 +234,7 @@ public unsafe class Timeline : IDisposable
         int               frameIndex
     )
     {
-        var animation = GetAnimationForFrameId(frameIndex);
+        var animation = GetAnimationForFrameID(frameIndex);
         if (animation is null) return null;
 
         var keyGroup = animation->KeyGroups.GetPointer((int)type);
@@ -250,9 +250,9 @@ public unsafe class Timeline : IDisposable
         return null;
     }
 
-    private AtkTimelineAnimation* GetAnimationForFrameId
+    private AtkTimelineAnimation* GetAnimationForFrameID
     (
-        int frameId
+        int frameID
     )
     {
         if (InternalTimeline is null) return null;
@@ -262,7 +262,7 @@ public unsafe class Timeline : IDisposable
         {
             var animation = &InternalTimeline->Resource->Animations[index];
 
-            if (animation->StartFrameIdx <= frameId && frameId <= animation->EndFrameIdx)
+            if (animation->StartFrameIdx <= frameID && frameID <= animation->EndFrameIdx)
                 return animation;
         }
 

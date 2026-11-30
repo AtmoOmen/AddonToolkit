@@ -130,7 +130,7 @@ public class ColorPickerAddon : NativeAddon
             ConfirmButton = new ButtonNode
             {
                 Size      = new Vector2(100.0f, 24.0f),
-                TextId    = 572,
+                TextID    = 572,
                 SheetType = NodeData.SheetType.Addon,
                 OnClick   = OnConfirmClicked
             };
@@ -149,7 +149,7 @@ public class ColorPickerAddon : NativeAddon
                 DefaultColorPreview = new ButtonNode
                 {
                     Size      = new Vector2(100.0f, 24.0f),
-                    TextId    = 1311,
+                    TextID    = 1311,
                     SheetType = NodeData.SheetType.Addon,
                     OnClick   = OnDefaultClicked
                 };
@@ -168,7 +168,7 @@ public class ColorPickerAddon : NativeAddon
             CancelButton = new ButtonNode
             {
                 Size      = new Vector2(100.0f, 24.0f),
-                TextId    = 2,
+                TextID    = 2,
                 SheetType = NodeData.SheetType.Addon,
                 OnClick   = OnCancelClicked
             };

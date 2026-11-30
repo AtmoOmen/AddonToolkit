@@ -12,7 +12,7 @@ public class MapMarkerInfo
     /// <summary>
     ///     The map ID to limit this marker to. Use <see cref="AllowAnyMap" /> to allow in any map.
     /// </summary>
-    public uint MapId { get; set; }
+    public uint MapID { get; set; }
 
     /// <summary>
     ///     The position of this map marker in world coordinates on the XZ plane.
@@ -27,7 +27,7 @@ public class MapMarkerInfo
     /// <summary>
     ///     The icon ID of this marker, if a Texture is set before setting this, it'll be replaced with the game icon.
     /// </summary>
-    public uint? IconId { get; set; }
+    public uint? IconID { get; set; }
 
     /// <summary>
     ///     The texture for this marker, if a IconId is set before setting this, it'll be replaced with the provided texture.
@@ -47,7 +47,7 @@ public class MapMarkerInfo
 
     /// <summary>
     ///     If <see langword="true" /> will show this marker in any map. If <see langword="false" /> will only show in the map
-    ///     that matches <see cref="MapId" />
+    ///     that matches <see cref="MapID" />
     /// </summary>
     public bool AllowAnyMap { get; set; }
 }

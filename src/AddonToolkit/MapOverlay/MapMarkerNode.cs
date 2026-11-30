@@ -100,7 +100,7 @@ public unsafe class MapMarkerNode : ResNode
     ///     Gets or sets the mapId this marker is allowed to be in.
     ///     Use <see cref="AllowAnyMap" /> to allow on any map.
     /// </summary>
-    public uint MapId { get; set; }
+    public uint MapID { get; set; }
 
     /// <summary>
     ///     Gets or sets whether this marker is allowed to be shown when viewing any map.
@@ -113,7 +113,7 @@ public unsafe class MapMarkerNode : ResNode
     /// <remarks>
     ///     Setting this will unload any <see cref="Texture" /> or <see cref="TexturePath" /> that is set.
     /// </remarks>
-    public uint? IconId
+    public uint? IconID
     {
         get;
         set
@@ -123,7 +123,7 @@ public unsafe class MapMarkerNode : ResNode
 
             if (iconNode is not null)
             {
-                iconNode.IconId = value.Value;
+                iconNode.IconID = value.Value;
                 return;
             }
 
@@ -132,7 +132,7 @@ public unsafe class MapMarkerNode : ResNode
 
             iconNode = new ImageNode
             {
-                IconId     = value.Value,
+                IconID     = value.Value,
                 FitTexture = true
             };
 
@@ -144,7 +144,7 @@ public unsafe class MapMarkerNode : ResNode
     ///     Gets or sets the DalamudTextureWrap to be shown with this marker.
     /// </summary>
     /// <remarks>
-    ///     Setting this will unload any <see cref="IconId" /> or <see cref="TexturePath" /> that is set.
+    ///     Setting this will unload any <see cref="IconID" /> or <see cref="TexturePath" /> that is set.
     /// </remarks>
     public IDalamudTextureWrap? Texture
     {
@@ -173,7 +173,7 @@ public unsafe class MapMarkerNode : ResNode
     ///     Gets or sets the texture path to load and to be shown with this marker.
     /// </summary>
     /// <remarks>
-    ///     Setting this will unload any <see cref="IconId" /> or <see cref="Texture" /> that is set.
+    ///     Setting this will unload any <see cref="IconID" /> or <see cref="Texture" /> that is set.
     /// </remarks>
     public string? TexturePath
     {
@@ -208,7 +208,7 @@ public unsafe class MapMarkerNode : ResNode
 
         var centerOffset = new Vector2(1024.0f, 1024.0f);
 
-        if (!IDataManager.Instance().GetExcelSheet<Map>().TryGetRow(MapId, out var mapRow))
+        if (!IDataManager.Instance().GetExcelSheet<Map>().TryGetRow(MapID, out var mapRow))
         {
             IsVisible = false;
             return;
@@ -230,7 +230,7 @@ public unsafe class MapMarkerNode : ResNode
         imGuiImageNode?.Origin = base.Size / 2.0f;
 
         base.Position  = markerPosition + centerOffset - (base.Size / 2.0f);
-        base.IsVisible = IsVisible && (AllowAnyMap || AgentMap.Instance()->SelectedMapId == MapId);
+        base.IsVisible = IsVisible && (AllowAnyMap || AgentMap.Instance()->SelectedMapId == MapID);
     }
 
     /// <summary>

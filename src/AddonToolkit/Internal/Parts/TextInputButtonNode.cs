@@ -37,8 +37,8 @@ internal sealed unsafe class TextInputButtonNode : ButtonBase
         };
         LabelNode.AttachNode(this);
 
-        Data->Nodes[0] = LabelNode.NodeId;
-        Data->Nodes[1] = BackgroundNode.NodeId;
+        Data->Nodes[0] = LabelNode.NodeID;
+        Data->Nodes[1] = BackgroundNode.NodeID;
 
         LoadTimeline();
         InitializeComponentEvents();

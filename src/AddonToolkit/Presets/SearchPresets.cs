@@ -29,7 +29,7 @@ public static class SearchPresets
             ItemReferenceData = new Action<IconListItemNode<ClassJob>, ClassJob>
             (static (node, item) =>
                 {
-                    node.IconNode.IconId         = item.RowId + CLASS_JOB_ICON_OFFSET;
+                    node.IconNode.IconID         = item.RowId + CLASS_JOB_ICON_OFFSET;
                     node.LabelTextNode.String    = item.Name;
                     node.SubLabelTextNode.String = item.Abbreviation;
                     node.IDTextNode.String       = item.RowId.ToString();
@@ -53,7 +53,7 @@ public static class SearchPresets
         Item                   item
     )
     {
-        node.IconNode.IconId         = item.Icon;
+        node.IconNode.IconID         = item.Icon;
         node.LabelTextNode.String    = item.Name.ToString();
         node.SubLabelTextNode.String = item.ItemSearchCategory.ValueNullable?.Name.ToString() ?? string.Empty;
         node.IDTextNode.String       = item.RowId.ToString();
@@ -102,7 +102,7 @@ public static class SearchPresets
             ItemReferenceData = new Action<IconListItemNode<RaptureGearsetModule.GearsetEntry>, RaptureGearsetModule.GearsetEntry>
             (static (node, item) =>
                 {
-                    node.IconNode.IconId         = item.ClassJob + CLASS_JOB_ICON_OFFSET;
+                    node.IconNode.IconID         = item.ClassJob + CLASS_JOB_ICON_OFFSET;
                     node.LabelTextNode.String    = item.NameString;
                     node.SubLabelTextNode.String = $"{SeIconChar.ItemLevel.ToIconString()}{item.ItemLevel}";
                     node.IDTextNode.String       = (item.Id + 1).ToString();

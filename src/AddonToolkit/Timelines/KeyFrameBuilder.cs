@@ -251,14 +251,14 @@ public class KeyFrameBuilder
     /// </example>
     public KeyFrameBuilder Part
     (
-        uint partId
+        uint partID
     )
     {
         animationKeyFrames.Add
         (
             new TimelineAnimationKeyFrame
             {
-                FrameIndex = frame, PartId = partId
+                FrameIndex = frame, PartID = partID
             }
         );
 

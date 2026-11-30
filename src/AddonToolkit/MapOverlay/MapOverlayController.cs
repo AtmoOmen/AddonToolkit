@@ -272,8 +272,8 @@ public unsafe class MapOverlayController : IDisposable
         {
             var newMarkerNode = new MapMarkerNode
             {
-                IconId      = markerInfo.IconId,
-                MapId       = markerInfo.MapId,
+                IconID      = markerInfo.IconID,
+                MapID       = markerInfo.MapID,
                 Texture     = markerInfo.Texture,
                 TexturePath = markerInfo.TexturePath,
                 Size        = markerInfo.Size ?? new Vector2(16.0f, 16.0f),
@@ -417,11 +417,11 @@ public unsafe class MapOverlayController : IDisposable
     private bool TryGetMapPosition
     (
         AtkEventData* atkEventData,
-        out uint      mapId,
+        out uint      mapID,
         out Vector2   mapPosition
     )
     {
-        mapId       = AgentMap.Instance()->SelectedMapId;
+        mapID       = AgentMap.Instance()->SelectedMapId;
         mapPosition = default;
 
         if (overlayNode is null) return false;

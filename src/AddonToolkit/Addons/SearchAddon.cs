@@ -136,7 +136,7 @@ public class SearchAddon<T, TNode> : NativeAddon
                 new ButtonNode
                 {
                     Size      = new Vector2(BUTTON_WIDTH, CONTROL_HEIGHT),
-                    TextId    = CONFIRM_TEXT_ID,
+                    TextID    = CONFIRM_TEXT_ID,
                     SheetType = NodeData.SheetType.Addon,
                     OnClick   = OnConfirmClicked,
                     NavIndex  = CONFIRM_NAV_INDEX,
@@ -148,7 +148,7 @@ public class SearchAddon<T, TNode> : NativeAddon
                 new ButtonNode
                 {
                     Size      = new Vector2(BUTTON_WIDTH, CONTROL_HEIGHT),
-                    TextId    = CANCEL_TEXT_ID,
+                    TextID    = CANCEL_TEXT_ID,
                     SheetType = NodeData.SheetType.Addon,
                     OnClick   = OnCancelClicked,
                     NavIndex  = CANCEL_NAV_INDEX,

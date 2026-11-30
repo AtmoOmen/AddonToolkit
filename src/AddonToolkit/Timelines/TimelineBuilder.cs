@@ -17,23 +17,23 @@ public class TimelineBuilder
     /// <remarks>
     ///     Every 60 keyframes represents a 1second animation regardless of the games actual framerate.
     /// </remarks>
-    /// <param name="startFrameId">The starting frame index.</param>
-    /// <param name="endFrameId">The ending frame index.</param>
+    /// <param name="startFrameID">The starting frame index.</param>
+    /// <param name="endFrameID">The ending frame index.</param>
     public FrameSetBuilder BeginFrameSet
     (
-        int startFrameId,
-        int endFrameId
+        int startFrameID,
+        int endFrameID
     )
-        => new(this, startFrameId, endFrameId);
+        => new(this, startFrameID, endFrameID);
 
     /// <summary>
     ///     Directly adds a full frameset with specified animation.
     /// </summary>
     public TimelineBuilder AddFrameSetWithFrame
     (
-        int      startFrameId,
-        int      endFrameId,
-        int      frameId,
+        int      startFrameID,
+        int      endFrameID,
+        int      frameID,
         Vector2? position         = null,
         byte?    alpha            = null,
         Vector3? addColor         = null,
@@ -42,12 +42,12 @@ public class TimelineBuilder
         Vector2? scale            = null,
         Vector3? textColor        = null,
         Vector3? textOutlineColor = null,
-        uint?    partId           = null
+        uint?    partID           = null
     )
     {
 
-        new FrameSetBuilder(this, startFrameId, endFrameId)
-            .AddFrame(frameId, position, alpha, addColor, multiplyColor, rotation, scale, textColor, textOutlineColor, partId)
+        new FrameSetBuilder(this, startFrameID, endFrameID)
+            .AddFrame(frameID, position, alpha, addColor, multiplyColor, rotation, scale, textColor, textOutlineColor, partID)
             .EndFrameSet();
 
         return this;
@@ -75,8 +75,8 @@ public class TimelineBuilder
         if (LabelSets.Count != 0)
         {
             newTimeline.LabelSets             = LabelSets;
-            newTimeline.LabelFrameIdxDuration = LabelSets.Max(label => label.EndFrameId) - 1;
-            newTimeline.LabelEndFrameIdx      = LabelSets.Max(label => label.EndFrameId);
+            newTimeline.LabelFrameIdxDuration = LabelSets.Max(label => label.EndFrameID) - 1;
+            newTimeline.LabelEndFrameIdx      = LabelSets.Max(label => label.EndFrameID);
         }
 
         if (Animations.Count != 0)

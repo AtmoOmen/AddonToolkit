@@ -257,7 +257,7 @@ public unsafe class PartsList : IDisposable
         newPart.V      = (ushort)item.V;
 
         newPart.UldAsset     = IMemorySpace.GetUISpace()->MallocZeroed<AtkUldAsset>();
-        newPart.UldAsset->Id = item.Id;
+        newPart.UldAsset->Id = item.ID;
         newPart.UldAsset->AtkTexture.Ctor();
         newPart.LoadTexture(item.TexturePath);
 

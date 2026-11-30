@@ -30,10 +30,10 @@ public unsafe class ScrollBarNode : ComponentNode<AtkComponentScrollBar, AtkUldC
         };
         ForegroundButtonNode.AttachNode(this);
 
-        Data->Nodes[0] = ForegroundButtonNode.NodeId;
+        Data->Nodes[0] = ForegroundButtonNode.NodeID;
         Data->Nodes[1] = 0;
         Data->Nodes[2] = 0;
-        Data->Nodes[3] = BackgroundButtonNode.NodeId;
+        Data->Nodes[3] = BackgroundButtonNode.NodeID;
 
         Data->Vertical = 1;
         Data->Margin   = 0;

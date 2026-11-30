@@ -17,7 +17,7 @@ public class ImageNode : PartsNodeBase<AtkImageNode>
     public unsafe ImageNode() : base(NodeType.Image) =>
         Node->PartsList = PartsList.InternalPartsList;
 
-    public unsafe uint PartId
+    public unsafe uint PartID
     {
         get => Node->PartId;
         set => Node->PartId = (ushort)value;
@@ -47,7 +47,7 @@ public class ImageNode : PartsNodeBase<AtkImageNode>
         }
     }
 
-    public uint IconId
+    public uint IconID
     {
         get;
         set
@@ -60,7 +60,7 @@ public class ImageNode : PartsNodeBase<AtkImageNode>
         }
     }
 
-    public unsafe uint? LoadedIconId => Node->GetIconID();
+    public unsafe uint? LoadedIconID => Node->GetIconID();
 
     public unsafe Vector4 FillColor
     {
@@ -102,7 +102,7 @@ public class ImageNode : PartsNodeBase<AtkImageNode>
         }
     }
 
-    protected override int ActivePartIndex => (int)PartId;
+    protected override int ActivePartIndex => (int)PartID;
 
     public unsafe void LoadTexture
     (

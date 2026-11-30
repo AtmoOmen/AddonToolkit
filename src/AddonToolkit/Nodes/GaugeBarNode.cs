@@ -24,11 +24,11 @@ public unsafe class GaugeBarNode : ComponentNode<AtkComponentGaugeBar, AtkUldCom
         FillNode     = CreateNineGridNode(0, 2, 64.0f, 12, 8, 8, 2, 3, 60.0f);
         BorderNode   = CreateNineGridNode(0, 2, 64.0f, 12, 8, 8, 2, 3, 108.0f);
 
-        Data->Nodes[0] = FillNode.NodeId;
-        Data->Nodes[1] = BackdropNode.NodeId;
-        Data->Nodes[3] = IncreaseNode.NodeId;
-        Data->Nodes[4] = DecreaseNode.NodeId;
-        Data->Nodes[5] = BorderNode.NodeId;
+        Data->Nodes[0] = FillNode.NodeID;
+        Data->Nodes[1] = BackdropNode.NodeID;
+        Data->Nodes[3] = IncreaseNode.NodeID;
+        Data->Nodes[4] = DecreaseNode.NodeID;
+        Data->Nodes[5] = BorderNode.NodeID;
         Data->Min      = 0;
         Data->Max      = 0;
         Data->Value    = 0;

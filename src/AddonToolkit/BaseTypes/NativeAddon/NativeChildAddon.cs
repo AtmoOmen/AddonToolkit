@@ -211,7 +211,7 @@ public class NativeChildAddon : NativeAddon
         RememberClosePosition   = false;
         OpenInBounds            = false;
         EnableContextMenu       = false;
-        OpenWindowSoundEffectId = 0;
+        OpenWindowSoundEffectID = 0;
         controller.Register(this);
     }
 
@@ -467,11 +467,11 @@ public class NativeChildAddon : NativeAddon
     internal unsafe bool HandleBackButtonInput
     (
         AtkUnitBase* addon,
-        int          inputId,
+        int          inputID,
         bool         repeat
     )
     {
         var parent = Controller.ParentAddon;
-        return IsAttached && parent is not null && parent->HandleBackButtonInput(inputId, repeat);
+        return IsAttached && parent is not null && parent->HandleBackButtonInput(inputID, repeat);
     }
 }

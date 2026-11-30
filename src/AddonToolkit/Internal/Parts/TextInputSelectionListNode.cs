@@ -11,7 +11,7 @@ internal sealed class TextInputSelectionListNode : ResNode
     {
         BackgroundNode = new NineGridNode
         {
-            NodeId             = 15,
+            NodeID             = 15,
             Size               = new Vector2(186.0f, 208.0f),
             TexturePath        = "ui/uld/TextInputA.tex",
             TextureCoordinates = new Vector2(48.0f, 0.0f),
@@ -27,7 +27,7 @@ internal sealed class TextInputSelectionListNode : ResNode
 
         LabelNode = new TextNode
         {
-            NodeId        = 14,
+            NodeID        = 14,
             Position      = new Vector2(13.0f,  182.0f),
             Size          = new Vector2(160.0f, 21.0f),
             NodeFlags     = NodeFlags.Visible | NodeFlags.Enabled | NodeFlags.EmitsEvents,
@@ -41,7 +41,7 @@ internal sealed class TextInputSelectionListNode : ResNode
         {
             Buttons[index] = new TextInputButtonNode
             {
-                NodeId   = (uint)(13 - index),
+                NodeID   = (uint)(13 - index),
                 Position = new Vector2(13.0f,  164.0f - (20.0f * index)),
                 Size     = new Vector2(160.0f, 24.0f)
             };

@@ -36,21 +36,21 @@ public unsafe class TextInputNode : ComponentNode<AtkComponentTextInput, AtkUldC
 
         BackgroundNode = new NineGridNode
         {
-            NodeId = 19,
+            NodeID = 19,
             Size   = new Vector2(152.0f, 28.0f)
         };
         BackgroundNode.AttachNode(this);
 
         FocusBorderNode = new NineGridNode
         {
-            NodeId = 18,
+            NodeID = 18,
             Size   = new Vector2(152.0f, 28.0f)
         };
         FocusBorderNode.AttachNode(this);
 
         TextLimitsNode = new TextNode
         {
-            NodeId        = 17,
+            NodeID        = 17,
             Position      = new Vector2(-24.0f, 6.0f),
             Size          = new Vector2(170.0f, 19.0f),
             FontType      = FontType.MiedingerMed,
@@ -61,7 +61,7 @@ public unsafe class TextInputNode : ComponentNode<AtkComponentTextInput, AtkUldC
 
         CurrentTextNode = new TextNode
         {
-            NodeId        = 16,
+            NodeID        = 16,
             Position      = new Vector2(10.0f,  6.0f),
             Size          = new Vector2(132.0f, 18.0f),
             AlignmentType = AlignmentType.TopLeft,
@@ -72,7 +72,7 @@ public unsafe class TextInputNode : ComponentNode<AtkComponentTextInput, AtkUldC
 
         selectionListNode = new TextInputSelectionListNode
         {
-            NodeId   = 4,
+            NodeID   = 4,
             Position = new Vector2(0.0f,   22.0f),
             Size     = new Vector2(186.0f, 208.0f)
         };
@@ -80,7 +80,7 @@ public unsafe class TextInputNode : ComponentNode<AtkComponentTextInput, AtkUldC
 
         cursorNode = new CursorNode
         {
-            NodeId   = 2,
+            NodeID   = 2,
             Position = new Vector2(10.0f, 2.0f),
             Size     = new Vector2(4.0f,  24.0f),
             OriginY  = 4.0f
@@ -99,22 +99,22 @@ public unsafe class TextInputNode : ComponentNode<AtkComponentTextInput, AtkUldC
 
         ApplyStyle(ResolvedStyle);
 
-        Data->Nodes[0]  = CurrentTextNode.NodeId;
-        Data->Nodes[1]  = BackgroundNode.NodeId;
-        Data->Nodes[2]  = cursorNode.NodeId;
-        Data->Nodes[3]  = selectionListNode.NodeId;
-        Data->Nodes[4]  = selectionListNode.Buttons[8].NodeId;
-        Data->Nodes[5]  = selectionListNode.Buttons[7].NodeId;
-        Data->Nodes[6]  = selectionListNode.Buttons[6].NodeId;
-        Data->Nodes[7]  = selectionListNode.Buttons[5].NodeId;
-        Data->Nodes[8]  = selectionListNode.Buttons[4].NodeId;
-        Data->Nodes[9]  = selectionListNode.Buttons[3].NodeId;
-        Data->Nodes[10] = selectionListNode.Buttons[2].NodeId;
-        Data->Nodes[11] = selectionListNode.Buttons[1].NodeId;
-        Data->Nodes[12] = selectionListNode.Buttons[0].NodeId;
-        Data->Nodes[13] = selectionListNode.LabelNode.NodeId;
-        Data->Nodes[14] = selectionListNode.BackgroundNode.NodeId;
-        Data->Nodes[15] = TextLimitsNode.NodeId;
+        Data->Nodes[0]  = CurrentTextNode.NodeID;
+        Data->Nodes[1]  = BackgroundNode.NodeID;
+        Data->Nodes[2]  = cursorNode.NodeID;
+        Data->Nodes[3]  = selectionListNode.NodeID;
+        Data->Nodes[4]  = selectionListNode.Buttons[8].NodeID;
+        Data->Nodes[5]  = selectionListNode.Buttons[7].NodeID;
+        Data->Nodes[6]  = selectionListNode.Buttons[6].NodeID;
+        Data->Nodes[7]  = selectionListNode.Buttons[5].NodeID;
+        Data->Nodes[8]  = selectionListNode.Buttons[4].NodeID;
+        Data->Nodes[9]  = selectionListNode.Buttons[3].NodeID;
+        Data->Nodes[10] = selectionListNode.Buttons[2].NodeID;
+        Data->Nodes[11] = selectionListNode.Buttons[1].NodeID;
+        Data->Nodes[12] = selectionListNode.Buttons[0].NodeID;
+        Data->Nodes[13] = selectionListNode.LabelNode.NodeID;
+        Data->Nodes[14] = selectionListNode.BackgroundNode.NodeID;
+        Data->Nodes[15] = TextLimitsNode.NodeID;
 
         Data->CandidateColor = new ByteColor { R = 66 };
         Data->IMEColor       = new ByteColor { R = 67 };
@@ -231,7 +231,7 @@ public unsafe class TextInputNode : ComponentNode<AtkComponentTextInput, AtkUldC
 
     public void ApplySearchPlaceholder()
     {
-        PlaceholderStringId = 325;
+        PlaceholderStringID = 325;
         SheetType           = NodeData.SheetType.Addon;
         Component->UldManager.SetupText();
     }
@@ -319,7 +319,7 @@ public unsafe class TextInputNode : ComponentNode<AtkComponentTextInput, AtkUldC
         set
         {
             Data->Nodes[15] = value ?
-                                  TextLimitsNode.NodeId :
+                                  TextLimitsNode.NodeID :
                                   0;
             Component->ComponentTextData.Nodes[15] = Data->Nodes[15];
             Component->AvailableLinesTextNode = value ?
@@ -427,18 +427,18 @@ public unsafe class TextInputNode : ComponentNode<AtkComponentTextInput, AtkUldC
     /// <summary>
     ///     TextId of the placeholder string to load from <see cref="SheetType" />.
     /// </summary>
-    public uint PlaceholderStringId
+    public uint PlaceholderStringID
     {
-        get => PlaceholderTextNode.TextId;
+        get => PlaceholderTextNode.TextID;
         set
         {
-            PlaceholderTextNode.TextId = value;
+            PlaceholderTextNode.TextID = value;
             UpdatePlaceholderVisibility();
         }
     }
 
     /// <summary>
-    ///     Gets or sets which data sheet to use to resolve <see cref="PlaceholderStringId" />.
+    ///     Gets or sets which data sheet to use to resolve <see cref="PlaceholderStringID" />.
     /// </summary>
     public NodeData.SheetType SheetType
     {
@@ -690,7 +690,7 @@ public unsafe class TextInputNode : ComponentNode<AtkComponentTextInput, AtkUldC
     }
 
     private void UpdatePlaceholderVisibility() =>
-        PlaceholderTextNode.IsVisible = !IsFocused && String.IsEmpty && (!PlaceholderString.IsNullOrEmpty() || PlaceholderStringId != 0);
+        PlaceholderTextNode.IsVisible = !IsFocused && String.IsEmpty && (!PlaceholderString.IsNullOrEmpty() || PlaceholderStringID != 0);
 
     private void LoadTimelines()
     {

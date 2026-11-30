@@ -31,7 +31,7 @@ public unsafe class NumericInputNode : ComponentNode<AtkComponentNumericInput, A
 
         BackgroundNode = new NineGridNode
         {
-            NodeId   = 8,
+            NodeID   = 8,
             Position = new Vector2(0.0f, 3.0f),
             Height   = 24.0f
         };
@@ -40,7 +40,7 @@ public unsafe class NumericInputNode : ComponentNode<AtkComponentNumericInput, A
         AddButton = new ButtonNode
         {
             ButtonStyle = ButtonStyle.None,
-            NodeId      = 7,
+            NodeID      = 7,
             Size        = new Vector2(28.0f, 28.0f)
         };
         AddButton.AttachNode(this);
@@ -48,14 +48,14 @@ public unsafe class NumericInputNode : ComponentNode<AtkComponentNumericInput, A
         SubtractButton = new ButtonNode
         {
             ButtonStyle = ButtonStyle.None,
-            NodeId      = 6,
+            NodeID      = 6,
             Size        = new Vector2(28.0f, 28.0f)
         };
         SubtractButton.AttachNode(this);
 
         ValueTextNode = new TextNode
         {
-            NodeId        = 5,
+            NodeID        = 5,
             Position      = new Vector2(6.0f, 6.0f),
             AlignmentType = AlignmentType.Top,
             Role          = UITextRole.Input,
@@ -65,7 +65,7 @@ public unsafe class NumericInputNode : ComponentNode<AtkComponentNumericInput, A
 
         FocusBorderNode = new NineGridNode
         {
-            NodeId    = 4,
+            NodeID    = 4,
             Position  = new Vector2(-3.0f, -2.0f),
             IsVisible = false
         };
@@ -73,7 +73,7 @@ public unsafe class NumericInputNode : ComponentNode<AtkComponentNumericInput, A
 
         CursorNode = new CursorNode
         {
-            NodeId  = 2,
+            NodeID  = 2,
             Size    = new Vector2(4.0f, 24.0f),
             OriginY = 4.0f
         };
@@ -84,11 +84,11 @@ public unsafe class NumericInputNode : ComponentNode<AtkComponentNumericInput, A
 
         BuildTimelines();
 
-        Data->Nodes[0] = ValueTextNode.NodeId;
+        Data->Nodes[0] = ValueTextNode.NodeID;
         Data->Nodes[1] = 0;
-        Data->Nodes[2] = CursorNode.NodeId;
-        Data->Nodes[3] = AddButton.NodeId;
-        Data->Nodes[4] = SubtractButton.NodeId;
+        Data->Nodes[2] = CursorNode.NodeID;
+        Data->Nodes[3] = AddButton.NodeID;
+        Data->Nodes[4] = SubtractButton.NodeID;
 
         Data->Max        = int.MaxValue;
         Data->FocusColor = AtkUIColorHolder.Instance()->GetColorByte(67);

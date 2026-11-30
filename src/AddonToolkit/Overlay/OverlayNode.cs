@@ -21,12 +21,12 @@ public abstract unsafe class OverlayNode : ResNode
     /// <summary>
     ///     When true, this node will automatically hide when the game hides things like nameplates
     /// </summary>
-    public virtual bool HideWithNativeUi => true;
+    public virtual bool HideWithNativeUI => true;
 
     /// <summary>
     ///     When true, this node automatically hides when the Toggle UI Display Mode hotkey is used
     /// </summary>
-    public virtual bool HideWithUiToggled => true;
+    public virtual bool HideWithUIToggled => true;
 
     /// <summary>
     ///     获取是否忽略游戏的全局界面缩放，默认忽略。派生类重写为 <see langword="false" /> 后，
@@ -74,10 +74,10 @@ public abstract unsafe class OverlayNode : ResNode
     {
         OnUpdate();
 
-        var showWithNativeUi  = !(HideWithNativeUi  && !IsNameplateVisible());
-        var showWithUiToggled = !(HideWithUiToggled && IsUiHidden());
+        var showWithNativeUI  = !(HideWithNativeUI  && !IsNameplateVisible());
+        var showWithUIToggled = !(HideWithUIToggled && IsUIHidden());
 
-        base.IsVisible = IsVisible && showWithNativeUi && showWithUiToggled;
+        base.IsVisible = IsVisible && showWithNativeUI && showWithUIToggled;
     }
 
     /// <summary>
@@ -104,6 +104,6 @@ public abstract unsafe class OverlayNode : ResNode
         return nameplateAddon is not null && nameplateAddon->IsVisible;
     }
 
-    private static bool IsUiHidden()
+    private static bool IsUIHidden()
         => RaptureAtkUnitManager.Instance()->Flags.HasFlag(AtkUnitManagerFlags.UiHidden);
 }

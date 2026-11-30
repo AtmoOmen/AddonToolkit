@@ -54,9 +54,9 @@ public class Part
     }
 
     /// <summary>
-    ///     Gets or sets this textures part Id.
+    ///     Gets or sets this textures part ID.
     /// </summary>
-    public uint Id { get; set; }
+    public uint ID { get; set; }
 
     /// <summary>
     ///     Gets or sets this textures parts texture path.

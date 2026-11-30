@@ -82,12 +82,12 @@ public unsafe partial class NodeBase
 
     public void SetActionTooltip
     (
-        uint       actionId,
+        uint       actionID,
         DetailKind kind = DetailKind.Action
     )
     {
         ActionTooltipKind = kind;
-        ActionTooltip     = actionId;
+        ActionTooltip     = actionID;
     }
 
     /// <summary>

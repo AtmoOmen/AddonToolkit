@@ -40,7 +40,7 @@ internal class ToggleableHeaderNode : CustomComponentNode
 
         ToggleArrowImageNode = new ImageNode
         {
-            PartId = 0
+            PartID = 0
         };
         ToggleArrowImageNode.AttachNode(this);
 
@@ -281,7 +281,7 @@ internal class ToggleableHeaderNode : CustomComponentNode
     {
         if (!IsEnabled) return;
 
-        ToggleArrowImageNode.PartId = 1;
+        ToggleArrowImageNode.PartID = 1;
 
         OnCollapse?.Invoke();
         OnToggle?.Invoke(false);
@@ -291,7 +291,7 @@ internal class ToggleableHeaderNode : CustomComponentNode
     {
         if (!IsEnabled) return;
 
-        ToggleArrowImageNode.PartId = 0;
+        ToggleArrowImageNode.PartID = 0;
 
         OnUncollapse?.Invoke();
         OnToggle?.Invoke(true);

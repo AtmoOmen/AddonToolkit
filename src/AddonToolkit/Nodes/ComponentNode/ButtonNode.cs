@@ -46,8 +46,8 @@ public unsafe class ButtonNode : ButtonBase
 
         ApplyStyle();
 
-        Data->Nodes[0] = LabelNode.NodeId;
-        Data->Nodes[1] = BackgroundNode.NodeId;
+        Data->Nodes[0] = LabelNode.NodeID;
+        Data->Nodes[1] = BackgroundNode.NodeID;
 
         InitializeComponentEvents();
         isComponentInitialized = true;
@@ -127,12 +127,12 @@ public unsafe class ButtonNode : ButtonBase
         }
     }
 
-    public uint TextId
+    public uint TextID
     {
-        get => LabelNode.TextId;
+        get => LabelNode.TextID;
         set
         {
-            LabelNode.TextId    = value;
+            LabelNode.TextID    = value;
             LabelNode.IsVisible = value != 0;
         }
     }
@@ -143,14 +143,14 @@ public unsafe class ButtonNode : ButtonBase
         set => LabelNode.SheetType = value;
     }
 
-    public uint IconId
+    public uint IconID
     {
-        get => ImageNode.IconId;
+        get => ImageNode.IconID;
         set
         {
             ImageNode.ImageNodeFlags |= ImageNodeFlags.AutoFit;
             ImageNode.WrapMode       =  WrapMode.Stretch;
-            ImageNode.IconId         =  value;
+            ImageNode.IconID         =  value;
             ImageNode.IsVisible      =  value != 0;
             UpdateContentLayout();
         }
@@ -362,7 +362,7 @@ public unsafe class ButtonNode : ButtonBase
     {
         var isCheckedListItem = buttonStyle == ButtonStyle.ListItem &&
                                 Selected;
-        var labelId = (IsEnabled, isCheckedListItem) switch
+        var labelID = (IsEnabled, isCheckedListItem) switch
         {
             (true, true)   => 8,
             (true, false)  => 1,
@@ -370,7 +370,7 @@ public unsafe class ButtonNode : ButtonBase
             (false, false) => 7
         };
 
-        Timeline?.PlayAnimation(AtkTimelineJumpBehavior.Initialize, labelId, true);
+        Timeline?.PlayAnimation(AtkTimelineJumpBehavior.Initialize, labelID, true);
     }
 
     private Vector2 GetContentPadding() =>

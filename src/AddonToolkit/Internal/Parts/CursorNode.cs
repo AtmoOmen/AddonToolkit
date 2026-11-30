@@ -11,7 +11,7 @@ internal sealed class CursorNode : ResNode
     {
         CursorImageNode = new ImageNode
         {
-            NodeId             = 3,
+            NodeID             = 3,
             TexturePath        = "ui/uld/TextInputA.tex",
             Size               = new Vector2(4.0f,  24.0f),
             TextureCoordinates = new Vector2(68.0f, 0.0f),

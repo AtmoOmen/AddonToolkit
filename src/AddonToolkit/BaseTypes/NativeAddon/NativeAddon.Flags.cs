@@ -127,7 +127,7 @@ public unsafe partial class NativeAddon
 
         if (IsOverlayAddon)
         {
-            OpenWindowSoundEffectId                    = 0;
+            OpenWindowSoundEffectID                    = 0;
             InternalAddon->ShowSoundEffectId           = 0;
             InternalAddon->DisableFocusability         = true;
             InternalAddon->DisableFocusOnShow          = true;

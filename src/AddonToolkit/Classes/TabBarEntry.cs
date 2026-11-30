@@ -21,7 +21,7 @@ public class TabBarEntry
     /// <summary>
     ///     Game text id for loading a label automatically.
     /// </summary>
-    public uint TextId { get; set; }
+    public uint TextID { get; set; }
 
     /// <summary>
     ///     Game text sheet type for loading a label automatically.

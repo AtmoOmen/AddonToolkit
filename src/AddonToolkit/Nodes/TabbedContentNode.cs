@@ -373,7 +373,7 @@ public class TabbedContentNode : ResNode, ILayoutUpdatable, IControllerNavigable
             new TabBarEntry
             {
                 Label     = entry.Label,
-                TextId    = entry.TextId,
+                TextID    = entry.TextID,
                 SheetType = entry.SheetType,
                 Tooltip   = entry.Tooltip,
                 IsEnabled = entry.IsEnabled,
