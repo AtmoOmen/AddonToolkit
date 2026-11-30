@@ -2,7 +2,7 @@ using System.Numerics;
 using AddonToolkit.BaseTypes;
 using AddonToolkit.Enums;
 using AddonToolkit.Nodes;
-using AddonToolkit.Styles.Specs;
+using AddonToolkit.Classes;
 using AddonToolkit.Timelines;
 
 namespace AddonToolkit.Styles.BlueMage;
@@ -22,8 +22,10 @@ public sealed class BlueMageWindowChrome : WindowChrome
 
     public override void AttachUnderlay(NodeBase window)
     {
-        background = new NineGridNode();
-        BACKGROUND_SPEC.ApplyTo(background);
+        background = new NineGridNode
+        {
+            NineGrid = BACKGROUND_SPEC
+        };
         background.AddTimeline(CreateStateTimeline());
         background.AttachNode(window);
 

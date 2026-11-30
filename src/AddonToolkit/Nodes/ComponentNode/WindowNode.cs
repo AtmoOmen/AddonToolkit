@@ -103,36 +103,30 @@ public unsafe class WindowNode : ComponentNode<AtkComponentWindow, AtkUldCompone
         };
         CloseButtonNode.AttachNode(HeaderContainerNode);
 
-        var configSlice = windowStyle.ConfigButton;
         ConfigurationButtonNode = new ButtonNode
         {
-            ButtonStyle        = ButtonStyle.None,
-            NodeID             = 6,
-            Size               = configSlice.Size,
-            TexturePath        = configSlice.TexturePath,
-            TextureCoordinates = configSlice.Coordinates,
-            TextureSize        = configSlice.Size,
+            ButtonStyle = ButtonStyle.None,
+            NodeID      = 6,
             NodeFlags = NodeFlags.AnchorTop   |
                         NodeFlags.AnchorRight |
                         NodeFlags.Enabled     |
-                        NodeFlags.EmitsEvents
+                        NodeFlags.EmitsEvents,
+            Texture = windowStyle.ConfigButton,
+            Size    = windowStyle.ConfigButton.Size
         };
         ConfigurationButtonNode.AttachNode(HeaderContainerNode);
         ApplyHeaderIconButtonTimelines(ConfigurationButtonNode, windowStyle.HeaderIconButtonAddColor);
 
-        var helpSlice = windowStyle.HelpButton;
         InformationButtonNode = new ButtonNode
         {
-            ButtonStyle        = ButtonStyle.None,
-            NodeID             = 5,
-            Size               = helpSlice.Size,
-            TexturePath        = helpSlice.TexturePath,
-            TextureCoordinates = helpSlice.Coordinates,
-            TextureSize        = helpSlice.Size,
+            ButtonStyle = ButtonStyle.None,
+            NodeID      = 5,
             NodeFlags = NodeFlags.AnchorTop   |
                         NodeFlags.AnchorRight |
                         NodeFlags.Enabled     |
-                        NodeFlags.EmitsEvents
+                        NodeFlags.EmitsEvents,
+            Texture = windowStyle.HelpButton,
+            Size    = windowStyle.HelpButton.Size
         };
         InformationButtonNode.AttachNode(HeaderContainerNode);
         ApplyHeaderIconButtonTimelines(InformationButtonNode, windowStyle.HeaderIconButtonAddColor);

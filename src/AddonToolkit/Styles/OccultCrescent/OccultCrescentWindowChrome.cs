@@ -2,7 +2,7 @@ using System.Numerics;
 using AddonToolkit.BaseTypes;
 using AddonToolkit.Enums;
 using AddonToolkit.Nodes;
-using AddonToolkit.Styles.Specs;
+using AddonToolkit.Classes;
 using AddonToolkit.Timelines;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 
@@ -29,9 +29,9 @@ public sealed class OccultCrescentWindowChrome : WindowChrome
         backingNode = new NineGridNode
         {
             Position = new Vector2(6.0f, 4.0f),
-            Alpha    = 0.5f
+            Alpha    = 0.5f,
+            NineGrid = BACKING_SPEC
         };
-        BACKING_SPEC.ApplyTo(backingNode);
         backingNode.AddTimeline(CreateFocusAlphaTimeline(127, 200));
         backingNode.AttachNode(window);
 
@@ -49,9 +49,9 @@ public sealed class OccultCrescentWindowChrome : WindowChrome
 
         headerBarNode = new NineGridNode
         {
-            Position = new Vector2(6.0f, 5.0f)
+            Position = new Vector2(6.0f, 5.0f),
+            NineGrid = HEADER_BAR_SPEC
         };
-        HEADER_BAR_SPEC.ApplyTo(headerBarNode);
         headerBarNode.AttachNode(window);
 
         decorationClipNode = new ResNode
@@ -127,8 +127,10 @@ public sealed class OccultCrescentWindowChrome : WindowChrome
 
     public override void AttachOverlay(NodeBase window)
     {
-        borderOverlayNode = new NineGridNode();
-        BORDER_OVERLAY_SPEC.ApplyTo(borderOverlayNode);
+        borderOverlayNode = new NineGridNode
+        {
+            NineGrid = BORDER_OVERLAY_SPEC
+        };
         borderOverlayNode.AddTimeline(CreateBorderTimeline());
         borderOverlayNode.AttachNode(window);
     }

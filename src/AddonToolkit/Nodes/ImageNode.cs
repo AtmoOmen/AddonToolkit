@@ -1,5 +1,6 @@
 using System.Numerics;
 using AddonToolkit.BaseTypes;
+using AddonToolkit.Classes;
 using AddonToolkit.Enums;
 using Dalamud.Interface;
 using Dalamud.Interface.Textures.TextureWraps;
@@ -33,6 +34,21 @@ public class ImageNode : PartsNodeBase<AtkImageNode>
     {
         get => Node->Flags;
         set => Node->Flags = value;
+    }
+
+    /// <summary>获取或设置图像纹理切片，赋值时立即应用纹理路径、坐标、尺寸与翻转模式。</summary>
+    public TextureSlice? Texture
+    {
+        get;
+        set
+        {
+            field = value;
+
+            if (value is { IsEmpty: false } slice)
+                slice.ApplyTo(this);
+            else
+                LoadTexture(string.Empty);
+        }
     }
 
     public bool FitTexture

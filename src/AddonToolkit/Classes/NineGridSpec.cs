@@ -1,19 +1,38 @@
 using System.Numerics;
-using AddonToolkit.Classes;
+using AddonToolkit.Internal.Classes;
 using AddonToolkit.Nodes;
 
-namespace AddonToolkit.Styles.Specs;
+namespace AddonToolkit.Classes;
 
 /// <summary>描述单图九宫格或多图 9-Part 九宫格的完整绘制规格。</summary>
 public sealed record NineGridSpec
-(
-    Vector4                          Offsets,
-    byte                             PartsRenderType,
-    TextureSlice?                    SinglePart  = null,
-    IReadOnlyList<NineGridPartSpec>? Parts       = null,
-    ULDPartListRef?                  ULDPartList = null
-)
 {
+    private readonly TextureSlice?                singlePart;
+    private readonly IReadOnlyList<TextureSlice>? parts;
+    private readonly ULDPartListRef?              uldPartList;
+
+    private NineGridSpec
+    (
+        Vector4                      offsets,
+        byte                         partsRenderType,
+        TextureSlice?                singlePart,
+        IReadOnlyList<TextureSlice>? parts,
+        ULDPartListRef?              uldPartList
+    )
+    {
+        Offsets          = offsets;
+        PartsRenderType  = partsRenderType;
+        this.singlePart  = singlePart;
+        this.parts       = parts;
+        this.uldPartList = uldPartList;
+    }
+
+    /// <summary>获取九宫格四边偏移，分别对应上、下、左、右。</summary>
+    public Vector4 Offsets { get; }
+
+    /// <summary>获取多部件渲染模式。</summary>
+    public byte PartsRenderType { get; }
+
     /// <summary>构造基于单张纹理切片的常规九宫格规格。</summary>
     public static NineGridSpec Single
     (
@@ -23,12 +42,16 @@ public sealed record NineGridSpec
         Vector4 offsets,
         byte    partsRenderType = 0
     ) =>
-        new
-        (
-            offsets,
-            partsRenderType,
-            new TextureSlice(texturePath, coordinates, size)
-        );
+        new(offsets, partsRenderType, new TextureSlice(texturePath, coordinates, size), null, null);
+
+    /// <summary>构造基于现有纹理切片的常规九宫格规格。</summary>
+    public static NineGridSpec Single
+    (
+        TextureSlice slice,
+        Vector4      offsets,
+        byte         partsRenderType = 0
+    ) =>
+        new(offsets, partsRenderType, slice, null, null);
 
     /// <summary>构造基于界面布局单个部件的九宫格规格。</summary>
     public static NineGridSpec FromULD
@@ -44,7 +67,9 @@ public sealed record NineGridSpec
         (
             offsets,
             partsRenderType,
-            TextureSlice.FromULD(uldPath, partListID, partID, resolveTheme: resolveTheme)
+            TextureSlice.FromULD(uldPath, partListID, partID, resolveTheme: resolveTheme),
+            null,
+            null
         );
 
     /// <summary>构造基于界面布局部件列表的九宫格规格。</summary>
@@ -56,21 +81,16 @@ public sealed record NineGridSpec
         byte    partsRenderType = 17,
         bool    resolveTheme    = true
     ) =>
-        new
-        (
-            offsets,
-            partsRenderType,
-            ULDPartList: new ULDPartListRef(uldPath, partListID, resolveTheme)
-        );
+        new(offsets, partsRenderType, null, null, new ULDPartListRef(uldPath, partListID, resolveTheme));
 
-    /// <summary>构造基于 9 个独立切片的多图九宫格规格。</summary>
+    /// <summary>构造基于多个纹理切片的多图九宫格规格。</summary>
     public static NineGridSpec MultiPart
     (
-        IReadOnlyList<NineGridPartSpec> parts,
-        Vector4                         offsets,
-        byte                            partsRenderType = 17
+        IReadOnlyList<TextureSlice> parts,
+        Vector4                     offsets,
+        byte                        partsRenderType = 17
     ) =>
-        new(offsets, partsRenderType, null, parts);
+        new(offsets, partsRenderType, null, parts, null);
 
     /// <summary>构造 FFXIV 标准四贴图（Corner / H / V / HV）9-Part 九宫格规格。</summary>
     public static NineGridSpec FourTextureGrid
@@ -102,49 +122,41 @@ public sealed record NineGridSpec
                 new(cornerPath, topCornerSize with { X = 0.0f }, bottomCornerSize),
                 new(horizontalPath, topCornerSize with { X = 0.0f }, new Vector2(horizontalSize.X, bottomCornerSize.Y)),
                 new(cornerPath, topCornerSize, bottomCornerSize)
-            ]
+            ],
+            null
         );
 
-    /// <summary>将规格应用到九宫格节点，自动处理单图与多图切换并释放旧资源。</summary>
-    public void ApplyTo(NineGridNode node)
+    internal void ApplyTo(NineGridNode node)
     {
         node.Offsets         = Offsets;
         node.PartsRenderType = PartsRenderType;
         node.PartID          = 0;
 
-        if (ULDPartList is { } uldPartList)
+        if (uldPartList is { } list)
         {
-            node.TryLoadULDPartList(uldPartList.ULDPath, uldPartList.PartListID, uldPartList.ResolveTheme);
+            node.TryLoadULDPartList(list.ULDPath, list.PartListID, list.ResolveTheme);
             return;
         }
 
-        if (Parts is { Count: > 0 })
+        if (parts is { Count: > 0 })
         {
             node.PartsList.Clear();
 
-            var parts = new Part[Parts.Count];
+            var created = new Part[parts.Count];
 
-            for (var index = 0; index < Parts.Count; index++)
-                parts[index] = Parts[index].ToPart((uint)index) ?? new Part { ID = (uint)index };
+            for (var index = 0; index < parts.Count; index++)
+                created[index] = parts[index].ToPart((uint)index) ?? new Part { ID = (uint)index };
 
-            node.PartsList.Add(parts);
+            node.PartsList.Add(created);
             return;
         }
 
-        if (SinglePart is not { } single)
+        if (singlePart is not { } single)
             return;
 
         if (node.PartsList.Count > 1)
             node.PartsList.Clear();
 
-        if (single.ULDPart is { } uldPart)
-        {
-            node.TryLoadULDPart(uldPart.ULDPath, uldPart.PartListID, uldPart.PartID, uldPart.ResolveTheme);
-            return;
-        }
-
-        node.TexturePath        = single.TexturePath;
-        node.TextureCoordinates = single.Coordinates;
-        node.TextureSize        = single.Size;
+        single.ApplyTo(node);
     }
 }

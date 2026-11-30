@@ -1,4 +1,5 @@
 using System.Numerics;
+using AddonToolkit.Classes;
 using AddonToolkit.Enums;
 using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Component.GUI;
@@ -12,11 +13,10 @@ public sealed class PaginationNode : CustomComponentNode
     {
         PreviousPageButtonNode = new ButtonNode
         {
-            ButtonStyle        = ButtonStyle.None,
-            TexturePath        = "ui/uld/ItemSearch.tex",
-            TextureCoordinates = new Vector2(0.0f,         36.0f),
-            TextureSize        = new Vector2(BUTTON_WIDTH, BUTTON_HEIGHT),
-            Size               = new Vector2(BUTTON_WIDTH, BUTTON_HEIGHT)
+            ButtonStyle = ButtonStyle.None,
+            Texture = new TextureSlice
+                ("ui/uld/ItemSearch.tex", new Vector2(0.0f, 36.0f), new Vector2(BUTTON_WIDTH, BUTTON_HEIGHT)),
+            Size = new Vector2(BUTTON_WIDTH, BUTTON_HEIGHT)
         };
         PreviousPageButtonNode.OnClick = () => OnPreviousPage?.Invoke();
 
@@ -37,14 +37,12 @@ public sealed class PaginationNode : CustomComponentNode
 
         NextPageButtonNode = new ButtonNode
         {
-            ButtonStyle        = ButtonStyle.None,
-            TexturePath        = "ui/uld/ItemSearch.tex",
-            TextureCoordinates = new Vector2(0.0f,         36.0f),
-            TextureSize        = new Vector2(BUTTON_WIDTH, BUTTON_HEIGHT),
-            Size               = new Vector2(BUTTON_WIDTH, BUTTON_HEIGHT)
+            ButtonStyle = ButtonStyle.None,
+            Texture = new TextureSlice
+                ("ui/uld/ItemSearch.tex", new Vector2(0.0f, 36.0f), new Vector2(BUTTON_WIDTH, BUTTON_HEIGHT), flipH: true),
+            Size = new Vector2(BUTTON_WIDTH, BUTTON_HEIGHT)
         };
-        NextPageButtonNode.ImageNode.ImageNodeFlags = ImageNodeFlags.FlipH;
-        NextPageButtonNode.OnClick                  = () => OnNextPage?.Invoke();
+        NextPageButtonNode.OnClick = () => OnNextPage?.Invoke();
 
         LayoutNode = new FlexLayoutNode
         {

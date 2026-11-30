@@ -1,4 +1,5 @@
 using System.Numerics;
+using AddonToolkit.Classes;
 using AddonToolkit.Styles.Specs;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 

@@ -60,7 +60,7 @@ public sealed class SeparatorNode : ResNode
 
         if (spec.NineGrid is { } nineGridSpec)
         {
-            nineGridSpec.ApplyTo(nineGridNode);
+            nineGridNode.NineGrid  = nineGridSpec;
             nineGridNode.IsVisible = true;
             nineGridNode.RotationDegrees = isVerticalRotated ?
                                                90.0f :
@@ -69,7 +69,7 @@ public sealed class SeparatorNode : ResNode
         }
         else if (spec.TileTexture is { } tileSpec)
         {
-            tileSpec.ApplyTo(tileNode);
+            tileNode.Texture       = tileSpec;
             tileNode.IsVisible     = true;
             nineGridNode.IsVisible = false;
         }

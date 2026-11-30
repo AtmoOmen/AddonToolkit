@@ -188,10 +188,10 @@ public unsafe class RadioButtonNode : ComponentNode<AtkComponentRadioButton, Atk
         var isTab = radioButtonStyle == RadioButtonStyle.Tab;
         var spec  = ResolvedStyle.RadioButton;
 
-        spec.StandardUnselected.ApplyTo(unselectedImageNode);
-        spec.StandardSelected.ApplyTo(selectedImageNode);
-        spec.TabUnselected.ApplyTo(unselectedTabNode);
-        spec.TabSelected.ApplyTo(selectedTabNode);
+        unselectedImageNode.Texture = spec.StandardUnselected;
+        selectedImageNode.Texture   = spec.StandardSelected;
+        unselectedTabNode.NineGrid  = spec.TabUnselected;
+        selectedTabNode.NineGrid    = spec.TabSelected;
 
         unselectedImageNode.ClearTimeline();
         selectedImageNode.ClearTimeline();

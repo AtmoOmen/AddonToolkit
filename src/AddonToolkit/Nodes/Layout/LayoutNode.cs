@@ -205,13 +205,15 @@ public abstract class LayoutNode : ResNode, ILayoutNode, IChildLayoutObserver
 
         if (backgroundNode is NineGridNode { IsDisposed: false } existing)
         {
-            spec.ApplyTo(existing);
+            existing.NineGrid = spec;
             RequestBackgroundUpdate();
             return;
         }
 
-        var node = new NineGridNode();
-        spec.ApplyTo(node);
+        var node = new NineGridNode
+        {
+            NineGrid = spec
+        };
         BackgroundNode = node;
     }
 

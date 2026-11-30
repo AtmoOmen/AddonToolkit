@@ -185,9 +185,9 @@ public unsafe class CheckboxNode : ComponentNode<AtkComponentCheckBox, AtkUldCom
     private void ApplyStyle(UIStyle style)
     {
         var spec = style.CheckBox;
-        spec.BoxBackground.ApplyTo(BoxBackground);
-        spec.BoxForeground.ApplyTo(BoxForeground);
-        Label.Role = spec.LabelRole;
+        BoxBackground.Texture = spec.BoxBackground;
+        BoxForeground.Texture = spec.BoxForeground;
+        Label.Role            = spec.LabelRole;
     }
 
     private void ClickHandler()

@@ -1,3 +1,5 @@
+using AddonToolkit.Classes;
+
 namespace AddonToolkit.Styles.Specs;
 
 /// <summary>描述水平、虚线、标题或垂直分隔线的视觉规格。</summary>

@@ -1,7 +1,7 @@
 using System.Numerics;
 using AddonToolkit.BaseTypes;
 using AddonToolkit.Nodes;
-using AddonToolkit.Styles.Specs;
+using AddonToolkit.Classes;
 using AddonToolkit.Timelines;
 
 namespace AddonToolkit.Styles.Beastmaster;
@@ -16,17 +16,19 @@ public sealed class BeastmasterShopWindowChrome : WindowChrome
     {
         background = new NineGridNode
         {
-            Position = new Vector2(16.0f, 6.0f)
+            Position = new Vector2(16.0f, 6.0f),
+            NineGrid = BACKGROUND_SPEC
         };
-        BACKGROUND_SPEC.ApplyTo(background);
         background.AddTimeline(CreateStateTimeline());
         background.AttachNode(window);
     }
 
     public override void AttachOverlay(NodeBase window)
     {
-        overlayFrame = new NineGridNode();
-        OVERLAY_FRAME_SPEC.ApplyTo(overlayFrame);
+        overlayFrame = new NineGridNode
+        {
+            NineGrid = OVERLAY_FRAME_SPEC
+        };
         overlayFrame.AddTimeline(CreateStateTimeline());
         overlayFrame.AttachNode(window);
     }

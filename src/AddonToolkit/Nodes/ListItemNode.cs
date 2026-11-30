@@ -247,7 +247,7 @@ public abstract class ListItemNode<T> : LayerLayoutNode
     private void ApplyStyle(UIStyle style)
     {
         var spec = style.ListItem;
-        spec.HoveredBackground.ApplyTo(HoveredBackgroundNode);
-        spec.SelectedBackground.ApplyTo(SelectedBackgroundNode);
+        HoveredBackgroundNode.NineGrid  = spec.HoveredBackground;
+        SelectedBackgroundNode.NineGrid = spec.SelectedBackground;
     }
 }

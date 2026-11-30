@@ -1,7 +1,7 @@
 using System.Numerics;
 using AddonToolkit.BaseTypes;
 using AddonToolkit.Nodes;
-using AddonToolkit.Styles.Specs;
+using AddonToolkit.Classes;
 using AddonToolkit.Timelines;
 
 namespace AddonToolkit.Styles.Island;
@@ -34,8 +34,10 @@ public sealed class IslandWindowChrome : WindowChrome
 
     public override void AttachUnderlay(NodeBase window)
     {
-        background = new NineGridNode();
-        BACKGROUND_SPEC.ApplyTo(background);
+        background = new NineGridNode
+        {
+            NineGrid = BACKGROUND_SPEC
+        };
         background.AddTimeline(CreateStateTimeline());
         background.AttachNode(window);
 

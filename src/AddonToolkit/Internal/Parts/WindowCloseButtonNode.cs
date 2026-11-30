@@ -17,18 +17,18 @@ internal sealed unsafe class WindowCloseButtonNode : ButtonBase
         {
             decorationNode = new ImageNode
             {
-                Size = baseDecoration.Size
+                Texture = baseDecoration,
+                Size    = baseDecoration.Size
             };
-            baseDecoration.ApplyTo(decorationNode);
             decorationNode.AttachNode(this);
         }
 
         glyphNode = new ImageNode
         {
-            Size     = spec.Glyph.Size,
-            Position = spec.GlyphPosition
+            Position = spec.GlyphPosition,
+            Texture  = spec.Glyph,
+            Size     = spec.Glyph.Size
         };
-        spec.Glyph.ApplyTo(glyphNode);
         glyphNode.AttachNode(this);
 
         Size = spec.Size;

@@ -1,4 +1,5 @@
 using System.Numerics;
+using AddonToolkit.Classes;
 using AddonToolkit.Enums;
 using AddonToolkit.Presets;
 using AddonToolkit.Styles;
@@ -156,36 +157,26 @@ public unsafe class ButtonNode : ButtonBase
         }
     }
 
-    public string TexturePath
+    /// <summary>获取或设置图像纹理切片，赋值时立即应用纹理并同步内容布局。</summary>
+    public TextureSlice? Texture
     {
-        get => ImageNode.TexturePath;
+        get;
         set
         {
-            ImageNode.ImageNodeFlags &= ~ImageNodeFlags.AutoFit;
-            ImageNode.WrapMode       =  WrapMode.Stretch;
-            ImageNode.TexturePath    =  value;
-            ImageNode.IsVisible      =  !string.IsNullOrEmpty(value);
+            field = value;
+
+            if (value is { IsEmpty: false } slice)
+            {
+                ImageNode.Texture   = slice;
+                ImageNode.IsVisible = true;
+            }
+            else
+            {
+                ImageNode.Texture   = null;
+                ImageNode.IsVisible = false;
+            }
+
             UpdateContentLayout();
-        }
-    }
-
-    public Vector2 TextureCoordinates
-    {
-        get => ImageNode.TextureCoordinates;
-        set
-        {
-            ImageNode.ImageNodeFlags     &= ~ImageNodeFlags.AutoFit;
-            ImageNode.TextureCoordinates =  value;
-        }
-    }
-
-    public Vector2 TextureSize
-    {
-        get => ImageNode.TextureSize;
-        set
-        {
-            ImageNode.ImageNodeFlags &= ~ImageNodeFlags.AutoFit;
-            ImageNode.TextureSize    =  value;
         }
     }
 
@@ -275,7 +266,7 @@ public unsafe class ButtonNode : ButtonBase
                                    0.0f :
                                    1.0f;
 
-        uiStyle.ListItem.SelectedBackground.ApplyTo(selectedBackgroundNode);
+        selectedBackgroundNode.NineGrid = uiStyle.ListItem.SelectedBackground;
 
         var foregroundOffset  = GetForegroundOffset(GetContentPadding());
         var imageBaseAddColor = GetImageBaseAddColor();
@@ -288,14 +279,14 @@ public unsafe class ButtonNode : ButtonBase
                 break;
 
             case ButtonStyle.IconFrame:
-                uiStyle.GetButtonSpec(ButtonStyle.IconFrame).Background.ApplyTo(BackgroundNode);
+                BackgroundNode.NineGrid = uiStyle.GetButtonSpec(ButtonStyle.IconFrame).Background;
                 LoadThreePartTimelines(this, BackgroundNode, ImageNode, foregroundOffset, imageBaseAddColor);
                 break;
 
             case ButtonStyle.ListItem:
             {
                 var spec = uiStyle.GetButtonSpec(ButtonStyle.ListItem);
-                spec.Background.ApplyTo(BackgroundNode);
+                BackgroundNode.NineGrid = spec.Background;
                 ImageNode.AddColor      = imageBaseAddColor / 255.0f;
                 LabelNode.Role          = spec.TextRole;
                 LabelNode.AlignmentType = AlignmentType.Left;
@@ -307,7 +298,7 @@ public unsafe class ButtonNode : ButtonBase
             default:
             {
                 var spec = uiStyle.GetButtonSpec(buttonStyle);
-                spec.Background.ApplyTo(BackgroundNode);
+                BackgroundNode.NineGrid = spec.Background;
                 ImageNode.AddColor      = imageBaseAddColor / 255.0f;
                 LabelNode.Role          = spec.TextRole;
                 LabelNode.AlignmentType = AlignmentType.Center;

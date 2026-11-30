@@ -393,7 +393,7 @@ public unsafe class ToggleableHeaderNode : ButtonBase
     {
         var spec = style.CollapsingHeader;
 
-        spec.Background.ApplyTo(BackgroundNode);
+        BackgroundNode.NineGrid  = spec.Background;
         BackgroundNode.IsVisible = showBackground;
 
         LabelNode.Role = spec.LabelRole;

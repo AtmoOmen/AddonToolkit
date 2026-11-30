@@ -310,23 +310,17 @@ public unsafe class NumericInputNode : ComponentNode<AtkComponentNumericInput, A
     private void ApplyStyle(UIStyle style)
     {
         var spec = style.NumericInput;
-        spec.Background.ApplyTo(BackgroundNode);
-        spec.FocusBorder.ApplyTo(FocusBorderNode);
+        BackgroundNode.NineGrid  = spec.Background;
+        FocusBorderNode.NineGrid = spec.FocusBorder;
 
         if (CursorNode is CursorNode cursor)
-            spec.Cursor.ApplyTo(cursor.CursorImageNode);
+            cursor.CursorImageNode.Texture = spec.Cursor;
 
         if (AddButton is ButtonNode addBtn)
-        {
-            spec.AddButton.ApplyTo(addBtn.ImageNode);
-            addBtn.ImageNode.IsVisible = true;
-        }
+            addBtn.Texture = spec.AddButton;
 
         if (SubtractButton is ButtonNode subBtn)
-        {
-            spec.SubtractButton.ApplyTo(subBtn.ImageNode);
-            subBtn.ImageNode.IsVisible = true;
-        }
+            subBtn.Texture = spec.SubtractButton;
 
         ValueTextNode.Role = spec.ValueRole;
 

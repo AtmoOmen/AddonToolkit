@@ -181,10 +181,10 @@ public unsafe class TextInputNode : ComponentNode<AtkComponentTextInput, AtkUldC
     private void ApplyStyle(UIStyle style)
     {
         var spec = style.TextInput;
-        spec.Background.ApplyTo(BackgroundNode);
-        spec.FocusBorder.ApplyTo(FocusBorderNode);
-        spec.Cursor.ApplyTo(cursorNode.CursorImageNode);
-        spec.SelectionListBackground.ApplyTo(selectionListNode.BackgroundNode);
+        BackgroundNode.NineGrid                   = spec.Background;
+        FocusBorderNode.NineGrid                  = spec.FocusBorder;
+        cursorNode.CursorImageNode.Texture        = spec.Cursor;
+        selectionListNode.BackgroundNode.NineGrid = spec.SelectionListBackground;
 
         CurrentTextNode.Role     = spec.TextRole;
         PlaceholderTextNode.Role = spec.PlaceholderRole;

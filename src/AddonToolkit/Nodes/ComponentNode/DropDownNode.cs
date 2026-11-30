@@ -480,10 +480,10 @@ public unsafe class DropDownNode<T> : CustomComponentNode
     private void ApplyStyle(UIStyle style)
     {
         var spec = style.DropDown;
-        spec.Background.ApplyTo(BackgroundNode);
-        spec.Arrow.ApplyTo(CollapseArrowNode);
-        spec.PopupBackground.ApplyTo(PopupBackgroundNode);
-        LabelNode.Role = spec.LabelRole;
+        BackgroundNode.NineGrid      = spec.Background;
+        CollapseArrowNode.Texture    = spec.Arrow;
+        PopupBackgroundNode.NineGrid = spec.PopupBackground;
+        LabelNode.Role               = spec.LabelRole;
     }
 
     /// <inheritdoc />

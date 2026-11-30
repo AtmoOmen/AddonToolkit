@@ -2,7 +2,7 @@ using System.Numerics;
 using AddonToolkit.BaseTypes;
 using AddonToolkit.Enums;
 using AddonToolkit.Nodes;
-using AddonToolkit.Styles.Specs;
+using AddonToolkit.Classes;
 using AddonToolkit.Timelines;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 
@@ -27,9 +27,9 @@ public sealed class StandardWindowChrome : WindowChrome
                         NodeFlags.Visible    |
                         NodeFlags.Enabled    |
                         NodeFlags.Fill       |
-                        NodeFlags.EmitsEvents
+                        NodeFlags.EmitsEvents,
+            NineGrid = NORMAL_BACKGROUND_SPEC
         };
-        NORMAL_BACKGROUND_SPEC.ApplyTo(backgroundTexture);
         backgroundTexture.AddTimeline
         (
             new TimelineBuilder()
@@ -47,9 +47,9 @@ public sealed class StandardWindowChrome : WindowChrome
                         NodeFlags.AnchorLeft |
                         NodeFlags.Enabled    |
                         NodeFlags.Fill       |
-                        NodeFlags.EmitsEvents
+                        NodeFlags.EmitsEvents,
+            NineGrid = SELECTED_BORDER_SPEC
         };
-        SELECTED_BORDER_SPEC.ApplyTo(borderTexture);
         borderTexture.AddTimeline
         (
             new TimelineBuilder()

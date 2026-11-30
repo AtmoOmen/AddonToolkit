@@ -14,8 +14,10 @@ public unsafe class ButtonListNode<T> : CustomComponentNode
 
     public ButtonListNode()
     {
-        BackgroundNode = new NineGridNode();
-        ResolvedStyle.DropDown.PopupBackground.ApplyTo(BackgroundNode);
+        BackgroundNode = new NineGridNode
+        {
+            NineGrid = ResolvedStyle.DropDown.PopupBackground
+        };
         BackgroundNode.AttachNode(this);
 
         ScrollingListNode = new ScrollingNode
@@ -124,7 +126,7 @@ public unsafe class ButtonListNode<T> : CustomComponentNode
     protected override void OnStyleChanged(UIStyle style)
     {
         base.OnStyleChanged(style);
-        style.DropDown.PopupBackground.ApplyTo(BackgroundNode);
+        BackgroundNode.NineGrid = style.DropDown.PopupBackground;
     }
 
     protected override void Dispose(bool disposing, bool isNativeDestructor)

@@ -13,8 +13,10 @@ internal sealed unsafe class ScrollBarForegroundButtonNode : ComponentNode<AtkCo
     {
         SetInternalComponentType(ComponentType.Button);
 
-        ButtonTexture = new NineGridNode();
-        ResolvedStyle.ScrollBar.Thumb.ApplyTo(ButtonTexture);
+        ButtonTexture = new NineGridNode
+        {
+            NineGrid = ResolvedStyle.ScrollBar.Thumb
+        };
         ButtonTexture.AttachNode(this);
 
         Data->Nodes[0] = 0;
@@ -29,7 +31,7 @@ internal sealed unsafe class ScrollBarForegroundButtonNode : ComponentNode<AtkCo
     protected override void OnStyleChanged(UIStyle style)
     {
         base.OnStyleChanged(style);
-        style.ScrollBar.Thumb.ApplyTo(ButtonTexture);
+        ButtonTexture.NineGrid = style.ScrollBar.Thumb;
     }
 
     public bool IsHorizontalMode

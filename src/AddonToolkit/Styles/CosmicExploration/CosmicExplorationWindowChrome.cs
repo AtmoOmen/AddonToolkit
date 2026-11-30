@@ -2,7 +2,7 @@ using System.Numerics;
 using AddonToolkit.BaseTypes;
 using AddonToolkit.Enums;
 using AddonToolkit.Nodes;
-using AddonToolkit.Styles.Specs;
+using AddonToolkit.Classes;
 using AddonToolkit.Timelines;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 
@@ -27,17 +27,17 @@ public sealed class CosmicExplorationWindowChrome : WindowChrome
     {
         outerBaseNode = new NineGridNode
         {
-            Position = new Vector2(17.0f, 22.0f)
+            Position = new Vector2(17.0f, 22.0f),
+            NineGrid = OUTER_BASE_SPEC
         };
-        OUTER_BASE_SPEC.ApplyTo(outerBaseNode);
         outerBaseNode.AddTimeline(CreateStateTimeline());
         outerBaseNode.AttachNode(window);
 
         innerBaseNode = new NineGridNode
         {
-            Position = new Vector2(17.0f, 22.0f)
+            Position = new Vector2(17.0f, 22.0f),
+            NineGrid = INNER_BASE_SPEC
         };
-        INNER_BASE_SPEC.ApplyTo(innerBaseNode);
         innerBaseNode.AddTimeline(CreateStateTimeline());
         innerBaseNode.AttachNode(window);
 
@@ -56,9 +56,9 @@ public sealed class CosmicExplorationWindowChrome : WindowChrome
         gridPatternNode = new NineGridNode
         {
             Position = new Vector2(17.0f, 22.0f),
-            Alpha    = 51.0f / 255.0f
+            Alpha    = 51.0f / 255.0f,
+            NineGrid = HUD_LINE_GRID_SPEC
         };
-        HUD_LINE_GRID_SPEC.ApplyTo(gridPatternNode);
         gridPatternNode.AddTimeline(CreateAlphaStateTimeline(51, 70, 32));
         gridPatternNode.AttachNode(window);
 
@@ -120,16 +120,18 @@ public sealed class CosmicExplorationWindowChrome : WindowChrome
         headerAccentNode.AddTimeline(CreateStateTimeline());
         headerAccentNode.AttachNode(window);
 
-        overlayFrameNode = new NineGridNode();
-        OVERLAY_FRAME_SPEC.ApplyTo(overlayFrameNode);
+        overlayFrameNode = new NineGridNode
+        {
+            NineGrid = OVERLAY_FRAME_SPEC
+        };
         overlayFrameNode.AddTimeline(CreateStateTimeline());
         overlayFrameNode.AttachNode(window);
 
         overlayTopBarNode = new NineGridNode
         {
-            Position = new Vector2(45.0f, 5.0f)
+            Position = new Vector2(45.0f, 5.0f),
+            NineGrid = OVERLAY_TOP_BAR_SPEC
         };
-        OVERLAY_TOP_BAR_SPEC.ApplyTo(overlayTopBarNode);
         overlayTopBarNode.AttachNode(window);
     }
 

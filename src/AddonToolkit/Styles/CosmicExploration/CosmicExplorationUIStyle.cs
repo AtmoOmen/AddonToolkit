@@ -1,5 +1,6 @@
 using System.Numerics;
 using AddonToolkit.Enums;
+using AddonToolkit.Classes;
 using AddonToolkit.Styles.Specs;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 
@@ -192,7 +193,7 @@ public sealed class CosmicExplorationUIStyle : UIStyle
         NineGridSpec.Single(MISSION_TEXTURE, new Vector2(212.0f, 0.0f), new Vector2(12.0f, 16.0f), new Vector4(7.0f, 7.0f, 0.0f, 0.0f)),
         12.0f,
         new TextureSlice(MISSION_TEXTURE, new Vector2(224.0f, 0.0f), new Vector2(20.0f, 20.0f)),
-        new TextureSlice(MISSION_TEXTURE, new Vector2(224.0f, 0.0f), new Vector2(20.0f, 20.0f), FlipV: true)
+        new TextureSlice(MISSION_TEXTURE, new Vector2(224.0f, 0.0f), new Vector2(20.0f, 20.0f), flipV: true)
     );
 
     private static readonly SeparatorStyleSpec WKS_SEPARATOR_HEADER = SeparatorStyleSpec.FromNineGrid
