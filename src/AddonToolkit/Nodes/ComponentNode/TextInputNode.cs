@@ -229,6 +229,10 @@ public unsafe class TextInputNode : ComponentNode<AtkComponentTextInput, AtkUldC
 
     public override Vector2 MinimumSize => new(40.0f, 22.0f);
 
+    /// <inheritdoc />
+    protected override AtkResNode* OnGetFocusNode(AtkComponentBase* thisPtr) =>
+        BackgroundNode;
+
     public void ApplySearchPlaceholder()
     {
         PlaceholderStringID = 325;

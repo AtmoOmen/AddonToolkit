@@ -101,22 +101,12 @@ public abstract class UIStyle
 
     #region 常量
 
-    private const string WINDOW_BUTTON_TEXTURE   = "ui/uld/WindowA_Button.tex";
-    private const string WINDOW_LINE_TEXTURE     = "ui/uld/WindowA_Line.tex";
-    private const string DASHED_LINE_TEXTURE     = "ui/uld/Lines.tex";
-    private const string BUTTON_A_TEXTURE        = "ui/uld/ButtonA.tex";
-    private const string BUTTON_B_TEXTURE        = "ui/uld/ButtonB.tex";
-    private const string BG_PARTS_TEXTURE        = "ui/uld/BgParts.tex";
-    private const string CHECKBOX_A_TEXTURE      = "ui/uld/CheckBoxA.tex";
-    private const string RADIO_BUTTON_A_TEXTURE  = "ui/uld/RadioButtonA.tex";
-    private const string TAB_BUTTON_A_TEXTURE    = "ui/uld/TabButtonA.tex";
-    private const string DROP_DOWN_A_TEXTURE     = "ui/uld/DropDownA.tex";
-    private const string LIST_B_TEXTURE          = "ui/uld/ListB.tex";
-    private const string TEXT_INPUT_A_TEXTURE    = "ui/uld/TextInputA.tex";
-    private const string NUMERIC_STEPPER_TEXTURE = "ui/uld/NumericStepperB.tex";
-    private const string SCROLL_BAR_A_TEXTURE    = "ui/uld/ScrollBarA.tex";
-    private const string LIST_ITEM_A_TEXTURE     = "ui/uld/ListItemA.tex";
-    private const string LIST_ITEM_B_TEXTURE     = "ui/uld/ListItemB.tex";
+    private const string CONFIG_ULD           = "ui/uld/ConfigSystem.uld";
+    private const string CONFIG_CHARACTER_ULD = "ui/uld/ConfigCharacter.uld";
+    private const string BG_PARTS_TEXTURE     = "ui/uld/BgParts.tex";
+    private const string BUTTON_B_TEXTURE     = "ui/uld/ButtonB.tex";
+    private const string LIST_ITEM_B_TEXTURE  = "ui/uld/ListItemB.tex";
+    private const string DASHED_LINE_TEXTURE  = "ui/uld/Lines.tex";
 
     private static readonly TextStyleSpec STANDARD_TITLE_TEXT = new
     (
@@ -217,27 +207,17 @@ public abstract class UIStyle
     private static readonly CloseButtonStyleSpec STANDARD_CLOSE_BUTTON = new
     (
         new Vector2(28.0f, 28.0f),
-        new TextureSlice(WINDOW_BUTTON_TEXTURE, Vector2.Zero, new Vector2(28.0f, 28.0f)),
+        TextureSlice.FromUld(CONFIG_ULD, 3, 0),
         Vector2.Zero
     );
 
-    private static readonly TextureSlice STANDARD_CONFIG_BUTTON = new
-    (
-        WINDOW_BUTTON_TEXTURE,
-        new Vector2(44.0f, 0.0f),
-        new Vector2(16.0f, 16.0f)
-    );
+    private static readonly TextureSlice STANDARD_CONFIG_BUTTON = TextureSlice.FromUld(CONFIG_ULD, 3, 2);
 
-    private static readonly TextureSlice STANDARD_HELP_BUTTON = new
-    (
-        WINDOW_BUTTON_TEXTURE,
-        new Vector2(28.0f, 0.0f),
-        new Vector2(16.0f, 16.0f)
-    );
+    private static readonly TextureSlice STANDARD_HELP_BUTTON = TextureSlice.FromUld(CONFIG_ULD, 3, 1);
 
     private static readonly ButtonStyleSpec STANDARD_BUTTON_A = new
     (
-        NineGridSpec.Single(BUTTON_A_TEXTURE, Vector2.Zero, new Vector2(100.0f, 28.0f), new Vector4(0.0f, 0.0f, 16.0f, 16.0f)),
+        NineGridSpec.FromUld(CONFIG_ULD, 9, 0, new Vector4(0.0f, 0.0f, 16.0f, 16.0f)),
         new Vector2(100.0f, 28.0f),
         new Vector2(16.0f,  4.0f),
         new Vector2(16.0f,  3.0f),
@@ -255,7 +235,7 @@ public abstract class UIStyle
 
     private static readonly ButtonStyleSpec STANDARD_BUTTON_ICON_FRAME = new
     (
-        NineGridSpec.Single(BG_PARTS_TEXTURE, new Vector2(33.0f, 65.0f), new Vector2(32.0f, 32.0f), new Vector4(8.0f)),
+        NineGridSpec.FromUld(CONFIG_ULD, 19, 8, new Vector4(8.0f)),
         new Vector2(40.0f, 40.0f),
         new Vector2(8.0f,  8.0f),
         new Vector2(8.0f,  8.0f),
@@ -264,7 +244,7 @@ public abstract class UIStyle
 
     private static readonly ButtonStyleSpec STANDARD_BUTTON_LIST_ITEM = new
     (
-        NineGridSpec.Single(LIST_ITEM_A_TEXTURE, new Vector2(0.0f, 22.0f), new Vector2(64.0f, 22.0f), new Vector4(0.0f, 0.0f, 16.0f, 1.0f)),
+        NineGridSpec.FromUld(CONFIG_ULD, 10, 1, new Vector4(0.0f, 0.0f, 16.0f, 1.0f)),
         new Vector2(160.0f, 22.0f),
         new Vector2(10.0f,  1.0f),
         new Vector2(10.0f,  1.0f),
@@ -273,18 +253,18 @@ public abstract class UIStyle
 
     private static readonly CheckBoxStyleSpec STANDARD_CHECKBOX = new
     (
-        new TextureSlice(CHECKBOX_A_TEXTURE, Vector2.Zero, new Vector2(16.0f, 16.0f)),
-        new TextureSlice(CHECKBOX_A_TEXTURE, new Vector2(16.0f,               0.0f), new Vector2(16.0f, 16.0f)),
+        TextureSlice.FromUld(CONFIG_ULD, 16, 0),
+        TextureSlice.FromUld(CONFIG_ULD, 17, 0),
         16.0f,
         UITextRole.Body
     );
 
     private static readonly RadioButtonStyleSpec STANDARD_RADIO_BUTTON = new
     (
-        new TextureSlice(RADIO_BUTTON_A_TEXTURE, Vector2.Zero, new Vector2(16.0f,  16.0f), WrapMode.Tile),
-        new TextureSlice(RADIO_BUTTON_A_TEXTURE, new Vector2(16.0f,                0.0f),  new Vector2(16.0f, 16.0f), WrapMode.Tile),
-        NineGridSpec.Single(TAB_BUTTON_A_TEXTURE, Vector2.Zero, new Vector2(88.0f, 26.0f), new Vector4(0.0f,                            0.0f, 16.0f, 16.0f)),
-        NineGridSpec.Single(TAB_BUTTON_A_TEXTURE, new Vector2(0.0f,                26.0f), new Vector2(88.0f, 26.0f), new Vector4(0.0f, 0.0f, 16.0f, 16.0f)),
+        TextureSlice.FromUld(CONFIG_ULD, 13, 0, WrapMode.Tile),
+        TextureSlice.FromUld(CONFIG_ULD, 13, 1, WrapMode.Tile),
+        NineGridSpec.FromUld(CONFIG_CHARACTER_ULD, 9, 0, new Vector4(0.0f, 0.0f, 16.0f, 16.0f)),
+        NineGridSpec.FromUld(CONFIG_CHARACTER_ULD, 9, 1, new Vector4(0.0f, 0.0f, 16.0f, 16.0f)),
         new Vector2(88.0f, 26.0f),
         UITextRole.Body,
         UITextRole.Button
@@ -292,19 +272,19 @@ public abstract class UIStyle
 
     private static readonly DropDownStyleSpec STANDARD_DROP_DOWN = new
     (
-        NineGridSpec.Single(DROP_DOWN_A_TEXTURE, Vector2.Zero, new Vector2(44.0f, 23.0f), new Vector4(0.0f, 0.0f, 16.0f, 16.0f)),
-        new TextureSlice(DROP_DOWN_A_TEXTURE, new Vector2(44.0f,                  0.0f), new Vector2(12.0f, 12.0f)),
-        NineGridSpec.Single(LIST_B_TEXTURE, Vector2.Zero, new Vector2(32.0f,      32.0f), new Vector4(10.0f, 12.0f, 10.0f, 10.0f)),
+        NineGridSpec.FromUld(CONFIG_ULD, 11, 0, new Vector4(0.0f, 0.0f, 16.0f, 16.0f)),
+        TextureSlice.FromUld(CONFIG_ULD, 11, 1),
+        NineGridSpec.FromUld(CONFIG_ULD, 12, 0, new Vector4(10.0f, 12.0f, 10.0f, 10.0f)),
         23.0f,
         UITextRole.Button
     );
 
     private static readonly TextInputStyleSpec STANDARD_TEXT_INPUT = new
     (
-        NineGridSpec.Single(TEXT_INPUT_A_TEXTURE, new Vector2(24.0f, 0.0f), new Vector2(24.0f, 24.0f), new Vector4(10.0f)),
-        NineGridSpec.Single(TEXT_INPUT_A_TEXTURE, Vector2.Zero,             new Vector2(24.0f, 24.0f), new Vector4(10.0f)),
-        new TextureSlice(TEXT_INPUT_A_TEXTURE, new Vector2(68.0f, 0.0f), new Vector2(4.0f, 24.0f)),
-        NineGridSpec.Single(TEXT_INPUT_A_TEXTURE, new Vector2(48.0f, 0.0f), new Vector2(20.0f, 20.0f), new Vector4(8.0f, 8.0f, 9.0f, 9.0f), 4),
+        NineGridSpec.FromUld(CONFIG_ULD, 15, 1, new Vector4(10.0f)),
+        NineGridSpec.FromUld(CONFIG_ULD, 15, 0, new Vector4(10.0f)),
+        TextureSlice.FromUld(CONFIG_ULD, 15, 3),
+        NineGridSpec.FromUld(CONFIG_ULD, 15, 2, new Vector4(8.0f, 8.0f, 9.0f, 9.0f), 4),
         UITextRole.Input,
         UITextRole.Placeholder,
         67
@@ -312,25 +292,25 @@ public abstract class UIStyle
 
     private static readonly NumericInputStyleSpec STANDARD_NUMERIC_INPUT = new
     (
-        NineGridSpec.Single(NUMERIC_STEPPER_TEXTURE, new Vector2(56.0f, 0.0f), new Vector2(24.0f, 24.0f), new Vector4(10.0f)),
-        NineGridSpec.Single(TEXT_INPUT_A_TEXTURE,    Vector2.Zero,             new Vector2(24.0f, 24.0f), new Vector4(10.0f)),
-        new TextureSlice(TEXT_INPUT_A_TEXTURE,    new Vector2(68.0f,                              0.0f), new Vector2(4.0f,  24.0f)),
-        new TextureSlice(NUMERIC_STEPPER_TEXTURE, new Vector2(28.0f,                              0.0f), new Vector2(28.0f, 28.0f)),
-        new TextureSlice(NUMERIC_STEPPER_TEXTURE, Vector2.Zero,                                          new Vector2(28.0f, 28.0f)),
+        NineGridSpec.FromUld(CONFIG_ULD, 14, 2, new Vector4(10.0f)),
+        NineGridSpec.FromUld(CONFIG_ULD, 15, 0, new Vector4(10.0f)),
+        TextureSlice.FromUld(CONFIG_ULD, 15, 3),
+        TextureSlice.FromUld(CONFIG_ULD, 14, 1),
+        TextureSlice.FromUld(CONFIG_ULD, 14, 0),
         UITextRole.Input,
         67
     );
 
     private static readonly ScrollBarStyleSpec STANDARD_SCROLL_BAR = new
     (
-        NineGridSpec.Single(SCROLL_BAR_A_TEXTURE, Vector2.Zero, new Vector2(8.0f, 16.0f), new Vector4(4.0f, 4.0f, 0.0f, 0.0f)),
+        NineGridSpec.FromUld(CONFIG_ULD, 6, 0, new Vector4(4.0f, 4.0f, 0.0f, 0.0f)),
         8.0f
     );
 
     private static readonly ListItemStyleSpec STANDARD_LIST_ITEM = new
     (
-        NineGridSpec.Single(LIST_ITEM_A_TEXTURE, new Vector2(0.0f, 22.0f), new Vector2(64.0f, 22.0f), new Vector4(6.0f, 6.0f, 16.0f, 1.0f)),
-        NineGridSpec.Single(LIST_ITEM_A_TEXTURE, Vector2.Zero,             new Vector2(64.0f, 22.0f), new Vector4(6.0f, 6.0f, 16.0f, 1.0f)),
+        NineGridSpec.FromUld(CONFIG_ULD, 10, 1, new Vector4(6.0f, 6.0f, 16.0f, 1.0f)),
+        NineGridSpec.FromUld(CONFIG_ULD, 10, 0, new Vector4(6.0f, 6.0f, 16.0f, 1.0f)),
         22.0f,
         UITextRole.Body
     );
@@ -346,7 +326,7 @@ public abstract class UIStyle
 
     private static readonly SeparatorStyleSpec STANDARD_SEPARATOR_SOLID = SeparatorStyleSpec.FromNineGrid
     (
-        NineGridSpec.Single(WINDOW_LINE_TEXTURE, Vector2.Zero, new Vector2(32.0f, 4.0f), new Vector4(0.0f, 0.0f, 12.0f, 12.0f)),
+        NineGridSpec.FromUld(CONFIG_ULD, 5, 0, new Vector4(0.0f, 0.0f, 12.0f, 12.0f)),
         4.0f
     );
 
@@ -358,24 +338,24 @@ public abstract class UIStyle
 
     private static readonly SeparatorStyleSpec STANDARD_SEPARATOR_VERTICAL = SeparatorStyleSpec.FromNineGrid
     (
-        NineGridSpec.Single(WINDOW_LINE_TEXTURE, Vector2.Zero, new Vector2(32.0f, 4.0f), new Vector4(0.0f, 0.0f, 12.0f, 12.0f)),
+        NineGridSpec.FromUld(CONFIG_ULD, 5, 0, new Vector4(0.0f, 0.0f, 12.0f, 12.0f)),
         4.0f,
         true
     );
 
-    private static readonly NineGridSpec STANDARD_SURFACE_PANEL = NineGridSpec.Single
+    private static readonly NineGridSpec STANDARD_SURFACE_PANEL = NineGridSpec.FromUld
     (
-        BG_PARTS_TEXTURE,
-        new Vector2(1.0f,  1.0f),
-        new Vector2(32.0f, 32.0f),
+        CONFIG_ULD,
+        19,
+        0,
         new Vector4(8.0f)
     );
 
-    private static readonly NineGridSpec STANDARD_SURFACE_INSET = NineGridSpec.Single
+    private static readonly NineGridSpec STANDARD_SURFACE_INSET = NineGridSpec.FromUld
     (
-        BG_PARTS_TEXTURE,
-        new Vector2(33.0f, 1.0f),
-        new Vector2(36.0f, 36.0f),
+        CONFIG_ULD,
+        19,
+        1,
         new Vector4(9.0f)
     );
 
@@ -387,19 +367,19 @@ public abstract class UIStyle
         new Vector4(9.0f)
     );
 
-    private static readonly NineGridSpec STANDARD_SURFACE_HIGHLIGHT = NineGridSpec.Single
+    private static readonly NineGridSpec STANDARD_SURFACE_HIGHLIGHT = NineGridSpec.FromUld
     (
-        BG_PARTS_TEXTURE,
-        new Vector2(69.0f, 1.0f),
-        new Vector2(36.0f, 36.0f),
+        CONFIG_ULD,
+        19,
+        2,
         new Vector4(9.0f)
     );
 
-    private static readonly NineGridSpec STANDARD_SURFACE_HEADER_BAR = NineGridSpec.Single
+    private static readonly NineGridSpec STANDARD_SURFACE_HEADER_BAR = NineGridSpec.FromUld
     (
-        BG_PARTS_TEXTURE,
-        new Vector2(1.0f,  33.0f),
-        new Vector2(32.0f, 32.0f),
+        CONFIG_ULD,
+        19,
+        4,
         new Vector4(8.0f)
     );
 

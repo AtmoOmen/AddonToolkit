@@ -29,13 +29,11 @@ public sealed class BlueMageWindowChrome : WindowChrome
 
         watermark = new ImageNode
         {
-            TexturePath        = INDEX_BG_TEXTURE,
-            TextureCoordinates = Vector2.Zero,
-            TextureSize        = new Vector2(144.0f, 128.0f),
-            Size               = new Vector2(288.0f, 256.0f),
-            WrapMode           = WrapMode.Stretch,
-            Alpha              = 38.0f / 255.0f
+            Size     = new Vector2(288.0f, 256.0f),
+            WrapMode = WrapMode.Stretch,
+            Alpha    = 38.0f / 255.0f
         };
+        watermark.TryLoadUldPart(NOTEBOOK_ULD, NOTEBOOK_PART_LIST, 0);
         watermark.AddTimeline(CreateWatermarkTimeline());
         watermark.AttachNode(window);
     }
@@ -73,7 +71,8 @@ public sealed class BlueMageWindowChrome : WindowChrome
     #region 常量
 
     private const float  MIN_NINE_GRID_HEIGHT = 200.0f;
-    private const string INDEX_BG_TEXTURE     = "ui/uld/AozNoteBookIndexBg.tex";
+    private const string NOTEBOOK_ULD         = "ui/uld/AozNoteBook.uld";
+    private const uint   NOTEBOOK_PART_LIST   = 9;
 
     private static readonly NineGridSpec BACKGROUND_SPEC = NineGridSpec.FourTextureGrid
     (

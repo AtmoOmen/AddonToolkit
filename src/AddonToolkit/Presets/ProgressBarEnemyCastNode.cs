@@ -14,19 +14,17 @@ public sealed class ProgressBarEnemyCastNode : ResNode
     {
         BackgroundNode = new ImageNode
         {
-            TexturePath        = ENEMY_LIST_TEXTURE,
-            TextureCoordinates = new Vector2(0.0f,   120.0f),
-            TextureSize        = new Vector2(120.0f, 16.0f)
+            Size = new Vector2(120.0f, 16.0f)
         };
+        BackgroundNode.TryLoadUldPart(ENEMY_LIST_ULD, ENEMY_LIST_PART_LIST, 11);
         BackgroundNode.AttachNode(this);
 
         ProgressBarNode = new ImageNode
         {
-            TexturePath        = ENEMY_LIST_TEXTURE,
-            TextureCoordinates = new Vector2(0.0f,   104.0f),
-            TextureSize        = new Vector2(120.0f, 16.0f),
-            OriginX            = 4.0f
+            Size    = new Vector2(120.0f, 16.0f),
+            OriginX = 4.0f
         };
+        ProgressBarNode.TryLoadUldPart(ENEMY_LIST_ULD, ENEMY_LIST_PART_LIST, 10);
         ProgressBarNode.AttachNode(this);
 
         for (var index = 0; index < INTERRUPT_MAX_COUNT; index++)
@@ -142,7 +140,8 @@ public sealed class ProgressBarEnemyCastNode : ResNode
 
     #region 常量
 
-    private const string ENEMY_LIST_TEXTURE     = "ui/uld/EnemyList.tex";
+    private const string ENEMY_LIST_ULD         = "ui/uld/EnemyList.uld";
+    private const uint   ENEMY_LIST_PART_LIST   = 2;
     private const string INTERRUPT_TEXTURE      = "ui/uld/Interrupt.tex";
     private const int    INTERRUPT_FRAME_LENGTH = 30;
     private const int    INTERRUPT_FRAME_OFFSET = 15;

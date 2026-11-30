@@ -1,15 +1,17 @@
 using FFXIVClientStructs.FFXIV.Client.System.Memory;
 using FFXIVClientStructs.FFXIV.Component.GUI;
+using OmenTools.Extensions;
+using OmenTools.Info.Lumina.ULD;
 
 namespace AddonToolkit.Classes;
 
 /// <summary>
-///     Managed AtkUldPartsList. For storing and managing multiple AtkUldParts'
+///     管理原生部件列表，支持多部件存储、纹理加载与资源释放。
 /// </summary>
 public unsafe class PartsList : IDisposable
 {
     /// <summary>
-    ///     Internally exposed pointer to the contained PartsList.
+    ///     内部持有的原生部件列表指针。
     /// </summary>
     internal AtkUldPartsList* InternalPartsList;
 
@@ -17,7 +19,7 @@ public unsafe class PartsList : IDisposable
     private uint partCapacity;
 
     /// <summary>
-    ///     Constructs a new <see cref="PartsList" /> instance.
+    ///     构造一个空的部件列表。
     /// </summary>
     public PartsList()
     {
@@ -28,6 +30,9 @@ public unsafe class PartsList : IDisposable
         InternalPartsList->Id        = MANAGED_PARTS_LIST_ID;
     }
 
+    /// <summary>
+    ///     按索引获取原生部件指针，索引越界时返回空值。
+    /// </summary>
     public AtkUldPart* this
     [
         int index
@@ -44,6 +49,9 @@ public unsafe class PartsList : IDisposable
         }
     }
 
+    /// <summary>
+    ///     获取当前部件数量。
+    /// </summary>
     public uint Count => PartCount;
 
     private uint PartCount
@@ -127,6 +135,9 @@ public unsafe class PartsList : IDisposable
             InternalPartsList->Parts[index].ClearThemeBinding();
     }
 
+    /// <summary>
+    ///     清空全部部件并释放其纹理资源。
+    /// </summary>
     public void Clear()
     {
         if (isDisposed ||
@@ -154,9 +165,87 @@ public unsafe class PartsList : IDisposable
     }
 
     /// <summary>
-    ///     Add multiple parts to this PartsList.
+    ///     按界面布局文件中的部件列表整体重建部件，部件索引与布局内索引保持一致。
     /// </summary>
-    /// <param name="items">The parts to add.</param>
+    /// <param name="uldPath">界面布局文件路径。</param>
+    /// <param name="partListID">布局文件内声明的部件列表 ID。</param>
+    /// <param name="resolveTheme">是否解析当前界面主题。</param>
+    /// <returns>成功构建部件列表时为 true。</returns>
+    public bool TryLoadFromUld
+    (
+        string uldPath,
+        uint   partListID,
+        bool   resolveTheme = true
+    )
+    {
+        if (isDisposed ||
+            InternalPartsList == null)
+            return false;
+
+        if (!UldPartResolver.TryGetPartList(uldPath, partListID, out var parts) ||
+            parts.Length is 0)
+            return false;
+
+        Clear();
+        EnsureCapacity((uint)parts.Length);
+
+        for (var index = 0; index < parts.Length; index++)
+        {
+            ref var newPart = ref InternalPartsList->Parts[PartCount];
+
+            newPart.UldAsset     = IMemorySpace.GetUISpace()->MallocZeroed<AtkUldAsset>();
+            newPart.UldAsset->Id = (uint)index;
+            newPart.UldAsset->AtkTexture.Ctor();
+
+            newPart.ApplyUldPart(parts[index], resolveTheme);
+
+            PartCount++;
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    ///     按界面布局文件中的单个部件追加部件。
+    /// </summary>
+    /// <param name="uldPath">界面布局文件路径。</param>
+    /// <param name="partListID">布局文件内声明的部件列表 ID。</param>
+    /// <param name="partID">部件在部件列表中的索引。</param>
+    /// <param name="resolveTheme">是否解析当前界面主题。</param>
+    /// <returns>追加得到的原生部件指针，布局中不存在该部件时为空值。</returns>
+    public AtkUldPart* AddFromUld
+    (
+        string uldPath,
+        uint   partListID,
+        uint   partID,
+        bool   resolveTheme = true
+    )
+    {
+        if (isDisposed ||
+            InternalPartsList == null)
+            return null;
+
+        if (!UldPartResolver.TryGetPart(uldPath, partListID, partID, out var partInfo) ||
+            partInfo.TexturePath.Length is 0)
+            return null;
+
+        EnsureCapacity(PartCount + 1);
+
+        ref var newPart = ref InternalPartsList->Parts[PartCount];
+
+        newPart.UldAsset     = IMemorySpace.GetUISpace()->MallocZeroed<AtkUldAsset>();
+        newPart.UldAsset->Id = partID;
+        newPart.UldAsset->AtkTexture.Ctor();
+
+        newPart.ApplyUldPart(partInfo, resolveTheme);
+
+        return &InternalPartsList->Parts[PartCount++];
+    }
+
+    /// <summary>
+    ///     追加多个部件。
+    /// </summary>
+    /// <param name="items">需要追加的部件。</param>
     public void Add
     (
         params Part[] items
@@ -169,10 +258,10 @@ public unsafe class PartsList : IDisposable
     }
 
     /// <summary>
-    ///     Add a single part to this PartsList.
+    ///     追加单个部件。
     /// </summary>
-    /// <param name="item"></param>
-    /// <returns></returns>
+    /// <param name="item">需要追加的部件。</param>
+    /// <returns>追加得到的原生部件指针。</returns>
     public AtkUldPart* Add
     (
         Part item
@@ -183,6 +272,10 @@ public unsafe class PartsList : IDisposable
         return AddPart(item);
     }
 
+    /// <summary>
+    ///     获取指定索引处的原生部件，索引超出当前数量时自动补齐空部件。
+    /// </summary>
+    /// <param name="index">部件索引。</param>
     public AtkUldPart* GetOrCreate
     (
         int index = 0
@@ -248,7 +341,6 @@ public unsafe class PartsList : IDisposable
         Part item
     )
     {
-
         ref var newPart = ref InternalPartsList->Parts[PartCount];
 
         newPart.Width  = (ushort)item.Width;
@@ -259,7 +351,7 @@ public unsafe class PartsList : IDisposable
         newPart.UldAsset     = IMemorySpace.GetUISpace()->MallocZeroed<AtkUldAsset>();
         newPart.UldAsset->Id = item.ID;
         newPart.UldAsset->AtkTexture.Ctor();
-        newPart.LoadTexture(item.TexturePath);
+        newPart.LoadTexture(item.TexturePath, item.ResolveTheme);
 
         return &InternalPartsList->Parts[PartCount++];
     }

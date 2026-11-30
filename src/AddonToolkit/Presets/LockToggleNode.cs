@@ -1,5 +1,4 @@
 using System.Numerics;
-using AddonToolkit.Classes;
 using AddonToolkit.Nodes;
 using AddonToolkit.Timelines;
 
@@ -18,33 +17,9 @@ public sealed class LockToggleNode : CheckboxNode
 
         IconNode = new ImageNode
         {
-            Size        = DEFAULT_SIZE,
-            TexturePath = ACTION_BAR_TEXTURE
+            Size = DEFAULT_SIZE
         };
-        IconNode.AddPart
-        (
-            new Part
-            {
-                Size               = DEFAULT_SIZE,
-                TexturePath        = ACTION_BAR_TEXTURE,
-                TextureCoordinates = new Vector2(48.0f, 0.0f),
-                ID                 = 1
-            },
-            new Part
-            {
-                Size               = DEFAULT_SIZE,
-                TexturePath        = ACTION_BAR_TEXTURE,
-                TextureCoordinates = new Vector2(68.0f, 0.0f),
-                ID                 = 2
-            },
-            new Part
-            {
-                Size               = DEFAULT_SIZE,
-                TexturePath        = ACTION_BAR_TEXTURE,
-                TextureCoordinates = new Vector2(88.0f, 0.0f),
-                ID                 = 3
-            }
-        );
+        IconNode.TryLoadUldPartList(ACTION_BAR_ULD, LOCK_ICON_PART_LIST_ID);
         IconNode.AttachNode(this);
         IconNode.AddTimeline(CreateIconTimeline());
     }
@@ -137,7 +112,8 @@ public sealed class LockToggleNode : CheckboxNode
 
     #region 常量
 
-    private const string ACTION_BAR_TEXTURE = "ui/uld/ActionBar.tex";
+    private const string ACTION_BAR_ULD         = "ui/uld/ActionBar.uld";
+    private const uint   LOCK_ICON_PART_LIST_ID = 6;
 
     private static readonly Vector2 DEFAULT_SIZE = new(20.0f, 24.0f);
 

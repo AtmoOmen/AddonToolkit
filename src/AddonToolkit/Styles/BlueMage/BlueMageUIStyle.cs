@@ -33,8 +33,8 @@ public sealed class BlueMageUIStyle : UIStyle
 
     #region 常量
 
-    private const string NOTEBOOK_TEXTURE      = "ui/uld/AozNoteBook.tex";
-    private const string AREA_MAP_TEXTURE      = "ui/uld/AreaMap.tex";
+    private const string NOTEBOOK_ULD          = "ui/uld/AozNoteBook.uld";
+    private const uint   NOTEBOOK_PART_LIST    = 7;
     private const string WINDOW_BUTTON_TEXTURE = "ui/uld/WindowA_Button.tex";
 
     private static readonly WindowMetricsSpec METRICS = new
@@ -80,40 +80,40 @@ public sealed class BlueMageUIStyle : UIStyle
         new Vector2(40.0f, 40.0f),
         new TextureSlice(WINDOW_BUTTON_TEXTURE, Vector2.Zero, new Vector2(28.0f, 28.0f)),
         new Vector2(6.0f, 5.0f),
-        new TextureSlice(AREA_MAP_TEXTURE, new Vector2(200.0f, 0.0f), new Vector2(40.0f, 40.0f)),
+        TextureSlice.FromUld(NOTEBOOK_ULD, 10, 0),
         new Vector2(6.0f,  5.0f),
         new Vector2(28.0f, 28.0f)
     );
 
-    private static readonly NineGridSpec AOZ_SURFACE_CARD = NineGridSpec.Single
+    private static readonly NineGridSpec AOZ_SURFACE_CARD = NineGridSpec.FromUld
     (
-        NOTEBOOK_TEXTURE,
-        new Vector2(72.0f, 60.0f),
-        new Vector2(24.0f, 24.0f),
+        NOTEBOOK_ULD,
+        NOTEBOOK_PART_LIST,
+        0,
         new Vector4(9.0f)
     );
 
-    private static readonly NineGridSpec AOZ_SURFACE_INSET = NineGridSpec.Single
+    private static readonly NineGridSpec AOZ_SURFACE_INSET = NineGridSpec.FromUld
     (
-        NOTEBOOK_TEXTURE,
-        new Vector2(120.0f, 60.0f),
-        new Vector2(32.0f,  32.0f),
+        NOTEBOOK_ULD,
+        NOTEBOOK_PART_LIST,
+        1,
         new Vector4(14.0f)
     );
 
-    private static readonly NineGridSpec AOZ_SURFACE_HIGHLIGHT = NineGridSpec.Single
+    private static readonly NineGridSpec AOZ_SURFACE_HIGHLIGHT = NineGridSpec.FromUld
     (
-        NOTEBOOK_TEXTURE,
-        new Vector2(120.0f, 92.0f),
-        new Vector2(40.0f,  40.0f),
+        NOTEBOOK_ULD,
+        NOTEBOOK_PART_LIST,
+        6,
         new Vector4(18.0f)
     );
 
-    private static readonly NineGridSpec AOZ_SURFACE_HEADER_BAR = NineGridSpec.Single
+    private static readonly NineGridSpec AOZ_SURFACE_HEADER_BAR = NineGridSpec.FromUld
     (
-        NOTEBOOK_TEXTURE,
-        new Vector2(152.0f, 60.0f),
-        new Vector2(16.0f,  16.0f),
+        NOTEBOOK_ULD,
+        NOTEBOOK_PART_LIST,
+        8,
         new Vector4(6.0f)
     );
 

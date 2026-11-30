@@ -11,13 +11,11 @@ internal sealed class CursorNode : ResNode
     {
         CursorImageNode = new ImageNode
         {
-            NodeID             = 3,
-            TexturePath        = "ui/uld/TextInputA.tex",
-            Size               = new Vector2(4.0f,  24.0f),
-            TextureCoordinates = new Vector2(68.0f, 0.0f),
-            TextureSize        = new Vector2(4.0f,  24.0f),
-            WrapMode           = WrapMode.Tile
+            NodeID   = 3,
+            Size     = new Vector2(4.0f, 24.0f),
+            WrapMode = WrapMode.Tile
         };
+        CursorImageNode.TryLoadUldPart(TEXT_INPUT_ULD, TEXT_INPUT_PART_LIST, 3);
         CursorImageNode.AttachNode(this);
 
         CursorImageNode.AddTimeline
@@ -33,4 +31,11 @@ internal sealed class CursorNode : ResNode
     }
 
     public ImageNode CursorImageNode { get; }
+
+    #region 常量
+
+    private const string TEXT_INPUT_ULD       = "ui/uld/ConfigSystem.uld";
+    private const uint   TEXT_INPUT_PART_LIST = 15;
+
+    #endregion
 }

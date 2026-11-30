@@ -1,6 +1,5 @@
 using System.Numerics;
 using AddonToolkit.BaseTypes;
-using AddonToolkit.Classes;
 using AddonToolkit.Enums;
 using AddonToolkit.Timelines;
 using Dalamud.Game.Addon.Events;
@@ -85,7 +84,7 @@ public unsafe class IconNode : ComponentNode<AtkComponentIcon, AtkUldComponentDa
             NodeFlags = NodeFlags.Visible | NodeFlags.Enabled | NodeFlags.EmitsEvents,
             WrapMode  = WrapMode.Tile
         };
-        IconNodeTextureHelper.LoadIconAFrameTexture(glossyImageFrame);
+        glossyImageFrame.TryLoadUldPartList(ACTION_BAR_ULD, ICON_A_FRAME_PART_LIST_ID);
         glossyImageFrame.AttachNode(cooldownContainer);
 
         cooldownImage = new ImageNode
@@ -97,7 +96,7 @@ public unsafe class IconNode : ComponentNode<AtkComponentIcon, AtkUldComponentDa
             WrapMode  = WrapMode.Tile,
             PartID    = 80
         };
-        IconNodeTextureHelper.LoadIconARecastTexture(cooldownImage);
+        cooldownImage.TryLoadUldPartList(ACTION_BAR_ULD, ICON_A_RECAST_PART_LIST_ID);
         cooldownImage.AttachNode(cooldownContainer);
 
         alternateCooldownContainer = new ResNode
@@ -119,7 +118,7 @@ public unsafe class IconNode : ComponentNode<AtkComponentIcon, AtkUldComponentDa
             WrapMode  = WrapMode.Tile,
             PartID    = 80
         };
-        IconNodeTextureHelper.LoadIconARecast2Texture(alternateCooldownImage);
+        alternateCooldownImage.TryLoadUldPartList(ACTION_BAR_ULD, ICON_A_RECAST2_PART_LIST_ID);
         alternateCooldownImage.AttachNode(alternateCooldownContainer);
 
         antsContainer = new ResNode
@@ -138,7 +137,7 @@ public unsafe class IconNode : ComponentNode<AtkComponentIcon, AtkUldComponentDa
             WrapMode  = WrapMode.Tile,
             PartID    = 13
         };
-        IconNodeTextureHelper.LoadIconAFrameTexture(antsImageNode);
+        antsImageNode.TryLoadUldPartList(ACTION_BAR_ULD, ICON_A_FRAME_PART_LIST_ID);
         antsImageNode.AttachNode(antsContainer);
 
         hoveredBorderImageNode = new ImageNode
@@ -150,7 +149,7 @@ public unsafe class IconNode : ComponentNode<AtkComponentIcon, AtkUldComponentDa
             PartID    = 16,
             WrapMode  = WrapMode.Tile
         };
-        IconNodeTextureHelper.LoadIconAFrameTexture(hoveredBorderImageNode);
+        hoveredBorderImageNode.TryLoadUldPartList(ACTION_BAR_ULD, ICON_A_FRAME_PART_LIST_ID);
         hoveredBorderImageNode.AttachNode(extrasContainer);
 
         chargeCountImageNode = new ImageNode
@@ -162,22 +161,7 @@ public unsafe class IconNode : ComponentNode<AtkComponentIcon, AtkUldComponentDa
             WrapMode  = WrapMode.Tile
         };
 
-        for (var yIndex = 0; yIndex < 2; yIndex++)
-        {
-            for (var xIndex = 0; xIndex < 5; xIndex++)
-            {
-                chargeCountImageNode.AddPart
-                (
-                    new Part
-                    {
-                        TexturePath        = CHARGE_ICON_TEXTURE,
-                        TextureCoordinates = new Vector2(xIndex * 20.0f, yIndex * 20.0f),
-                        Size               = new Vector2(20.0f,          20.0f),
-                        ID                 = (uint)(xIndex + yIndex)
-                    }
-                );
-            }
-        }
+        chargeCountImageNode.TryLoadUldPartList(ACTION_BAR_ULD, ICON_A_CHARGE_ICON_PART_LIST_ID);
 
         chargeCountImageNode.AttachNode(extrasContainer);
 
@@ -233,7 +217,7 @@ public unsafe class IconNode : ComponentNode<AtkComponentIcon, AtkUldComponentDa
             WrapMode  = WrapMode.Tile,
             PartID    = 17
         };
-        IconNodeTextureHelper.LoadIconAFrameTexture(clickFlashImageNode);
+        clickFlashImageNode.TryLoadUldPartList(ACTION_BAR_ULD, ICON_A_FRAME_PART_LIST_ID);
         clickFlashImageNode.AttachNode(extrasContainer);
 
         indicator1Container = new ResNode
@@ -554,7 +538,7 @@ public unsafe class IconNode : ComponentNode<AtkComponentIcon, AtkUldComponentDa
             WrapMode  = WrapMode.Stretch,
             PartID    = partID
         };
-        IconNodeTextureHelper.LoadIconAFrameTexture(image);
+        image.TryLoadUldPartList(ACTION_BAR_ULD, ICON_A_FRAME_PART_LIST_ID);
         image.AddTimeline
         (
             new TimelineBuilder()
@@ -774,8 +758,12 @@ public unsafe class IconNode : ComponentNode<AtkComponentIcon, AtkUldComponentDa
 
     #region 常量
 
-    private const float  ICON_IMAGE_SIZE     = 40.0f;
-    private const string CHARGE_ICON_TEXTURE = "ui/uld/IconA_ChargeIcon.tex";
+    private const float  ICON_IMAGE_SIZE                 = 40.0f;
+    private const string ACTION_BAR_ULD                  = "ui/uld/ActionBar.uld";
+    private const uint   ICON_A_RECAST2_PART_LIST_ID     = 1;
+    private const uint   ICON_A_CHARGE_ICON_PART_LIST_ID = 2;
+    private const uint   ICON_A_FRAME_PART_LIST_ID       = 3;
+    private const uint   ICON_A_RECAST_PART_LIST_ID      = 4;
 
     #endregion
 }

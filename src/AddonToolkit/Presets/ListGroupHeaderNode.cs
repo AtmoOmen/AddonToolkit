@@ -12,14 +12,13 @@ public sealed class ListGroupHeaderNode : LayerLayoutNode
     public ListGroupHeaderNode()
     {
         Padding = new LayoutEdges(22.0f, 1.0f, 12.0f, 0.0f);
-        BackgroundNode = new NineGridNode
+        var backgroundNode = new NineGridNode
         {
-            TexturePath        = TEXTURE_PATH,
-            TextureCoordinates = Vector2.Zero,
-            TextureSize        = new Vector2(424.0f, HEADER_HEIGHT),
-            LeftOffset         = 25.0f,
-            RightOffset        = 20.0f
+            LeftOffset  = 25.0f,
+            RightOffset = 20.0f
         };
+        backgroundNode.TryLoadUldPart(JOURNAL_ULD, JOURNAL_SEPARATOR_PART_LIST, 0);
+        BackgroundNode = backgroundNode;
 
         Label = new TextNode
         {
@@ -58,9 +57,10 @@ public sealed class ListGroupHeaderNode : LayerLayoutNode
 
     #region 常量
 
-    private const string TEXTURE_PATH  = "ui/uld/Journal_Separator.tex";
-    private const float  HEADER_HEIGHT = 24.0f;
-    private const uint   HEADER_COLOR  = 7;
+    private const string JOURNAL_ULD                 = "ui/uld/Journal.uld";
+    private const uint   JOURNAL_SEPARATOR_PART_LIST = 18;
+    private const float  HEADER_HEIGHT               = 24.0f;
+    private const uint   HEADER_COLOR                = 7;
 
     #endregion
 }

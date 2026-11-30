@@ -61,8 +61,9 @@ public sealed class CosmicExplorationUIStyle : UIStyle
 
     #region 常量
 
-    private const string WINDOW_TEXTURE  = "ui/uld/WKSWindow.tex";
-    private const string MISSION_TEXTURE = "ui/uld/WKSMission.tex";
+    private const string WINDOW_ULD       = "ui/uld/wksachievement.uld";
+    private const uint   WINDOW_PART_LIST = 12;
+    private const string MISSION_TEXTURE  = "ui/uld/WKSMission.tex";
 
     private static readonly WindowMetricsSpec METRICS = new
     (
@@ -161,7 +162,7 @@ public sealed class CosmicExplorationUIStyle : UIStyle
 
     private static readonly ButtonStyleSpec WKS_BUTTON_A = new
     (
-        NineGridSpec.Single(WINDOW_TEXTURE, new Vector2(0.0f, 146.0f), new Vector2(100.0f, 28.0f), new Vector4(0.0f, 0.0f, 20.0f, 20.0f)),
+        NineGridSpec.FromUld(WINDOW_ULD, WINDOW_PART_LIST, 3, new Vector4(0.0f, 0.0f, 20.0f, 20.0f)),
         new Vector2(100.0f, 28.0f),
         new Vector2(16.0f,  4.0f),
         new Vector2(16.0f,  5.0f),
@@ -170,7 +171,7 @@ public sealed class CosmicExplorationUIStyle : UIStyle
 
     private static readonly ButtonStyleSpec WKS_BUTTON_B = new
     (
-        NineGridSpec.Single(WINDOW_TEXTURE, new Vector2(0.0f, 146.0f), new Vector2(100.0f, 28.0f), new Vector4(0.0f, 0.0f, 20.0f, 20.0f)),
+        NineGridSpec.FromUld(WINDOW_ULD, WINDOW_PART_LIST, 3, new Vector4(0.0f, 0.0f, 20.0f, 20.0f)),
         new Vector2(100.0f, 34.0f),
         new Vector2(16.0f,  5.0f),
         new Vector2(16.0f,  5.0f),
@@ -179,8 +180,8 @@ public sealed class CosmicExplorationUIStyle : UIStyle
 
     private static readonly DropDownStyleSpec WKS_DROP_DOWN = new
     (
-        NineGridSpec.Single(WINDOW_TEXTURE, new Vector2(204.0f,                  186.0f), new Vector2(44.0f, 24.0f), new Vector4(0.0f, 0.0f, 16.0f, 16.0f)),
-        new TextureSlice(WINDOW_TEXTURE, new Vector2(248.0f,                     186.0f), new Vector2(12.0f, 12.0f)),
+        NineGridSpec.FromUld(WINDOW_ULD, WINDOW_PART_LIST, 18, new Vector4(0.0f, 0.0f, 16.0f, 16.0f)),
+        TextureSlice.FromUld(WINDOW_ULD, WINDOW_PART_LIST, 19),
         NineGridSpec.Single("ui/uld/ListB.tex", Vector2.Zero, new Vector2(32.0f, 32.0f), new Vector4(10.0f, 12.0f, 10.0f, 10.0f)),
         24.0f,
         UITextRole.Button
@@ -196,31 +197,31 @@ public sealed class CosmicExplorationUIStyle : UIStyle
 
     private static readonly SeparatorStyleSpec WKS_SEPARATOR_HEADER = SeparatorStyleSpec.FromNineGrid
     (
-        NineGridSpec.Single(WINDOW_TEXTURE, new Vector2(0.0f, 130.0f), new Vector2(96.0f, 16.0f), new Vector4(0.0f, 0.0f, 45.0f, 45.0f)),
+        NineGridSpec.FromUld(WINDOW_ULD, WINDOW_PART_LIST, 2, new Vector4(0.0f, 0.0f, 45.0f, 45.0f)),
         16.0f
     );
 
-    private static readonly NineGridSpec WKS_SURFACE_INSET = NineGridSpec.Single
+    private static readonly NineGridSpec WKS_SURFACE_INSET = NineGridSpec.FromUld
     (
-        WINDOW_TEXTURE,
-        new Vector2(48.0f, 0.0f),
-        new Vector2(48.0f, 130.0f),
+        WINDOW_ULD,
+        WINDOW_PART_LIST,
+        1,
         new Vector4(16.0f)
     );
 
-    private static readonly NineGridSpec WKS_SURFACE_CARD = NineGridSpec.Single
+    private static readonly NineGridSpec WKS_SURFACE_CARD = NineGridSpec.FromUld
     (
-        WINDOW_TEXTURE,
-        Vector2.Zero,
-        new Vector2(48.0f, 130.0f),
+        WINDOW_ULD,
+        WINDOW_PART_LIST,
+        0,
         new Vector4(16.0f)
     );
 
-    private static readonly NineGridSpec WKS_SURFACE_HEADER_BAR = NineGridSpec.Single
+    private static readonly NineGridSpec WKS_SURFACE_HEADER_BAR = NineGridSpec.FromUld
     (
-        WINDOW_TEXTURE,
-        new Vector2(0.0f,  130.0f),
-        new Vector2(96.0f, 16.0f),
+        WINDOW_ULD,
+        WINDOW_PART_LIST,
+        2,
         new Vector4(0.0f, 0.0f, 45.0f, 45.0f)
     );
 

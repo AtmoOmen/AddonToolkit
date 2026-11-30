@@ -71,6 +71,8 @@ public sealed class IslandUIStyle : UIStyle
 
     #region 常量
 
+    private const string WINDOW_ULD            = "ui/uld/MJIBuilding.uld";
+    private const uint   WINDOW_PART_LIST      = 5;
     private const string WINDOW_TEXTURE        = "ui/uld/Mji_Window.tex";
     private const string TEXT_INPUT_TEXTURE    = "ui/uld/MJITextInputA.tex";
     private const string WINDOW_BUTTON_TEXTURE = "ui/uld/WindowA_Button.tex";
@@ -179,14 +181,14 @@ public sealed class IslandUIStyle : UIStyle
         new Vector2(40.0f, 40.0f),
         new TextureSlice(WINDOW_BUTTON_TEXTURE, Vector2.Zero, new Vector2(28.0f, 28.0f)),
         new Vector2(6.0f, 5.0f),
-        new TextureSlice(WINDOW_TEXTURE, new Vector2(300.0f, 106.0f), new Vector2(40.0f, 40.0f)),
+        TextureSlice.FromUld(WINDOW_ULD, WINDOW_PART_LIST, 2),
         new Vector2(8.0f,  7.0f),
         new Vector2(24.0f, 24.0f)
     );
 
     private static readonly ButtonStyleSpec ISLAND_BUTTON_A = new
     (
-        NineGridSpec.Single(WINDOW_TEXTURE, new Vector2(304.0f, 348.0f), new Vector2(100.0f, 28.0f), new Vector4(0.0f, 0.0f, 16.0f, 16.0f)),
+        NineGridSpec.FromUld(WINDOW_ULD, WINDOW_PART_LIST, 26, new Vector4(0.0f, 0.0f, 16.0f, 16.0f)),
         new Vector2(100.0f, 28.0f),
         new Vector2(16.0f,  4.0f),
         new Vector2(16.0f,  3.0f),
@@ -195,7 +197,7 @@ public sealed class IslandUIStyle : UIStyle
 
     private static readonly ButtonStyleSpec ISLAND_BUTTON_ICON_FRAME = new
     (
-        NineGridSpec.Single(WINDOW_TEXTURE, new Vector2(306.0f, 222.0f), new Vector2(44.0f, 44.0f), new Vector4(10.0f)),
+        NineGridSpec.FromUld(WINDOW_ULD, WINDOW_PART_LIST, 13, new Vector4(10.0f)),
         new Vector2(44.0f, 44.0f),
         new Vector2(8.0f,  8.0f),
         new Vector2(8.0f,  8.0f),
@@ -204,7 +206,7 @@ public sealed class IslandUIStyle : UIStyle
 
     private static readonly ButtonStyleSpec ISLAND_BUTTON_LIST_ITEM = new
     (
-        NineGridSpec.Single(WINDOW_TEXTURE, new Vector2(220.0f, 128.0f), new Vector2(64.0f, 22.0f), new Vector4(0.0f, 0.0f, 16.0f, 1.0f)),
+        NineGridSpec.FromUld(WINDOW_ULD, WINDOW_PART_LIST, 6, new Vector4(0.0f, 0.0f, 16.0f, 1.0f)),
         new Vector2(160.0f, 22.0f),
         new Vector2(10.0f,  1.0f),
         new Vector2(10.0f,  1.0f),
@@ -214,9 +216,9 @@ public sealed class IslandUIStyle : UIStyle
     private static readonly RadioButtonStyleSpec ISLAND_RADIO_BUTTON = new
     (
         new TextureSlice("ui/uld/RadioButtonA.tex", Vector2.Zero, new Vector2(16.0f, 16.0f), WrapMode.Tile),
-        new TextureSlice("ui/uld/RadioButtonA.tex", new Vector2(16.0f,               0.0f),  new Vector2(16.0f,  16.0f), WrapMode.Tile),
-        NineGridSpec.Single(WINDOW_TEXTURE, new Vector2(248.0f,                      170.0f), new Vector2(88.0f, 26.0f), new Vector4(0.0f, 0.0f, 16.0f, 16.0f)),
-        NineGridSpec.Single(WINDOW_TEXTURE, new Vector2(248.0f,                      196.0f), new Vector2(88.0f, 26.0f), new Vector4(0.0f, 0.0f, 16.0f, 16.0f)),
+        new TextureSlice("ui/uld/RadioButtonA.tex", new Vector2(16.0f,               0.0f),  new Vector2(16.0f, 16.0f), WrapMode.Tile),
+        NineGridSpec.FromUld(WINDOW_ULD, WINDOW_PART_LIST, 9,  new Vector4(0.0f, 0.0f, 16.0f, 16.0f)),
+        NineGridSpec.FromUld(WINDOW_ULD, WINDOW_PART_LIST, 10, new Vector4(0.0f, 0.0f, 16.0f, 16.0f)),
         new Vector2(88.0f, 26.0f),
         UITextRole.Body,
         UITextRole.Button
@@ -224,19 +226,19 @@ public sealed class IslandUIStyle : UIStyle
 
     private static readonly DropDownStyleSpec ISLAND_DROP_DOWN = new
     (
-        NineGridSpec.Single(WINDOW_TEXTURE, new Vector2(248.0f, 348.0f), new Vector2(44.0f, 24.0f), new Vector4(0.0f, 0.0f, 16.0f, 16.0f)),
-        new TextureSlice(WINDOW_TEXTURE, new Vector2(292.0f,    348.0f), new Vector2(12.0f, 12.0f)),
-        NineGridSpec.Single(WINDOW_TEXTURE, new Vector2(248.0f, 222.0f), new Vector2(58.0f, 58.0f), new Vector4(12.0f)),
+        NineGridSpec.FromUld(WINDOW_ULD, WINDOW_PART_LIST, 24, new Vector4(0.0f, 0.0f, 16.0f, 16.0f)),
+        TextureSlice.FromUld(WINDOW_ULD, WINDOW_PART_LIST, 25),
+        NineGridSpec.FromUld(WINDOW_ULD, WINDOW_PART_LIST, 11, new Vector4(12.0f)),
         24.0f,
         UITextRole.Button
     );
 
     private static readonly TextInputStyleSpec ISLAND_TEXT_INPUT = new
     (
-        NineGridSpec.Single(WINDOW_TEXTURE,     new Vector2(400.0f, 320.0f), new Vector2(24.0f, 24.0f), new Vector4(10.0f)),
-        NineGridSpec.Single(TEXT_INPUT_TEXTURE, Vector2.Zero,                new Vector2(24.0f, 24.0f), new Vector4(10.0f)),
-        new TextureSlice(TEXT_INPUT_TEXTURE, new Vector2(68.0f,                                 0.0f), new Vector2(4.0f,    24.0f)),
-        NineGridSpec.Single(WINDOW_TEXTURE, new Vector2(248.0f,                                 222.0f), new Vector2(58.0f, 58.0f), new Vector4(12.0f)),
+        NineGridSpec.FromUld(WINDOW_ULD, WINDOW_PART_LIST, 23, new Vector4(10.0f)),
+        NineGridSpec.Single(TEXT_INPUT_TEXTURE, Vector2.Zero, new Vector2(24.0f, 24.0f), new Vector4(10.0f)),
+        new TextureSlice(TEXT_INPUT_TEXTURE, new Vector2(68.0f,                  0.0f), new Vector2(4.0f, 24.0f)),
+        NineGridSpec.FromUld(WINDOW_ULD, WINDOW_PART_LIST, 11, new Vector4(12.0f)),
         UITextRole.Input,
         UITextRole.Placeholder,
         67
@@ -244,32 +246,32 @@ public sealed class IslandUIStyle : UIStyle
 
     private static readonly NumericInputStyleSpec ISLAND_NUMERIC_INPUT = new
     (
-        NineGridSpec.Single(WINDOW_TEXTURE,     new Vector2(400.0f, 320.0f), new Vector2(24.0f, 24.0f), new Vector4(10.0f)),
-        NineGridSpec.Single(TEXT_INPUT_TEXTURE, Vector2.Zero,                new Vector2(24.0f, 24.0f), new Vector4(10.0f)),
-        new TextureSlice(TEXT_INPUT_TEXTURE, new Vector2(68.0f,                                 0.0f),   new Vector2(4.0f,  24.0f)),
-        new TextureSlice(WINDOW_TEXTURE,     new Vector2(344.0f,                                320.0f), new Vector2(28.0f, 28.0f)),
-        new TextureSlice(WINDOW_TEXTURE,     new Vector2(372.0f,                                320.0f), new Vector2(28.0f, 28.0f)),
+        NineGridSpec.FromUld(WINDOW_ULD, WINDOW_PART_LIST, 23, new Vector4(10.0f)),
+        NineGridSpec.Single(TEXT_INPUT_TEXTURE, Vector2.Zero, new Vector2(24.0f, 24.0f), new Vector4(10.0f)),
+        new TextureSlice(TEXT_INPUT_TEXTURE, new Vector2(68.0f,                  0.0f), new Vector2(4.0f, 24.0f)),
+        TextureSlice.FromUld(WINDOW_ULD, WINDOW_PART_LIST, 21),
+        TextureSlice.FromUld(WINDOW_ULD, WINDOW_PART_LIST, 22),
         UITextRole.Input,
         67
     );
 
     private static readonly ScrollBarStyleSpec ISLAND_SCROLL_BAR = new
     (
-        NineGridSpec.Single(WINDOW_TEXTURE, new Vector2(324.0f, 146.0f), new Vector2(8.0f, 16.0f), new Vector4(4.0f, 4.0f, 0.0f, 0.0f)),
+        NineGridSpec.FromUld(WINDOW_ULD, WINDOW_PART_LIST, 12, new Vector4(4.0f, 4.0f, 0.0f, 0.0f)),
         8.0f
     );
 
     private static readonly ListItemStyleSpec ISLAND_LIST_ITEM = new
     (
-        NineGridSpec.Single(WINDOW_TEXTURE, new Vector2(220.0f, 128.0f), new Vector2(64.0f, 22.0f), new Vector4(6.0f, 6.0f, 16.0f, 1.0f)),
-        NineGridSpec.Single(WINDOW_TEXTURE, new Vector2(220.0f, 106.0f), new Vector2(64.0f, 22.0f), new Vector4(6.0f, 6.0f, 16.0f, 1.0f)),
+        NineGridSpec.FromUld(WINDOW_ULD, WINDOW_PART_LIST, 6, new Vector4(6.0f, 6.0f, 16.0f, 1.0f)),
+        NineGridSpec.FromUld(WINDOW_ULD, WINDOW_PART_LIST, 5, new Vector4(6.0f, 6.0f, 16.0f, 1.0f)),
         22.0f,
         UITextRole.Body
     );
 
     private static readonly SeparatorStyleSpec ISLAND_SEPARATOR_HEADER = SeparatorStyleSpec.FromNineGrid
     (
-        NineGridSpec.Single(WINDOW_TEXTURE, new Vector2(220.0f, 150.0f), new Vector2(64.0f, 12.0f), new Vector4(0.0f, 0.0f, 30.0f, 30.0f)),
+        NineGridSpec.FromUld(WINDOW_ULD, WINDOW_PART_LIST, 3, new Vector4(0.0f, 0.0f, 30.0f, 30.0f)),
         12.0f
     );
 
@@ -279,11 +281,11 @@ public sealed class IslandUIStyle : UIStyle
         6.0f
     );
 
-    private static readonly NineGridSpec ISLAND_SURFACE_PANEL = NineGridSpec.Single
+    private static readonly NineGridSpec ISLAND_SURFACE_PANEL = NineGridSpec.FromUld
     (
-        WINDOW_TEXTURE,
-        new Vector2(248.0f, 280.0f),
-        new Vector2(44.0f,  44.0f),
+        WINDOW_ULD,
+        WINDOW_PART_LIST,
+        15,
         new Vector4(10.0f)
     );
 
@@ -295,27 +297,27 @@ public sealed class IslandUIStyle : UIStyle
         new Vector4(8.0f)
     );
 
-    private static readonly NineGridSpec ISLAND_SURFACE_CARD = NineGridSpec.Single
+    private static readonly NineGridSpec ISLAND_SURFACE_CARD = NineGridSpec.FromUld
     (
-        WINDOW_TEXTURE,
-        new Vector2(306.0f, 222.0f),
-        new Vector2(44.0f,  44.0f),
+        WINDOW_ULD,
+        WINDOW_PART_LIST,
+        13,
         new Vector4(10.0f)
     );
 
-    private static readonly NineGridSpec ISLAND_SURFACE_HIGHLIGHT = NineGridSpec.Single
+    private static readonly NineGridSpec ISLAND_SURFACE_HIGHLIGHT = NineGridSpec.FromUld
     (
-        WINDOW_TEXTURE,
-        new Vector2(336.0f, 150.0f),
-        new Vector2(72.0f,  72.0f),
+        WINDOW_ULD,
+        WINDOW_PART_LIST,
+        35,
         new Vector4(20.0f)
     );
 
-    private static readonly NineGridSpec ISLAND_SURFACE_HEADER_BAR = NineGridSpec.Single
+    private static readonly NineGridSpec ISLAND_SURFACE_HEADER_BAR = NineGridSpec.FromUld
     (
-        WINDOW_TEXTURE,
-        new Vector2(0.0f,   376.0f),
-        new Vector2(424.0f, 24.0f),
+        WINDOW_ULD,
+        WINDOW_PART_LIST,
+        36,
         new Vector4(0.0f, 0.0f, 24.0f, 24.0f)
     );
 

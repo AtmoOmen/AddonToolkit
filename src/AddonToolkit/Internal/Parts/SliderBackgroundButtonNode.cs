@@ -14,12 +14,10 @@ internal sealed unsafe class SliderBackgroundButtonNode : ComponentNode<AtkCompo
 
         BackgroundTexture = new NineGridNode
         {
-            TexturePath        = "ui/uld/SliderGaugeHorizontalA.tex",
-            TextureCoordinates = new Vector2(16.0f, 0.0f),
-            TextureSize        = new Vector2(40.0f, 8.0f),
-            LeftOffset         = 8.0f,
-            RightOffset        = 8.0f
+            LeftOffset  = 8.0f,
+            RightOffset = 8.0f
         };
+        BackgroundTexture.TryLoadUldPart(SLIDER_ULD, SLIDER_PART_LIST, 1);
         BackgroundTexture.AttachNode(this);
 
         Component->ButtonBGNode = BackgroundTexture;
@@ -81,4 +79,11 @@ internal sealed unsafe class SliderBackgroundButtonNode : ComponentNode<AtkCompo
                 .Build()
         );
     }
+
+    #region 常量
+
+    private const string SLIDER_ULD       = "ui/uld/ConfigSystem.uld";
+    private const uint   SLIDER_PART_LIST = 18;
+
+    #endregion
 }

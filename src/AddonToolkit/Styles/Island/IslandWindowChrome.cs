@@ -41,36 +41,30 @@ public sealed class IslandWindowChrome : WindowChrome
 
         watermark = new ImageNode
         {
-            TexturePath        = WINDOW_TEXTURE,
-            TextureCoordinates = new Vector2(0.0f,   168.0f),
-            TextureSize        = new Vector2(248.0f, 208.0f),
-            Size               = new Vector2(248.0f, 208.0f)
+            Size = new Vector2(248.0f, 208.0f)
         };
+        watermark.TryLoadUldPart(WINDOW_ULD, WINDOW_PART_LIST, 8);
         watermark.AddTimeline(CreateStateTimeline());
         watermark.AttachNode(window);
 
         topDecoration = new ImageNode
         {
-            TexturePath        = WINDOW_TEXTURE,
-            TextureCoordinates = new Vector2(0.0f,   106.0f),
-            TextureSize        = new Vector2(220.0f, 62.0f),
-            Size               = new Vector2(220.0f, 62.0f),
-            Position           = new Vector2(8.0f,   0.0f),
-            Origin             = new Vector2(0.0f,   31.0f),
-            RotationDegrees    = 90.0f
+            Size            = new Vector2(220.0f, 62.0f),
+            Position        = new Vector2(8.0f,   0.0f),
+            Origin          = new Vector2(0.0f,   31.0f),
+            RotationDegrees = 90.0f
         };
+        topDecoration.TryLoadUldPart(WINDOW_ULD, WINDOW_PART_LIST, 1);
         topDecoration.AddTimeline(CreateStateTimeline());
         topDecoration.AttachNode(window);
 
         bottomDecoration = new ImageNode
         {
-            TexturePath        = WINDOW_TEXTURE,
-            TextureCoordinates = new Vector2(0.0f,   106.0f),
-            TextureSize        = new Vector2(220.0f, 62.0f),
-            Size               = new Vector2(220.0f, 62.0f),
-            Origin             = new Vector2(0.0f,   31.0f),
-            RotationDegrees    = 90.0f
+            Size            = new Vector2(220.0f, 62.0f),
+            Origin          = new Vector2(0.0f,   31.0f),
+            RotationDegrees = 90.0f
         };
+        bottomDecoration.TryLoadUldPart(WINDOW_ULD, WINDOW_PART_LIST, 1);
         bottomDecoration.AddTimeline(CreateStateTimeline());
         bottomDecoration.AttachNode(window);
     }
@@ -99,7 +93,8 @@ public sealed class IslandWindowChrome : WindowChrome
     #region 常量
 
     private const float  MIN_NINE_GRID_HEIGHT = 256.0f;
-    private const string WINDOW_TEXTURE       = "ui/uld/Mji_Window.tex";
+    private const string WINDOW_ULD           = "ui/uld/MJIBuilding.uld";
+    private const uint   WINDOW_PART_LIST     = 5;
 
     private static readonly NineGridSpec BACKGROUND_SPEC = NineGridSpec.MultiPart
     (

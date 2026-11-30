@@ -187,6 +187,59 @@ public abstract unsafe class PartsNodeBase<T>
             part->LoadIcon(iconID);
     }
 
+    /// <summary>
+    ///     按界面布局文件中的部件列表 ID 与部件索引，将纹理加载到当前部件。
+    /// </summary>
+    /// <param name="uldPath">界面布局文件路径。</param>
+    /// <param name="partListID">布局文件内声明的部件列表 ID。</param>
+    /// <param name="partID">部件在部件列表中的索引。</param>
+    /// <param name="resolveTheme">是否解析当前界面主题。</param>
+    /// <returns>成功加载时为 true。</returns>
+    public bool TryLoadUldPart
+    (
+        string uldPath,
+        uint   partListID,
+        uint   partID,
+        bool   resolveTheme = true
+    )
+    {
+        var part = EnsureCurrentPart();
+        return part is not null &&
+               part->TryLoadFromUld(uldPath, partListID, partID, resolveTheme);
+    }
+
+    /// <summary>
+    ///     按界面布局文件中的部件列表整体重建当前节点的部件。
+    /// </summary>
+    /// <param name="uldPath">界面布局文件路径。</param>
+    /// <param name="partListID">布局文件内声明的部件列表 ID。</param>
+    /// <param name="resolveTheme">是否解析当前界面主题。</param>
+    /// <returns>成功构建部件列表时为 true。</returns>
+    public bool TryLoadUldPartList
+    (
+        string uldPath,
+        uint   partListID,
+        bool   resolveTheme = true
+    ) =>
+        PartsList.TryLoadFromUld(uldPath, partListID, resolveTheme);
+
+    /// <summary>
+    ///     按界面布局文件中的单个部件追加部件。
+    /// </summary>
+    /// <param name="uldPath">界面布局文件路径。</param>
+    /// <param name="partListID">布局文件内声明的部件列表 ID。</param>
+    /// <param name="partID">部件在部件列表中的索引。</param>
+    /// <param name="resolveTheme">是否解析当前界面主题。</param>
+    /// <returns>追加得到的原生部件指针，布局中不存在该部件时为空值。</returns>
+    public AtkUldPart* AddUldPart
+    (
+        string uldPath,
+        uint   partListID,
+        uint   partID,
+        bool   resolveTheme = true
+    ) =>
+        PartsList.AddFromUld(uldPath, partListID, partID, resolveTheme);
+
     public AtkUldPart* AddPart
     (
         Part part

@@ -1,7 +1,6 @@
 using System.Numerics;
 using AddonToolkit.Classes;
 using AddonToolkit.Interfaces;
-using AddonToolkit.Internal.Nodes;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using Lumina.Data.Parsing.Uld;
 using Lumina.Text.ReadOnly;
@@ -432,11 +431,11 @@ public unsafe class TreeListNode<T, TU> : ResNode, ILayoutUpdatable where TU : L
                 headerCollapsePaths[headerIndex] = row.Path;
                 headerIndex++;
 
-                headerNode.Height      = HEADER_HEIGHT;
-                headerNode.String      = row.Header;
-                headerNode.IsVisible   = true;
-                headerNode.IsCollapsed = collapsedEntries.Contains(row.Path);
-                headerNode.Y           = position;
+                headerNode.Height    = HEADER_HEIGHT;
+                headerNode.String    = row.Header;
+                headerNode.IsVisible = true;
+                headerNode.SetCollapsedSilently(collapsedEntries.Contains(row.Path));
+                headerNode.Y = position;
             }
             else
             {

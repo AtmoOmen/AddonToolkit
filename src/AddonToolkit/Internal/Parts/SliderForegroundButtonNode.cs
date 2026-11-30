@@ -15,12 +15,10 @@ internal sealed class SliderForegroundButtonNode : ComponentNode<AtkComponentBut
 
         HandleNode = new ImageNode
         {
-            TexturePath        = "ui/uld/SliderGaugeHorizontalA.tex",
-            TextureCoordinates = new Vector2(1.0f,  1.0f),
-            TextureSize        = new Vector2(14.0f, 15.0f),
-            Size               = new Vector2(14.0f, 15.0f),
-            WrapMode           = WrapMode.Stretch
+            Size     = new Vector2(14.0f, 15.0f),
+            WrapMode = WrapMode.Stretch
         };
+        HandleNode.TryLoadUldPart(SLIDER_ULD, SLIDER_PART_LIST, 0);
         HandleNode.AttachNode(this);
 
         BuildTimelines();
@@ -75,4 +73,11 @@ internal sealed class SliderForegroundButtonNode : ComponentNode<AtkComponentBut
                 .Build()
         );
     }
+
+    #region 常量
+
+    private const string SLIDER_ULD       = "ui/uld/ConfigSystem.uld";
+    private const uint   SLIDER_PART_LIST = 18;
+
+    #endregion
 }

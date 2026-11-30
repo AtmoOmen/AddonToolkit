@@ -11,18 +11,16 @@ internal sealed class TextInputSelectionListNode : ResNode
     {
         BackgroundNode = new NineGridNode
         {
-            NodeID             = 15,
-            Size               = new Vector2(186.0f, 208.0f),
-            TexturePath        = "ui/uld/TextInputA.tex",
-            TextureCoordinates = new Vector2(48.0f, 0.0f),
-            TextureSize        = new Vector2(20.0f, 20.0f),
-            TopOffset          = 8.0f,
-            BottomOffset       = 8.0f,
-            LeftOffset         = 9.0f,
-            RightOffset        = 9.0f,
-            PartsRenderType    = 4,
-            NodeFlags          = NodeFlags.Visible | NodeFlags.Enabled | NodeFlags.Fill | NodeFlags.EmitsEvents
+            NodeID          = 15,
+            Size            = new Vector2(186.0f, 208.0f),
+            TopOffset       = 8.0f,
+            BottomOffset    = 8.0f,
+            LeftOffset      = 9.0f,
+            RightOffset     = 9.0f,
+            PartsRenderType = 4,
+            NodeFlags       = NodeFlags.Visible | NodeFlags.Enabled | NodeFlags.Fill | NodeFlags.EmitsEvents
         };
+        BackgroundNode.TryLoadUldPart(TEXT_INPUT_ULD, TEXT_INPUT_PART_LIST, 2);
         BackgroundNode.AttachNode(this);
 
         LabelNode = new TextNode
@@ -54,4 +52,11 @@ internal sealed class TextInputSelectionListNode : ResNode
     public TextInputButtonNode[] Buttons { get; } = new TextInputButtonNode[9];
 
     public TextNode LabelNode { get; }
+
+    #region 常量
+
+    private const string TEXT_INPUT_ULD       = "ui/uld/ConfigSystem.uld";
+    private const uint   TEXT_INPUT_PART_LIST = 15;
+
+    #endregion
 }

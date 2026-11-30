@@ -19,26 +19,18 @@ public sealed class DyeSwatchNode : LayerLayoutNode
     {
         this.isCircle = isCircle;
 
-        var fillCoordinates = isCircle ?
-                                  Vector2.Zero :
-                                  new Vector2(0.0f, 48.0f);
-        var partSize = isCircle ?
-                           new Vector2(48.0f, 48.0f) :
-                           new Vector2(40.0f, 40.0f);
-        var frameCoordinates = isCircle ?
-                                   new Vector2(48.0f, 0.0f) :
-                                   new Vector2(40.0f, 48.0f);
-        var selectedCoordinates = isCircle ?
-                                      new Vector2(96.0f, 0.0f) :
-                                      new Vector2(80.0f, 48.0f);
-
         fillNode = new ImageNode
         {
-            TexturePath        = TEXTURE_PATH,
-            TextureCoordinates = fillCoordinates,
-            TextureSize        = partSize,
-            WrapMode           = WrapMode.Stretch
+            WrapMode = WrapMode.Stretch
         };
+        fillNode.TryLoadUldPart
+        (
+            TEXTURE_ULD,
+            COLOR_PART_LIST,
+            isCircle ?
+                0u :
+                3u
+        );
 
         metallicNode = new ImageNode
         {
@@ -52,20 +44,31 @@ public sealed class DyeSwatchNode : LayerLayoutNode
 
         frameNode = new ImageNode
         {
-            TexturePath        = TEXTURE_PATH,
-            TextureCoordinates = frameCoordinates,
-            TextureSize        = partSize,
-            WrapMode           = WrapMode.Stretch
+            WrapMode = WrapMode.Stretch
         };
+        frameNode.TryLoadUldPart
+        (
+            TEXTURE_ULD,
+            COLOR_PART_LIST,
+            isCircle ?
+                1u :
+                4u
+        );
 
         selectedNode = new ImageNode
         {
-            TexturePath        = TEXTURE_PATH,
-            TextureCoordinates = selectedCoordinates,
-            TextureSize        = partSize,
-            WrapMode           = WrapMode.Stretch,
-            IsVisible          = false
+            WrapMode  = WrapMode.Stretch,
+            IsVisible = false
         };
+
+        if (isCircle)
+            selectedNode.TryLoadUldPart(TEXTURE_ULD, COLOR_PART_LIST, 2);
+        else
+        {
+            selectedNode.TexturePath        = TEXTURE_PATH;
+            selectedNode.TextureCoordinates = new Vector2(80.0f, 48.0f);
+            selectedNode.TextureSize        = new Vector2(40.0f, 40.0f);
+        }
 
         AddNodes([fillNode, metallicNode, frameNode, selectedNode]);
     }
@@ -97,19 +100,20 @@ public sealed class DyeSwatchNode : LayerLayoutNode
 
             if (value)
             {
+                fillNode.TexturePath        = TEXTURE_PATH;
                 fillNode.TextureCoordinates = new Vector2(0.0f,  88.0f);
                 fillNode.TextureSize        = new Vector2(48.0f, 48.0f);
                 fillNode.Color              = Vector4.One;
             }
             else
-            {
-                fillNode.TextureCoordinates = isCircle ?
-                                                  Vector2.Zero :
-                                                  new Vector2(0.0f, 48.0f);
-                fillNode.TextureSize = isCircle ?
-                                           new Vector2(48.0f, 48.0f) :
-                                           new Vector2(40.0f, 40.0f);
-            }
+                fillNode.TryLoadUldPart
+                (
+                    TEXTURE_ULD,
+                    COLOR_PART_LIST,
+                    isCircle ?
+                        0u :
+                        3u
+                );
         }
     }
 
@@ -131,8 +135,10 @@ public sealed class DyeSwatchNode : LayerLayoutNode
 
     #region 常量
 
-    private const string TEXTURE_PATH   = "ui/uld/ListColorChooser.tex";
-    private const float  METALLIC_ALPHA = 0.72f;
+    private const string TEXTURE_PATH    = "ui/uld/ListColorChooser.tex";
+    private const string TEXTURE_ULD     = "ui/uld/ListColorChooser.uld";
+    private const uint   COLOR_PART_LIST = 8;
+    private const float  METALLIC_ALPHA  = 0.72f;
 
     #endregion
 }

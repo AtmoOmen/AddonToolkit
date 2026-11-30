@@ -64,25 +64,21 @@ public sealed class CosmicExplorationWindowChrome : WindowChrome
 
         bottomLeftGlowNode = new ImageNode
         {
-            TexturePath        = WINDOW_TEXTURE,
-            TextureCoordinates = new Vector2(96.0f,  0.0f),
-            TextureSize        = new Vector2(228.0f, 126.0f),
-            Size               = new Vector2(228.0f, 126.0f),
-            WrapMode           = WrapMode.Stretch,
-            ImageNodeFlags     = ImageNodeFlags.FlipH | ImageNodeFlags.FlipV,
-            Alpha              = 51.0f / 255.0f
+            Size           = new Vector2(228.0f, 126.0f),
+            WrapMode       = WrapMode.Stretch,
+            ImageNodeFlags = ImageNodeFlags.FlipH | ImageNodeFlags.FlipV,
+            Alpha          = 51.0f / 255.0f
         };
+        bottomLeftGlowNode.TryLoadUldPart(WINDOW_ULD, WINDOW_PART_LIST, 4);
         bottomLeftGlowNode.AddTimeline(CreateAlphaStateTimeline(51, 70, 32));
         bottomLeftGlowNode.AttachNode(window);
 
         topRightGlowNode = new ImageNode
         {
-            TexturePath        = WINDOW_TEXTURE,
-            TextureCoordinates = new Vector2(96.0f,  0.0f),
-            TextureSize        = new Vector2(228.0f, 126.0f),
-            Size               = new Vector2(228.0f, 126.0f),
-            WrapMode           = WrapMode.Stretch
+            Size     = new Vector2(228.0f, 126.0f),
+            WrapMode = WrapMode.Stretch
         };
+        topRightGlowNode.TryLoadUldPart(WINDOW_ULD, WINDOW_PART_LIST, 4);
         topRightGlowNode.AddTimeline(CreateStateTimeline());
         topRightGlowNode.AttachNode(window);
 
@@ -193,23 +189,25 @@ public sealed class CosmicExplorationWindowChrome : WindowChrome
     #region 常量
 
     private const string WINDOW_TEXTURE       = "ui/uld/WKSWindow.tex";
+    private const string WINDOW_ULD           = "ui/uld/wksachievement.uld";
+    private const uint   WINDOW_PART_LIST     = 12;
     private const string WINDOW_EFF_TEXTURE   = "ui/uld/WKSWindowEff2.tex";
     private const string WINDOW_FRAME_TEXTURE = "ui/uld/WKSWindowFrame.tex";
     private const string WINDOW_BAR_TEXTURE   = "ui/uld/WKSWindowFrame2.tex";
 
-    private static readonly NineGridSpec OUTER_BASE_SPEC = NineGridSpec.Single
+    private static readonly NineGridSpec OUTER_BASE_SPEC = NineGridSpec.FromUld
     (
-        WINDOW_TEXTURE,
-        Vector2.Zero,
-        new Vector2(48.0f, 130.0f),
+        WINDOW_ULD,
+        WINDOW_PART_LIST,
+        0,
         new Vector4(16.0f)
     );
 
-    private static readonly NineGridSpec INNER_BASE_SPEC = NineGridSpec.Single
+    private static readonly NineGridSpec INNER_BASE_SPEC = NineGridSpec.FromUld
     (
-        WINDOW_TEXTURE,
-        new Vector2(48.0f, 0.0f),
-        new Vector2(48.0f, 130.0f),
+        WINDOW_ULD,
+        WINDOW_PART_LIST,
+        1,
         new Vector4(16.0f)
     );
 

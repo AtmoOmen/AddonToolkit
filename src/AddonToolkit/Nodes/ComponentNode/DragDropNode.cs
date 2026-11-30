@@ -21,14 +21,12 @@ public unsafe class DragDropNode : ComponentNode<AtkComponentDragDrop, AtkUldCom
 
         DragDropBackgroundNode = new ImageNode
         {
-            NodeID             = 3,
-            Size               = new Vector2(DRAG_DROP_BACKGROUND_SIZE),
-            TextureCoordinates = Vector2.Zero,
-            TextureSize        = new Vector2(DRAG_DROP_BACKGROUND_SIZE),
-            WrapMode           = WrapMode.Tile,
-            NodeFlags          = NodeFlags.Visible | NodeFlags.Enabled | NodeFlags.EmitsEvents
+            NodeID    = 3,
+            Size      = new Vector2(DRAG_DROP_BACKGROUND_SIZE),
+            WrapMode  = WrapMode.Tile,
+            NodeFlags = NodeFlags.Visible | NodeFlags.Enabled | NodeFlags.EmitsEvents
         };
-        DragDropBackgroundNode.LoadTexture(BACKGROUND_TEXTURE, false);
+        DragDropBackgroundNode.TryLoadUldPart(ACTION_BAR_ULD, DRAG_TARGET_PART_LIST_ID, 0, false);
         DragDropBackgroundNode.AttachNode(this);
 
         IconNode = new IconNode
@@ -576,7 +574,8 @@ public unsafe class DragDropNode : ComponentNode<AtkComponentDragDrop, AtkUldCom
     private const float  DEFAULT_SIZE              = 40.0f;
     private const float  DRAG_DROP_BACKGROUND_SIZE = 44.0f;
     private const uint   CRAFTING_ACTION_THRESHOLD = 10_0000;
-    private const string BACKGROUND_TEXTURE        = "ui/uld/DragTargetA.tex";
+    private const string ACTION_BAR_ULD            = "ui/uld/ActionBar.uld";
+    private const uint   DRAG_TARGET_PART_LIST_ID  = 5;
 
     #endregion
 }

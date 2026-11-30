@@ -9,8 +9,9 @@ public sealed record NineGridSpec
 (
     Vector4                          Offsets,
     byte                             PartsRenderType,
-    TextureSlice?                    SinglePart = null,
-    IReadOnlyList<NineGridPartSpec>? Parts      = null
+    TextureSlice?                    SinglePart  = null,
+    IReadOnlyList<NineGridPartSpec>? Parts       = null,
+    UldPartListRef?                  UldPartList = null
 )
 {
     /// <summary>构造基于单张纹理切片的常规九宫格规格。</summary>
@@ -27,6 +28,39 @@ public sealed record NineGridSpec
             offsets,
             partsRenderType,
             new TextureSlice(texturePath, coordinates, size)
+        );
+
+    /// <summary>构造基于界面布局单个部件的九宫格规格。</summary>
+    public static NineGridSpec FromUld
+    (
+        string  uldPath,
+        uint    partListID,
+        uint    partID,
+        Vector4 offsets,
+        byte    partsRenderType = 0,
+        bool    resolveTheme    = true
+    ) =>
+        new
+        (
+            offsets,
+            partsRenderType,
+            TextureSlice.FromUld(uldPath, partListID, partID, resolveTheme: resolveTheme)
+        );
+
+    /// <summary>构造基于界面布局部件列表的九宫格规格。</summary>
+    public static NineGridSpec FromUldPartList
+    (
+        string  uldPath,
+        uint    partListID,
+        Vector4 offsets,
+        byte    partsRenderType = 17,
+        bool    resolveTheme    = true
+    ) =>
+        new
+        (
+            offsets,
+            partsRenderType,
+            UldPartList: new UldPartListRef(uldPath, partListID, resolveTheme)
         );
 
     /// <summary>构造基于 9 个独立切片的多图九宫格规格。</summary>
@@ -78,6 +112,12 @@ public sealed record NineGridSpec
         node.PartsRenderType = PartsRenderType;
         node.PartID          = 0;
 
+        if (UldPartList is { } uldPartList)
+        {
+            node.TryLoadUldPartList(uldPartList.UldPath, uldPartList.PartListID, uldPartList.ResolveTheme);
+            return;
+        }
+
         if (Parts is { Count: > 0 })
         {
             node.PartsList.Clear();
@@ -85,16 +125,7 @@ public sealed record NineGridSpec
             var parts = new Part[Parts.Count];
 
             for (var index = 0; index < Parts.Count; index++)
-            {
-                var item = Parts[index];
-                parts[index] = new Part
-                {
-                    ID                 = (uint)index,
-                    TexturePath        = item.TexturePath,
-                    TextureCoordinates = item.Coordinates,
-                    Size               = item.Size
-                };
-            }
+                parts[index] = Parts[index].ToPart((uint)index) ?? new Part { ID = (uint)index };
 
             node.PartsList.Add(parts);
             return;
@@ -105,6 +136,12 @@ public sealed record NineGridSpec
 
         if (node.PartsList.Count > 1)
             node.PartsList.Clear();
+
+        if (single.UldPart is { } uldPart)
+        {
+            node.TryLoadUldPart(uldPart.UldPath, uldPart.PartListID, uldPart.PartID, uldPart.ResolveTheme);
+            return;
+        }
 
         node.TexturePath        = single.TexturePath;
         node.TextureCoordinates = single.Coordinates;
