@@ -191,6 +191,11 @@ public unsafe class NumericInputNode : ComponentNode<AtkComponentNumericInput, A
     /// </summary>
     public Action<int>? OnValueUpdate { get; set; }
 
+    /// <summary>
+    ///     按下回车键提交输入时触发的回调，参数为当前数值。
+    /// </summary>
+    public Action<int>? OnInputComplete { get; set; }
+
     public override Vector2 PreferredSize => new(120.0f, 24.0f);
 
     public override Vector2 MinimumSize => new(64.0f, 20.0f);
@@ -280,6 +285,9 @@ public unsafe class NumericInputNode : ComponentNode<AtkComponentNumericInput, A
         base.OnReceiveEvent(thisPtr, eventType, eventParam, atkEvent, atkEventData);
 
         ApplyCommittedValue();
+
+        if (eventType is AtkEventType.InputReceived)
+            OnInputComplete?.Invoke(Value);
     }
 
     private void ApplyCommittedValue()
