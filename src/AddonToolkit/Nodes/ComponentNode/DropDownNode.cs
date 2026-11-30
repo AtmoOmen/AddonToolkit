@@ -287,6 +287,32 @@ public unsafe class DropDownNode<T> : CustomComponentNode
         }
     }
 
+    /// <summary>
+    ///     获取或设置展开列表的宽度；为 <see langword="null" /> 时按最长选项自动计算，且不小于折叠状态的宽度。
+    /// </summary>
+    public float? PopupWidth
+    {
+        get;
+        set
+        {
+            field = value;
+            RefreshPopupSizing();
+        }
+    }
+
+    /// <summary>
+    ///     获取或设置自动计算展开列表宽度时的上限；为 <see langword="null" /> 时不额外限制。
+    /// </summary>
+    public float? MaxPopupWidth
+    {
+        get;
+        set
+        {
+            field = value;
+            RefreshPopupSizing();
+        }
+    }
+
     private CustomComponentNode PopupContainerNode  { get; }
     private NineGridNode        PopupBackgroundNode { get; }
     private ScrollBarNode       PopupScrollbarNode  { get; }
@@ -475,6 +501,7 @@ public unsafe class DropDownNode<T> : CustomComponentNode
     {
         base.OnStyleChanged(style);
         ApplyStyle(style);
+        RefreshPopupSizing();
     }
 
     private void ApplyStyle(UIStyle style)
@@ -550,9 +577,44 @@ public unsafe class DropDownNode<T> : CustomComponentNode
             PopupContainerNode.Position = GetInitialPopupPosition();
     }
 
+    private void RefreshPopupSizing()
+    {
+        ResizePopupList();
+
+        if (isOpen)
+            PositionPopup();
+    }
+
+    private float ResolvePopupWidth()
+    {
+        var minPopupWidth = MathF.Max(Width - (POPUP_HORIZONTAL_INSET * 2.0f), 0.0f);
+
+        if (PopupWidth is { } explicitPopupWidth)
+            return MathF.Max(explicitPopupWidth, 0.0f);
+
+        if (popupButtons.Count is 0 ||
+            Options.Count is 0)
+            return minPopupWidth;
+
+        var labelNode     = popupButtons[0].LabelNode;
+        var maxLabelWidth = 0f;
+
+        foreach (var option in Options)
+            maxLabelWidth = MathF.Max(maxLabelWidth, labelNode.GetTextDrawSize(ResolveLabel(option)).X);
+
+        var itemPaddingX      = ResolvedStyle.GetButtonSpec(ButtonStyle.ListItem).ContentPadding.X;
+        var contentPopupWidth = MathF.Ceiling(maxLabelWidth) + (itemPaddingX * 2.0f) + LIST_CONTENT_HORIZONTAL_PADDING;
+        var popupWidth        = MathF.Max(minPopupWidth, contentPopupWidth);
+
+        if (MaxPopupWidth is { } maxPopupWidth)
+            popupWidth = MathF.Min(popupWidth, MathF.Max(minPopupWidth, maxPopupWidth));
+
+        return popupWidth;
+    }
+
     private void ResizePopupList()
     {
-        var popupWidth  = Math.Max(Width - (POPUP_HORIZONTAL_INSET * 2.0f), 0.0f);
+        var popupWidth  = ResolvePopupWidth();
         var popupHeight = (popupButtons.Count * ITEM_HEIGHT) + POPUP_VERTICAL_PADDING;
 
         PopupContainerNode.Size  = new Vector2(popupWidth, popupHeight);
