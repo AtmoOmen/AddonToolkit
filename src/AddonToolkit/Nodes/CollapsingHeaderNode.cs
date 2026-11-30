@@ -2,7 +2,6 @@ using AddonToolkit.BaseTypes;
 using AddonToolkit.Classes;
 using AddonToolkit.Enums;
 using AddonToolkit.Interfaces;
-using AddonToolkit.Internal.Nodes;
 using Lumina.Text.ReadOnly;
 
 namespace AddonToolkit.Nodes;
@@ -12,18 +11,16 @@ namespace AddonToolkit.Nodes;
 /// </summary>
 public class CollapsingHeaderNode : ResNode, ILayoutUpdatable
 {
-    private readonly ToggleableHeaderNode headerNode;
-    private readonly FlexLayoutNode       contentLayout;
-    private readonly FlexLayoutNode       rootLayout;
+    private readonly FlexLayoutNode contentLayout;
+    private readonly FlexLayoutNode rootLayout;
 
     /// <summary>
     ///     创建可折叠标题容器。
     /// </summary>
     public CollapsingHeaderNode()
     {
-        headerNode = new ToggleableHeaderNode
+        HeaderNode = new ToggleableHeaderNode
         {
-            Height       = HEADER_HEIGHT,
             OnCollapse   = HandleCollapse,
             OnUncollapse = HandleUncollapse
         };
@@ -41,12 +38,12 @@ public class CollapsingHeaderNode : ResNode, ILayoutUpdatable
             AutoSize    = LayoutAutoSize.Height
         };
 
-        rootLayout.AddNode(headerNode);
+        rootLayout.AddNode(HeaderNode);
         rootLayout.AddNode(contentLayout);
         rootLayout.OnSizeUpdated = SyncSizeFromRoot;
         rootLayout.AttachNode(this);
 
-        Height = HEADER_HEIGHT;
+        Height = HeaderNode.Height;
     }
 
     /// <summary>
@@ -55,17 +52,17 @@ public class CollapsingHeaderNode : ResNode, ILayoutUpdatable
     public IReadOnlyList<NodeBase> Nodes => contentLayout.Nodes;
 
     /// <summary>
+    ///     获取标题栏节点，可用于设置图标、附加文本或自定义布局属性。
+    /// </summary>
+    public ToggleableHeaderNode HeaderNode { get; }
+
+    /// <summary>
     ///     获取或设置是否处于折叠状态。
     /// </summary>
     public bool IsCollapsed
     {
-        get => headerNode.IsCollapsed;
-        set
-        {
-            headerNode.IsCollapsed  = value;
-            contentLayout.IsVisible = !value;
-            RecalculateLayout();
-        }
+        get => HeaderNode.IsCollapsed;
+        set => HeaderNode.SetCollapsed(value, false);
     }
 
     /// <summary>
@@ -102,8 +99,8 @@ public class CollapsingHeaderNode : ResNode, ILayoutUpdatable
     /// </summary>
     public ReadOnlySeString String
     {
-        get => headerNode.String;
-        set => headerNode.String = value;
+        get => HeaderNode.String;
+        set => HeaderNode.String = value;
     }
 
     /// <summary>
@@ -113,6 +110,42 @@ public class CollapsingHeaderNode : ResNode, ILayoutUpdatable
     {
         set => contentLayout.AddNodes(value);
     }
+
+    /// <summary>
+    ///     收缩标题栏。
+    /// </summary>
+    /// <param name="playSoundEffect">是否播放折叠音效。</param>
+    public void Collapse(bool playSoundEffect = true) =>
+        HeaderNode.Collapse(playSoundEffect);
+
+    /// <summary>
+    ///     展开标题栏。
+    /// </summary>
+    /// <param name="playSoundEffect">是否播放展开音效。</param>
+    public void Uncollapse(bool playSoundEffect = true) =>
+        HeaderNode.Uncollapse(playSoundEffect);
+
+    /// <summary>
+    ///     切换折叠状态。
+    /// </summary>
+    /// <param name="playSoundEffect">是否播放切换音效。</param>
+    public void Toggle(bool playSoundEffect = true) =>
+        HeaderNode.Toggle(playSoundEffect);
+
+    /// <summary>
+    ///     设置折叠状态，并同步内容区可见性。
+    /// </summary>
+    /// <param name="isCollapsed">目标折叠状态。</param>
+    /// <param name="playSoundEffect">是否播放切换音效。</param>
+    public void SetCollapsed(bool isCollapsed, bool playSoundEffect = true) =>
+        HeaderNode.SetCollapsed(isCollapsed, playSoundEffect);
+
+    /// <summary>
+    ///     静默同步折叠状态，不播放音效也不触发任何回调。
+    /// </summary>
+    /// <param name="isCollapsed">目标折叠状态。</param>
+    public void SetCollapsedSilently(bool isCollapsed) =>
+        HeaderNode.SetCollapsedSilently(isCollapsed);
 
     /// <summary>
     ///     折叠时执行的回调。
@@ -184,7 +217,7 @@ public class CollapsingHeaderNode : ResNode, ILayoutUpdatable
 
     private void SyncSizeFromRoot()
     {
-        var targetHeight = MathF.Max(HEADER_HEIGHT, rootLayout.Height);
+        var targetHeight = MathF.Max(HeaderNode.Height, rootLayout.Height);
 
         if (!Height.Equals(targetHeight))
             Height = targetHeight;
@@ -207,10 +240,4 @@ public class CollapsingHeaderNode : ResNode, ILayoutUpdatable
         OnUncollapse?.Invoke();
         OnToggle?.Invoke(true);
     }
-
-    #region 常量
-
-    private const float HEADER_HEIGHT = 28;
-
-    #endregion
 }
