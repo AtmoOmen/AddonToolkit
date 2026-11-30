@@ -6,7 +6,7 @@ namespace AddonToolkit.Styles.Specs;
 /// <param name="ULDPath">界面布局文件路径。</param>
 /// <param name="PartListID">布局文件内声明的部件列表 ID。</param>
 /// <param name="ResolveTheme">是否解析当前界面主题。</param>
-public readonly record struct UldPartListRef
+public readonly record struct ULDPartListRef
 (
     string ULDPath,
     uint   PartListID,

@@ -15,7 +15,7 @@ public readonly record struct TextureSlice
     WrapMode    WrapMode = WrapMode.Stretch,
     bool        FlipH    = false,
     bool        FlipV    = false,
-    UldPartRef? ULDPart  = null
+    ULDPartRef? ULDPart  = null
 )
 {
     /// <summary>构造引用界面布局部件的纹理切片。</summary>
@@ -37,7 +37,7 @@ public readonly record struct TextureSlice
             wrapMode,
             flipH,
             flipV,
-            new UldPartRef(uldPath, partListID, partID, resolveTheme)
+            new ULDPartRef(uldPath, partListID, partID, resolveTheme)
         );
 
     /// <summary>将切片应用到图像节点。</summary>

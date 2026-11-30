@@ -11,7 +11,7 @@ public sealed record NineGridSpec
     byte                             PartsRenderType,
     TextureSlice?                    SinglePart  = null,
     IReadOnlyList<NineGridPartSpec>? Parts       = null,
-    UldPartListRef?                  ULDPartList = null
+    ULDPartListRef?                  ULDPartList = null
 )
 {
     /// <summary>构造基于单张纹理切片的常规九宫格规格。</summary>
@@ -60,7 +60,7 @@ public sealed record NineGridSpec
         (
             offsets,
             partsRenderType,
-            ULDPartList: new UldPartListRef(uldPath, partListID, resolveTheme)
+            ULDPartList: new ULDPartListRef(uldPath, partListID, resolveTheme)
         );
 
     /// <summary>构造基于 9 个独立切片的多图九宫格规格。</summary>

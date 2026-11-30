@@ -9,7 +9,7 @@ public readonly record struct NineGridPartSpec
     string      TexturePath,
     Vector2     Coordinates,
     Vector2     Size,
-    UldPartRef? ULDPart = null
+    ULDPartRef? ULDPart = null
 )
 {
     /// <summary>构造引用界面布局部件的切片项。</summary>
@@ -25,7 +25,7 @@ public readonly record struct NineGridPartSpec
             string.Empty,
             Vector2.Zero,
             Vector2.Zero,
-            new UldPartRef(uldPath, partListID, partID, resolveTheme)
+            new ULDPartRef(uldPath, partListID, partID, resolveTheme)
         );
 
     /// <summary>将切片项转换为原生部件。</summary>
