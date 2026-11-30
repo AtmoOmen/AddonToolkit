@@ -11,7 +11,7 @@ public sealed record NineGridSpec
     byte                             PartsRenderType,
     TextureSlice?                    SinglePart  = null,
     IReadOnlyList<NineGridPartSpec>? Parts       = null,
-    UldPartListRef?                  UldPartList = null
+    UldPartListRef?                  ULDPartList = null
 )
 {
     /// <summary>构造基于单张纹理切片的常规九宫格规格。</summary>
@@ -31,7 +31,7 @@ public sealed record NineGridSpec
         );
 
     /// <summary>构造基于界面布局单个部件的九宫格规格。</summary>
-    public static NineGridSpec FromUld
+    public static NineGridSpec FromULD
     (
         string  uldPath,
         uint    partListID,
@@ -44,11 +44,11 @@ public sealed record NineGridSpec
         (
             offsets,
             partsRenderType,
-            TextureSlice.FromUld(uldPath, partListID, partID, resolveTheme: resolveTheme)
+            TextureSlice.FromULD(uldPath, partListID, partID, resolveTheme: resolveTheme)
         );
 
     /// <summary>构造基于界面布局部件列表的九宫格规格。</summary>
-    public static NineGridSpec FromUldPartList
+    public static NineGridSpec FromULDPartList
     (
         string  uldPath,
         uint    partListID,
@@ -60,7 +60,7 @@ public sealed record NineGridSpec
         (
             offsets,
             partsRenderType,
-            UldPartList: new UldPartListRef(uldPath, partListID, resolveTheme)
+            ULDPartList: new UldPartListRef(uldPath, partListID, resolveTheme)
         );
 
     /// <summary>构造基于 9 个独立切片的多图九宫格规格。</summary>
@@ -112,9 +112,9 @@ public sealed record NineGridSpec
         node.PartsRenderType = PartsRenderType;
         node.PartID          = 0;
 
-        if (UldPartList is { } uldPartList)
+        if (ULDPartList is { } uldPartList)
         {
-            node.TryLoadUldPartList(uldPartList.UldPath, uldPartList.PartListID, uldPartList.ResolveTheme);
+            node.TryLoadULDPartList(uldPartList.ULDPath, uldPartList.PartListID, uldPartList.ResolveTheme);
             return;
         }
 
@@ -137,9 +137,9 @@ public sealed record NineGridSpec
         if (node.PartsList.Count > 1)
             node.PartsList.Clear();
 
-        if (single.UldPart is { } uldPart)
+        if (single.ULDPart is { } uldPart)
         {
-            node.TryLoadUldPart(uldPart.UldPath, uldPart.PartListID, uldPart.PartID, uldPart.ResolveTheme);
+            node.TryLoadULDPart(uldPart.ULDPath, uldPart.PartListID, uldPart.PartID, uldPart.ResolveTheme);
             return;
         }
 

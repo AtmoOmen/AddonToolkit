@@ -69,7 +69,7 @@ public sealed class CosmicExplorationWindowChrome : WindowChrome
             ImageNodeFlags = ImageNodeFlags.FlipH | ImageNodeFlags.FlipV,
             Alpha          = 51.0f / 255.0f
         };
-        bottomLeftGlowNode.TryLoadUldPart(WINDOW_ULD, WINDOW_PART_LIST, 4);
+        bottomLeftGlowNode.TryLoadULDPart(WINDOW_ULD, WINDOW_PART_LIST, 4);
         bottomLeftGlowNode.AddTimeline(CreateAlphaStateTimeline(51, 70, 32));
         bottomLeftGlowNode.AttachNode(window);
 
@@ -78,7 +78,7 @@ public sealed class CosmicExplorationWindowChrome : WindowChrome
             Size     = new Vector2(228.0f, 126.0f),
             WrapMode = WrapMode.Stretch
         };
-        topRightGlowNode.TryLoadUldPart(WINDOW_ULD, WINDOW_PART_LIST, 4);
+        topRightGlowNode.TryLoadULDPart(WINDOW_ULD, WINDOW_PART_LIST, 4);
         topRightGlowNode.AddTimeline(CreateStateTimeline());
         topRightGlowNode.AttachNode(window);
 
@@ -195,7 +195,7 @@ public sealed class CosmicExplorationWindowChrome : WindowChrome
     private const string WINDOW_FRAME_TEXTURE = "ui/uld/WKSWindowFrame.tex";
     private const string WINDOW_BAR_TEXTURE   = "ui/uld/WKSWindowFrame2.tex";
 
-    private static readonly NineGridSpec OUTER_BASE_SPEC = NineGridSpec.FromUld
+    private static readonly NineGridSpec OUTER_BASE_SPEC = NineGridSpec.FromULD
     (
         WINDOW_ULD,
         WINDOW_PART_LIST,
@@ -203,7 +203,7 @@ public sealed class CosmicExplorationWindowChrome : WindowChrome
         new Vector4(16.0f)
     );
 
-    private static readonly NineGridSpec INNER_BASE_SPEC = NineGridSpec.FromUld
+    private static readonly NineGridSpec INNER_BASE_SPEC = NineGridSpec.FromULD
     (
         WINDOW_ULD,
         WINDOW_PART_LIST,

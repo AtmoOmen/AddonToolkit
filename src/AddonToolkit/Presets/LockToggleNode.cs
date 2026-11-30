@@ -19,7 +19,7 @@ public sealed class LockToggleNode : CheckboxNode
         {
             Size = DEFAULT_SIZE
         };
-        IconNode.TryLoadUldPartList(ACTION_BAR_ULD, LOCK_ICON_PART_LIST_ID);
+        IconNode.TryLoadULDPartList(ACTION_BAR_ULD, LOCK_ICON_PART_LIST_ID);
         IconNode.AttachNode(this);
         IconNode.AddTimeline(CreateIconTimeline());
     }

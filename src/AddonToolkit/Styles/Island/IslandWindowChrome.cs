@@ -43,7 +43,7 @@ public sealed class IslandWindowChrome : WindowChrome
         {
             Size = new Vector2(248.0f, 208.0f)
         };
-        watermark.TryLoadUldPart(WINDOW_ULD, WINDOW_PART_LIST, 8);
+        watermark.TryLoadULDPart(WINDOW_ULD, WINDOW_PART_LIST, 8);
         watermark.AddTimeline(CreateStateTimeline());
         watermark.AttachNode(window);
 
@@ -54,7 +54,7 @@ public sealed class IslandWindowChrome : WindowChrome
             Origin          = new Vector2(0.0f,   31.0f),
             RotationDegrees = 90.0f
         };
-        topDecoration.TryLoadUldPart(WINDOW_ULD, WINDOW_PART_LIST, 1);
+        topDecoration.TryLoadULDPart(WINDOW_ULD, WINDOW_PART_LIST, 1);
         topDecoration.AddTimeline(CreateStateTimeline());
         topDecoration.AttachNode(window);
 
@@ -64,7 +64,7 @@ public sealed class IslandWindowChrome : WindowChrome
             Origin          = new Vector2(0.0f,   31.0f),
             RotationDegrees = 90.0f
         };
-        bottomDecoration.TryLoadUldPart(WINDOW_ULD, WINDOW_PART_LIST, 1);
+        bottomDecoration.TryLoadULDPart(WINDOW_ULD, WINDOW_PART_LIST, 1);
         bottomDecoration.AddTimeline(CreateStateTimeline());
         bottomDecoration.AttachNode(window);
     }

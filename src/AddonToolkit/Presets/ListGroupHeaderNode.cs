@@ -17,7 +17,7 @@ public sealed class ListGroupHeaderNode : LayerLayoutNode
             LeftOffset  = 25.0f,
             RightOffset = 20.0f
         };
-        backgroundNode.TryLoadUldPart(JOURNAL_ULD, JOURNAL_SEPARATOR_PART_LIST, 0);
+        backgroundNode.TryLoadULDPart(JOURNAL_ULD, JOURNAL_SEPARATOR_PART_LIST, 0);
         BackgroundNode = backgroundNode;
 
         Label = new TextNode

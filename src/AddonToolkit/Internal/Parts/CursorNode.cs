@@ -15,7 +15,7 @@ internal sealed class CursorNode : ResNode
             Size     = new Vector2(4.0f, 24.0f),
             WrapMode = WrapMode.Tile
         };
-        CursorImageNode.TryLoadUldPart(TEXT_INPUT_ULD, TEXT_INPUT_PART_LIST, 3);
+        CursorImageNode.TryLoadULDPart(TEXT_INPUT_ULD, TEXT_INPUT_PART_LIST, 3);
         CursorImageNode.AttachNode(this);
 
         CursorImageNode.AddTimeline

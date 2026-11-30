@@ -303,7 +303,7 @@ public abstract unsafe partial class NodeBase : IDisposable
 
         ChildNodes.Clear();
         RemoveParentNodeReferences();
-        ParentUldManager = null;
+        ParentULDManager = null;
         ParentAddon      = null;
     }
 

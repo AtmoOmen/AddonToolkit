@@ -40,7 +40,7 @@ public abstract unsafe class ComponentNode<T, TU> : ComponentNode where T : unma
         FocusNode = CollisionNode;
 
         CollisionNode.ResNode->ParentNode = ResNode;
-        CollisionNode.ParentUldManager    = &((AtkComponentBase*)Component)->UldManager;
+        CollisionNode.ParentULDManager    = &((AtkComponentBase*)Component)->UldManager;
 
         ChildNodes.Add(CollisionNode);
 

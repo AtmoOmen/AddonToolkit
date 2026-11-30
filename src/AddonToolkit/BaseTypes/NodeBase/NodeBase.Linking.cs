@@ -14,7 +14,7 @@ public abstract unsafe partial class NodeBase
     internal readonly List<NodeBase> ChildNodes = [];
 
     internal NodeBase?      ParentNode           { get; private set; }
-    internal AtkUldManager* ParentUldManager     { get; set; }
+    internal AtkUldManager* ParentULDManager     { get; set; }
     internal bool           SuppressNativeUpdate { get; private set; }
     public   AtkUnitBase*   ParentAddon          { get; private set; }
 
@@ -131,7 +131,7 @@ public abstract unsafe partial class NodeBase
         if (ResNode is null) return;
 
         UnlinkFromNative();
-        RemoveUldManagerObjectReferences();
+        RemoveULDManagerObjectReferences();
         RemoveParentNodeReferences();
         RemoveParentAddonReferences();
         UpdateResolvedStyle();
@@ -284,12 +284,12 @@ public abstract unsafe partial class NodeBase
         ResNode->PrevSiblingNode = null;
     }
 
-    private void RemoveUldManagerObjectReferences()
+    private void RemoveULDManagerObjectReferences()
     {
-        if (ParentUldManager is null) return;
+        if (ParentULDManager is null) return;
 
-        RemoveFromObjectList(ref *ParentUldManager);
-        ParentUldManager = null;
+        RemoveFromObjectList(ref *ParentULDManager);
+        ParentULDManager = null;
     }
 
     private void RemoveParentAddonReferences()
@@ -350,18 +350,18 @@ public abstract unsafe partial class NodeBase
         // game recalc their visible location.
         MarkDirty();
 
-        ParentUldManager = ParentUldManager is null ?
-                               GetUldManagerForNode(this) :
-                               ParentUldManager;
+        ParentULDManager = ParentULDManager is null ?
+                               GetULDManagerForNode(this) :
+                               ParentULDManager;
 
-        if (ParentUldManager is not null)
+        if (ParentULDManager is not null)
         {
-            AddToObjectList(ref *ParentUldManager);
+            AddToObjectList(ref *ParentULDManager);
 
             foreach (var child in GetLocalChildren(this))
-                child.ParentUldManager = ParentUldManager;
+                child.ParentULDManager = ParentULDManager;
 
-            SetupTextAndNotifyLayout(ParentUldManager);
+            SetupTextAndNotifyLayout(ParentULDManager);
         }
 
         if (ParentAddon is not null)
@@ -395,7 +395,7 @@ public abstract unsafe partial class NodeBase
         }
     }
 
-    private AtkUldManager* GetUldManagerForNode
+    private AtkUldManager* GetULDManagerForNode
     (
         AtkResNode* node
     )

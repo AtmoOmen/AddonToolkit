@@ -20,7 +20,7 @@ internal sealed class TextInputSelectionListNode : ResNode
             PartsRenderType = 4,
             NodeFlags       = NodeFlags.Visible | NodeFlags.Enabled | NodeFlags.Fill | NodeFlags.EmitsEvents
         };
-        BackgroundNode.TryLoadUldPart(TEXT_INPUT_ULD, TEXT_INPUT_PART_LIST, 2);
+        BackgroundNode.TryLoadULDPart(TEXT_INPUT_ULD, TEXT_INPUT_PART_LIST, 2);
         BackgroundNode.AttachNode(this);
 
         LabelNode = new TextNode

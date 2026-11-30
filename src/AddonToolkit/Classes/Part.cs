@@ -1,5 +1,6 @@
 using System.Numerics;
 using OmenTools.Info.Lumina.ULD;
+using OmenTools.Interop.Game.Lumina;
 
 namespace AddonToolkit.Classes;
 
@@ -77,7 +78,7 @@ public class Part
     /// <param name="partID">部件在部件列表中的索引。</param>
     /// <param name="id">部件在原生部件列表中的标识，默认与部件索引一致。</param>
     /// <param name="resolveTheme">是否解析当前界面主题。</param>
-    public static Part? FromUld
+    public static Part? FromULD
     (
         string uldPath,
         uint   partListID,
@@ -86,7 +87,7 @@ public class Part
         bool   resolveTheme = true
     )
     {
-        if (!UldPartResolver.TryGetPart(uldPath, partListID, partID, out var partInfo) ||
+        if (!ULDPartResolver.TryGetPart(uldPath, partListID, partID, out var partInfo) ||
             partInfo.TexturePath.Length is 0)
             return null;
 

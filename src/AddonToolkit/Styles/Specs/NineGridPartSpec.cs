@@ -9,11 +9,11 @@ public readonly record struct NineGridPartSpec
     string      TexturePath,
     Vector2     Coordinates,
     Vector2     Size,
-    UldPartRef? UldPart = null
+    UldPartRef? ULDPart = null
 )
 {
     /// <summary>构造引用界面布局部件的切片项。</summary>
-    public static NineGridPartSpec FromUld
+    public static NineGridPartSpec FromULD
     (
         string uldPath,
         uint   partListID,
@@ -34,8 +34,8 @@ public readonly record struct NineGridPartSpec
         uint id = 0
     )
     {
-        if (UldPart is { } uldPart)
-            return Part.FromUld(uldPart.UldPath, uldPart.PartListID, uldPart.PartID, id, uldPart.ResolveTheme);
+        if (ULDPart is { } uldPart)
+            return Part.FromULD(uldPart.ULDPath, uldPart.PartListID, uldPart.PartID, id, uldPart.ResolveTheme);
 
         return new Part
         {

@@ -2,6 +2,7 @@ using FFXIVClientStructs.FFXIV.Client.System.Memory;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using OmenTools.Extensions;
 using OmenTools.Info.Lumina.ULD;
+using OmenTools.Interop.Game.Lumina;
 
 namespace AddonToolkit.Classes;
 
@@ -171,7 +172,7 @@ public unsafe class PartsList : IDisposable
     /// <param name="partListID">布局文件内声明的部件列表 ID。</param>
     /// <param name="resolveTheme">是否解析当前界面主题。</param>
     /// <returns>成功构建部件列表时为 true。</returns>
-    public bool TryLoadFromUld
+    public bool TryLoadFromULD
     (
         string uldPath,
         uint   partListID,
@@ -182,7 +183,7 @@ public unsafe class PartsList : IDisposable
             InternalPartsList == null)
             return false;
 
-        if (!UldPartResolver.TryGetPartList(uldPath, partListID, out var parts) ||
+        if (!ULDPartResolver.TryGetPartList(uldPath, partListID, out var parts) ||
             parts.Length is 0)
             return false;
 
@@ -197,7 +198,7 @@ public unsafe class PartsList : IDisposable
             newPart.UldAsset->Id = (uint)index;
             newPart.UldAsset->AtkTexture.Ctor();
 
-            newPart.ApplyUldPart(parts[index], resolveTheme);
+            newPart.ApplyULDPart(parts[index], resolveTheme);
 
             PartCount++;
         }
@@ -213,7 +214,7 @@ public unsafe class PartsList : IDisposable
     /// <param name="partID">部件在部件列表中的索引。</param>
     /// <param name="resolveTheme">是否解析当前界面主题。</param>
     /// <returns>追加得到的原生部件指针，布局中不存在该部件时为空值。</returns>
-    public AtkUldPart* AddFromUld
+    public AtkUldPart* AddFromULD
     (
         string uldPath,
         uint   partListID,
@@ -225,7 +226,7 @@ public unsafe class PartsList : IDisposable
             InternalPartsList == null)
             return null;
 
-        if (!UldPartResolver.TryGetPart(uldPath, partListID, partID, out var partInfo) ||
+        if (!ULDPartResolver.TryGetPart(uldPath, partListID, partID, out var partInfo) ||
             partInfo.TexturePath.Length is 0)
             return null;
 
@@ -237,7 +238,7 @@ public unsafe class PartsList : IDisposable
         newPart.UldAsset->Id = partID;
         newPart.UldAsset->AtkTexture.Ctor();
 
-        newPart.ApplyUldPart(partInfo, resolveTheme);
+        newPart.ApplyULDPart(partInfo, resolveTheme);
 
         return &InternalPartsList->Parts[PartCount++];
     }

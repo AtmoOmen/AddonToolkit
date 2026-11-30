@@ -17,7 +17,7 @@ internal sealed unsafe class SliderBackgroundButtonNode : ComponentNode<AtkCompo
             LeftOffset  = 8.0f,
             RightOffset = 8.0f
         };
-        BackgroundTexture.TryLoadUldPart(SLIDER_ULD, SLIDER_PART_LIST, 1);
+        BackgroundTexture.TryLoadULDPart(SLIDER_ULD, SLIDER_PART_LIST, 1);
         BackgroundTexture.AttachNode(this);
 
         Component->ButtonBGNode = BackgroundTexture;

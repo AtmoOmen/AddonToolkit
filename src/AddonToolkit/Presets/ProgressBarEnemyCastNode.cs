@@ -16,7 +16,7 @@ public sealed class ProgressBarEnemyCastNode : ResNode
         {
             Size = new Vector2(120.0f, 16.0f)
         };
-        BackgroundNode.TryLoadUldPart(ENEMY_LIST_ULD, ENEMY_LIST_PART_LIST, 11);
+        BackgroundNode.TryLoadULDPart(ENEMY_LIST_ULD, ENEMY_LIST_PART_LIST, 11);
         BackgroundNode.AttachNode(this);
 
         ProgressBarNode = new ImageNode
@@ -24,7 +24,7 @@ public sealed class ProgressBarEnemyCastNode : ResNode
             Size    = new Vector2(120.0f, 16.0f),
             OriginX = 4.0f
         };
-        ProgressBarNode.TryLoadUldPart(ENEMY_LIST_ULD, ENEMY_LIST_PART_LIST, 10);
+        ProgressBarNode.TryLoadULDPart(ENEMY_LIST_ULD, ENEMY_LIST_PART_LIST, 10);
         ProgressBarNode.AttachNode(this);
 
         for (var index = 0; index < INTERRUPT_MAX_COUNT; index++)

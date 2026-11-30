@@ -33,7 +33,7 @@ public sealed class BlueMageWindowChrome : WindowChrome
             WrapMode = WrapMode.Stretch,
             Alpha    = 38.0f / 255.0f
         };
-        watermark.TryLoadUldPart(NOTEBOOK_ULD, NOTEBOOK_PART_LIST, 0);
+        watermark.TryLoadULDPart(NOTEBOOK_ULD, NOTEBOOK_PART_LIST, 0);
         watermark.AddTimeline(CreateWatermarkTimeline());
         watermark.AttachNode(window);
     }

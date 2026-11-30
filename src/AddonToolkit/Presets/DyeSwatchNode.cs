@@ -23,7 +23,7 @@ public sealed class DyeSwatchNode : LayerLayoutNode
         {
             WrapMode = WrapMode.Stretch
         };
-        fillNode.TryLoadUldPart
+        fillNode.TryLoadULDPart
         (
             TEXTURE_ULD,
             COLOR_PART_LIST,
@@ -46,7 +46,7 @@ public sealed class DyeSwatchNode : LayerLayoutNode
         {
             WrapMode = WrapMode.Stretch
         };
-        frameNode.TryLoadUldPart
+        frameNode.TryLoadULDPart
         (
             TEXTURE_ULD,
             COLOR_PART_LIST,
@@ -62,7 +62,7 @@ public sealed class DyeSwatchNode : LayerLayoutNode
         };
 
         if (isCircle)
-            selectedNode.TryLoadUldPart(TEXTURE_ULD, COLOR_PART_LIST, 2);
+            selectedNode.TryLoadULDPart(TEXTURE_ULD, COLOR_PART_LIST, 2);
         else
         {
             selectedNode.TexturePath        = TEXTURE_PATH;
@@ -106,7 +106,7 @@ public sealed class DyeSwatchNode : LayerLayoutNode
                 fillNode.Color              = Vector4.One;
             }
             else
-                fillNode.TryLoadUldPart
+                fillNode.TryLoadULDPart
                 (
                     TEXTURE_ULD,
                     COLOR_PART_LIST,

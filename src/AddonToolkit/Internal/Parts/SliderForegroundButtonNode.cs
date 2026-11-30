@@ -18,7 +18,7 @@ internal sealed class SliderForegroundButtonNode : ComponentNode<AtkComponentBut
             Size     = new Vector2(14.0f, 15.0f),
             WrapMode = WrapMode.Stretch
         };
-        HandleNode.TryLoadUldPart(SLIDER_ULD, SLIDER_PART_LIST, 0);
+        HandleNode.TryLoadULDPart(SLIDER_ULD, SLIDER_PART_LIST, 0);
         HandleNode.AttachNode(this);
 
         BuildTimelines();

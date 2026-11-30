@@ -162,7 +162,7 @@ public sealed class CosmicExplorationUIStyle : UIStyle
 
     private static readonly ButtonStyleSpec WKS_BUTTON_A = new
     (
-        NineGridSpec.FromUld(WINDOW_ULD, WINDOW_PART_LIST, 3, new Vector4(0.0f, 0.0f, 20.0f, 20.0f)),
+        NineGridSpec.FromULD(WINDOW_ULD, WINDOW_PART_LIST, 3, new Vector4(0.0f, 0.0f, 20.0f, 20.0f)),
         new Vector2(100.0f, 28.0f),
         new Vector2(16.0f,  4.0f),
         new Vector2(16.0f,  5.0f),
@@ -171,7 +171,7 @@ public sealed class CosmicExplorationUIStyle : UIStyle
 
     private static readonly ButtonStyleSpec WKS_BUTTON_B = new
     (
-        NineGridSpec.FromUld(WINDOW_ULD, WINDOW_PART_LIST, 3, new Vector4(0.0f, 0.0f, 20.0f, 20.0f)),
+        NineGridSpec.FromULD(WINDOW_ULD, WINDOW_PART_LIST, 3, new Vector4(0.0f, 0.0f, 20.0f, 20.0f)),
         new Vector2(100.0f, 34.0f),
         new Vector2(16.0f,  5.0f),
         new Vector2(16.0f,  5.0f),
@@ -180,8 +180,8 @@ public sealed class CosmicExplorationUIStyle : UIStyle
 
     private static readonly DropDownStyleSpec WKS_DROP_DOWN = new
     (
-        NineGridSpec.FromUld(WINDOW_ULD, WINDOW_PART_LIST, 18, new Vector4(0.0f, 0.0f, 16.0f, 16.0f)),
-        TextureSlice.FromUld(WINDOW_ULD, WINDOW_PART_LIST, 19),
+        NineGridSpec.FromULD(WINDOW_ULD, WINDOW_PART_LIST, 18, new Vector4(0.0f, 0.0f, 16.0f, 16.0f)),
+        TextureSlice.FromULD(WINDOW_ULD, WINDOW_PART_LIST, 19),
         NineGridSpec.Single("ui/uld/ListB.tex", Vector2.Zero, new Vector2(32.0f, 32.0f), new Vector4(10.0f, 12.0f, 10.0f, 10.0f)),
         24.0f,
         UITextRole.Button
@@ -197,11 +197,11 @@ public sealed class CosmicExplorationUIStyle : UIStyle
 
     private static readonly SeparatorStyleSpec WKS_SEPARATOR_HEADER = SeparatorStyleSpec.FromNineGrid
     (
-        NineGridSpec.FromUld(WINDOW_ULD, WINDOW_PART_LIST, 2, new Vector4(0.0f, 0.0f, 45.0f, 45.0f)),
+        NineGridSpec.FromULD(WINDOW_ULD, WINDOW_PART_LIST, 2, new Vector4(0.0f, 0.0f, 45.0f, 45.0f)),
         16.0f
     );
 
-    private static readonly NineGridSpec WKS_SURFACE_INSET = NineGridSpec.FromUld
+    private static readonly NineGridSpec WKS_SURFACE_INSET = NineGridSpec.FromULD
     (
         WINDOW_ULD,
         WINDOW_PART_LIST,
@@ -209,7 +209,7 @@ public sealed class CosmicExplorationUIStyle : UIStyle
         new Vector4(16.0f)
     );
 
-    private static readonly NineGridSpec WKS_SURFACE_CARD = NineGridSpec.FromUld
+    private static readonly NineGridSpec WKS_SURFACE_CARD = NineGridSpec.FromULD
     (
         WINDOW_ULD,
         WINDOW_PART_LIST,
@@ -217,7 +217,7 @@ public sealed class CosmicExplorationUIStyle : UIStyle
         new Vector4(16.0f)
     );
 
-    private static readonly NineGridSpec WKS_SURFACE_HEADER_BAR = NineGridSpec.FromUld
+    private static readonly NineGridSpec WKS_SURFACE_HEADER_BAR = NineGridSpec.FromULD
     (
         WINDOW_ULD,
         WINDOW_PART_LIST,

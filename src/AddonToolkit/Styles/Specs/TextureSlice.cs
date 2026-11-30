@@ -15,11 +15,11 @@ public readonly record struct TextureSlice
     WrapMode    WrapMode = WrapMode.Stretch,
     bool        FlipH    = false,
     bool        FlipV    = false,
-    UldPartRef? UldPart  = null
+    UldPartRef? ULDPart  = null
 )
 {
     /// <summary>构造引用界面布局部件的纹理切片。</summary>
-    public static TextureSlice FromUld
+    public static TextureSlice FromULD
     (
         string   uldPath,
         uint     partListID,
@@ -50,8 +50,8 @@ public readonly record struct TextureSlice
         if (FlipV)
             flags |= ImageNodeFlags.FlipV;
 
-        if (UldPart is { } uldPart)
-            node.TryLoadUldPart(uldPart.UldPath, uldPart.PartListID, uldPart.PartID, uldPart.ResolveTheme);
+        if (ULDPart is { } uldPart)
+            node.TryLoadULDPart(uldPart.ULDPath, uldPart.PartListID, uldPart.PartID, uldPart.ResolveTheme);
         else
         {
             node.TexturePath        = TexturePath;
@@ -69,8 +69,8 @@ public readonly record struct TextureSlice
         uint id = 0
     )
     {
-        if (UldPart is { } uldPart)
-            return Part.FromUld(uldPart.UldPath, uldPart.PartListID, uldPart.PartID, id, uldPart.ResolveTheme);
+        if (ULDPart is { } uldPart)
+            return Part.FromULD(uldPart.ULDPath, uldPart.PartListID, uldPart.PartID, id, uldPart.ResolveTheme);
 
         return new Part
         {

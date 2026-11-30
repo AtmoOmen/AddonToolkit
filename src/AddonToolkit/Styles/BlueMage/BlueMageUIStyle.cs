@@ -80,12 +80,12 @@ public sealed class BlueMageUIStyle : UIStyle
         new Vector2(40.0f, 40.0f),
         new TextureSlice(WINDOW_BUTTON_TEXTURE, Vector2.Zero, new Vector2(28.0f, 28.0f)),
         new Vector2(6.0f, 5.0f),
-        TextureSlice.FromUld(NOTEBOOK_ULD, 10, 0),
+        TextureSlice.FromULD(NOTEBOOK_ULD, 10, 0),
         new Vector2(6.0f,  5.0f),
         new Vector2(28.0f, 28.0f)
     );
 
-    private static readonly NineGridSpec AOZ_SURFACE_CARD = NineGridSpec.FromUld
+    private static readonly NineGridSpec AOZ_SURFACE_CARD = NineGridSpec.FromULD
     (
         NOTEBOOK_ULD,
         NOTEBOOK_PART_LIST,
@@ -93,7 +93,7 @@ public sealed class BlueMageUIStyle : UIStyle
         new Vector4(9.0f)
     );
 
-    private static readonly NineGridSpec AOZ_SURFACE_INSET = NineGridSpec.FromUld
+    private static readonly NineGridSpec AOZ_SURFACE_INSET = NineGridSpec.FromULD
     (
         NOTEBOOK_ULD,
         NOTEBOOK_PART_LIST,
@@ -101,7 +101,7 @@ public sealed class BlueMageUIStyle : UIStyle
         new Vector4(14.0f)
     );
 
-    private static readonly NineGridSpec AOZ_SURFACE_HIGHLIGHT = NineGridSpec.FromUld
+    private static readonly NineGridSpec AOZ_SURFACE_HIGHLIGHT = NineGridSpec.FromULD
     (
         NOTEBOOK_ULD,
         NOTEBOOK_PART_LIST,
@@ -109,7 +109,7 @@ public sealed class BlueMageUIStyle : UIStyle
         new Vector4(18.0f)
     );
 
-    private static readonly NineGridSpec AOZ_SURFACE_HEADER_BAR = NineGridSpec.FromUld
+    private static readonly NineGridSpec AOZ_SURFACE_HEADER_BAR = NineGridSpec.FromULD
     (
         NOTEBOOK_ULD,
         NOTEBOOK_PART_LIST,

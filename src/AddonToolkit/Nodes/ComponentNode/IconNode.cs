@@ -84,7 +84,7 @@ public unsafe class IconNode : ComponentNode<AtkComponentIcon, AtkUldComponentDa
             NodeFlags = NodeFlags.Visible | NodeFlags.Enabled | NodeFlags.EmitsEvents,
             WrapMode  = WrapMode.Tile
         };
-        glossyImageFrame.TryLoadUldPartList(ACTION_BAR_ULD, ICON_A_FRAME_PART_LIST_ID);
+        glossyImageFrame.TryLoadULDPartList(ACTION_BAR_ULD, ICON_A_FRAME_PART_LIST_ID);
         glossyImageFrame.AttachNode(cooldownContainer);
 
         cooldownImage = new ImageNode
@@ -96,7 +96,7 @@ public unsafe class IconNode : ComponentNode<AtkComponentIcon, AtkUldComponentDa
             WrapMode  = WrapMode.Tile,
             PartID    = 80
         };
-        cooldownImage.TryLoadUldPartList(ACTION_BAR_ULD, ICON_A_RECAST_PART_LIST_ID);
+        cooldownImage.TryLoadULDPartList(ACTION_BAR_ULD, ICON_A_RECAST_PART_LIST_ID);
         cooldownImage.AttachNode(cooldownContainer);
 
         alternateCooldownContainer = new ResNode
@@ -118,7 +118,7 @@ public unsafe class IconNode : ComponentNode<AtkComponentIcon, AtkUldComponentDa
             WrapMode  = WrapMode.Tile,
             PartID    = 80
         };
-        alternateCooldownImage.TryLoadUldPartList(ACTION_BAR_ULD, ICON_A_RECAST2_PART_LIST_ID);
+        alternateCooldownImage.TryLoadULDPartList(ACTION_BAR_ULD, ICON_A_RECAST2_PART_LIST_ID);
         alternateCooldownImage.AttachNode(alternateCooldownContainer);
 
         antsContainer = new ResNode
@@ -137,7 +137,7 @@ public unsafe class IconNode : ComponentNode<AtkComponentIcon, AtkUldComponentDa
             WrapMode  = WrapMode.Tile,
             PartID    = 13
         };
-        antsImageNode.TryLoadUldPartList(ACTION_BAR_ULD, ICON_A_FRAME_PART_LIST_ID);
+        antsImageNode.TryLoadULDPartList(ACTION_BAR_ULD, ICON_A_FRAME_PART_LIST_ID);
         antsImageNode.AttachNode(antsContainer);
 
         hoveredBorderImageNode = new ImageNode
@@ -149,7 +149,7 @@ public unsafe class IconNode : ComponentNode<AtkComponentIcon, AtkUldComponentDa
             PartID    = 16,
             WrapMode  = WrapMode.Tile
         };
-        hoveredBorderImageNode.TryLoadUldPartList(ACTION_BAR_ULD, ICON_A_FRAME_PART_LIST_ID);
+        hoveredBorderImageNode.TryLoadULDPartList(ACTION_BAR_ULD, ICON_A_FRAME_PART_LIST_ID);
         hoveredBorderImageNode.AttachNode(extrasContainer);
 
         chargeCountImageNode = new ImageNode
@@ -161,7 +161,7 @@ public unsafe class IconNode : ComponentNode<AtkComponentIcon, AtkUldComponentDa
             WrapMode  = WrapMode.Tile
         };
 
-        chargeCountImageNode.TryLoadUldPartList(ACTION_BAR_ULD, ICON_A_CHARGE_ICON_PART_LIST_ID);
+        chargeCountImageNode.TryLoadULDPartList(ACTION_BAR_ULD, ICON_A_CHARGE_ICON_PART_LIST_ID);
 
         chargeCountImageNode.AttachNode(extrasContainer);
 
@@ -217,7 +217,7 @@ public unsafe class IconNode : ComponentNode<AtkComponentIcon, AtkUldComponentDa
             WrapMode  = WrapMode.Tile,
             PartID    = 17
         };
-        clickFlashImageNode.TryLoadUldPartList(ACTION_BAR_ULD, ICON_A_FRAME_PART_LIST_ID);
+        clickFlashImageNode.TryLoadULDPartList(ACTION_BAR_ULD, ICON_A_FRAME_PART_LIST_ID);
         clickFlashImageNode.AttachNode(extrasContainer);
 
         indicator1Container = new ResNode
@@ -538,7 +538,7 @@ public unsafe class IconNode : ComponentNode<AtkComponentIcon, AtkUldComponentDa
             WrapMode  = WrapMode.Stretch,
             PartID    = partID
         };
-        image.TryLoadUldPartList(ACTION_BAR_ULD, ICON_A_FRAME_PART_LIST_ID);
+        image.TryLoadULDPartList(ACTION_BAR_ULD, ICON_A_FRAME_PART_LIST_ID);
         image.AddTimeline
         (
             new TimelineBuilder()

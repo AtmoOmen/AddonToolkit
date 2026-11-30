@@ -26,7 +26,7 @@ public unsafe class DragDropNode : ComponentNode<AtkComponentDragDrop, AtkUldCom
             WrapMode  = WrapMode.Tile,
             NodeFlags = NodeFlags.Visible | NodeFlags.Enabled | NodeFlags.EmitsEvents
         };
-        DragDropBackgroundNode.TryLoadUldPart(ACTION_BAR_ULD, DRAG_TARGET_PART_LIST_ID, 0, false);
+        DragDropBackgroundNode.TryLoadULDPart(ACTION_BAR_ULD, DRAG_TARGET_PART_LIST_ID, 0, false);
         DragDropBackgroundNode.AttachNode(this);
 
         IconNode = new IconNode

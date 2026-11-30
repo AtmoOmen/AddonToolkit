@@ -32,7 +32,7 @@ internal static class NodeDebugTab
             ImGui.Text($"{(nint)node.ParentAddon:X8}");
 
             ImGui.TableNextColumn();
-            ImGui.Text($"{(nint)node.ParentUldManager:X8}");
+            ImGui.Text($"{(nint)node.ParentULDManager:X8}");
         }
     }
 }
