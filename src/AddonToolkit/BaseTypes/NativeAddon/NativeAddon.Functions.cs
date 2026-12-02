@@ -51,15 +51,10 @@ public partial class NativeAddon
     /// </remarks>
     public virtual unsafe void Close()
     {
-        if (InternalAddon is null) return;
+        if (InternalAddon is null)
+            return;
 
         DLog.Verbose($"[{InternalName}] 关闭。");
-
-        if (InternalAddon is null)
-        {
-            DLog.Verbose($"[{InternalName}] 界面关闭了，跳过调用。");
-            return;
-        }
 
         InternalAddon->Close(false);
     }
@@ -161,6 +156,64 @@ public partial class NativeAddon
         => SetWindowSize(new Vector2(width, height));
 
     /// <summary>
+    ///     按内容区域尺寸设置窗口尺寸，自动补齐外框、标题栏与内容内边距。
+    /// </summary>
+    /// <remarks>
+    ///     内容区域指节点真正可以占用的空间，左右与底部的留白保持对称。
+    /// </remarks>
+    public unsafe void SetContentSize
+    (
+        Vector2 contentSize
+    )
+    {
+        if (InternalAddon is null)
+            return;
+
+        Vector2 nonContentSize;
+
+        if (WindowNode is null)
+        {
+            nonContentSize = ContentPadding * 2.0f;
+        }
+        else
+        {
+            var insets = Style.WindowMetrics.ContentInsets;
+            var header = WindowNode.HeaderHeight;
+
+            nonContentSize = new Vector2
+            (
+                insets.X + insets.Z + (ContentPadding.X * 2.0f),
+                header   + insets.Y + insets.W + ContentPadding.Y
+            );
+        }
+
+        SetWindowSize(contentSize + nonContentSize);
+    }
+
+    /// <summary>
+    ///     按内容区域尺寸设置窗口尺寸，自动补齐外框、标题栏与内容内边距。
+    /// </summary>
+    public void SetContentSize
+    (
+        float width,
+        float height
+    )
+        => SetContentSize(new Vector2(width, height));
+
+    /// <summary>
+    ///     将窗口当前位置限制在屏幕可视范围内，用于动态调整尺寸后防止窗口越界。
+    /// </summary>
+    public unsafe void ClampWindowPositionToScreen()
+    {
+        if (InternalAddon is null ||
+            !OpenInBounds)
+            return;
+
+        var currentPosition = new Vector2(InternalAddon->X, InternalAddon->Y);
+        SetWindowPosition(GetScreenClampedPosition(currentPosition));
+    }
+
+    /// <summary>
     ///     Opens the window but only when the plugin is built in debug mode.
     /// </summary>
     [Conditional("DEBUG")]
@@ -185,11 +238,15 @@ public partial class NativeAddon
         Vector2 position
     )
     {
-        if (!OpenInBounds) return position;
+        if (!OpenInBounds)
+            return position;
 
         var screenSize = (Vector2)AtkStage.Instance()->ScreenSize;
-        var clampedX   = Math.Clamp(position.X, 0.0f, screenSize.X - Size.X);
-        var clampedY   = Math.Clamp(position.Y, 0.0f, screenSize.Y - Size.Y);
+        var maxX       = MathF.Max(0.0f, screenSize.X - Size.X);
+        var maxY       = MathF.Max(0.0f, screenSize.Y - Size.Y);
+        var clampedX   = Math.Clamp(position.X, 0.0f, maxX);
+        var clampedY   = Math.Clamp(position.Y, 0.0f, maxY);
+
         return new Vector2(clampedX, clampedY);
     }
 }
