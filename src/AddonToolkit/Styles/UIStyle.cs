@@ -89,16 +89,19 @@ public abstract class UIStyle
             _                      => STANDARD_SEPARATOR_SOLID
         };
 
-    /// <summary>按容器底板语义获取九宫格规格。</summary>
-    public virtual NineGridSpec GetSurfaceSpec(SurfaceKind kind) =>
-        kind switch
-        {
-            SurfaceKind.Inset     => STANDARD_SURFACE_INSET,
-            SurfaceKind.Card      => STANDARD_SURFACE_CARD,
-            SurfaceKind.Highlight => STANDARD_SURFACE_HIGHLIGHT,
-            SurfaceKind.HeaderBar => STANDARD_SURFACE_HEADER_BAR,
-            _                     => STANDARD_SURFACE_PANEL
-        };
+    /// <summary>按预设背景类型获取对应九宫格规格，未覆写的类型统一使用背景部件纹理（BgParts.tex）。</summary>
+    public virtual NineGridSpec GetBackgroundSpec(BackgroundType type)
+    {
+        var region = GetBackgroundRegion(type);
+
+        return NineGridSpec.Single
+        (
+            BG_PARTS_TEXTURE,
+            new Vector2(region.X, region.Y),
+            new Vector2(region.Z, region.W),
+            new Vector4(MathF.Min(region.Z, region.W) * 0.25f)
+        );
+    }
 
     #region 常量
 
@@ -344,45 +347,29 @@ public abstract class UIStyle
         true
     );
 
-    private static readonly NineGridSpec STANDARD_SURFACE_PANEL = NineGridSpec.FromULD
-    (
-        CONFIG_ULD,
-        19,
-        0,
-        new Vector4(8.0f)
-    );
-
-    private static readonly NineGridSpec STANDARD_SURFACE_INSET = NineGridSpec.FromULD
-    (
-        CONFIG_ULD,
-        19,
-        1,
-        new Vector4(9.0f)
-    );
-
-    private static readonly NineGridSpec STANDARD_SURFACE_CARD = NineGridSpec.Single
-    (
-        BG_PARTS_TEXTURE,
-        new Vector2(141.0f, 1.0f),
-        new Vector2(36.0f,  36.0f),
-        new Vector4(9.0f)
-    );
-
-    private static readonly NineGridSpec STANDARD_SURFACE_HIGHLIGHT = NineGridSpec.FromULD
-    (
-        CONFIG_ULD,
-        19,
-        2,
-        new Vector4(9.0f)
-    );
-
-    private static readonly NineGridSpec STANDARD_SURFACE_HEADER_BAR = NineGridSpec.FromULD
-    (
-        CONFIG_ULD,
-        19,
-        4,
-        new Vector4(8.0f)
-    );
-
     #endregion
+
+    // 这个是因为各个 .uld 定义的普遍不全，都会漏一两个，所以直接定义 UV。
+    private static Vector4 GetBackgroundRegion
+    (
+        BackgroundType type
+    ) =>
+        type switch
+        {
+            BackgroundType.GoldFrame       => new Vector4(1.0f,   1.0f,  32.0f, 32.0f),
+            BackgroundType.InsetFrame      => new Vector4(33.0f,  1.0f,  36.0f, 36.0f),
+            BackgroundType.GoldOutline     => new Vector4(69.0f,  1.0f,  36.0f, 36.0f),
+            BackgroundType.SplitPanel      => new Vector4(105.0f, 1.0f,  36.0f, 36.0f),
+            BackgroundType.LightFrame      => new Vector4(141.0f, 1.0f,  36.0f, 36.0f),
+            BackgroundType.SolidPanel      => new Vector4(1.0f,   33.0f, 32.0f, 32.0f),
+            BackgroundType.SoftPanel       => new Vector4(33.0f,  37.0f, 28.0f, 28.0f),
+            BackgroundType.SoftDot         => new Vector4(61.0f,  37.0f, 16.0f, 16.0f),
+            BackgroundType.HorizontalBar   => new Vector4(77.0f,  37.0f, 64.0f, 12.0f),
+            BackgroundType.LightDot        => new Vector4(141.0f, 37.0f, 16.0f, 16.0f),
+            BackgroundType.CenterPanel     => new Vector4(85.0f,  49.0f, 32.0f, 32.0f),
+            BackgroundType.CenterSoftPanel => new Vector4(117.0f, 49.0f, 24.0f, 24.0f),
+            BackgroundType.FlatPanel       => new Vector4(1.0f,   65.0f, 32.0f, 32.0f),
+            BackgroundType.SplitFlatPanel  => new Vector4(33.0f,  65.0f, 32.0f, 32.0f),
+            _                              => new Vector4(65.0f,  65.0f, 20.0f, 32.0f)
+        };
 }

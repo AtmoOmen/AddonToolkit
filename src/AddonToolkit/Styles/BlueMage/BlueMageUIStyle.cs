@@ -1,5 +1,6 @@
 using System.Numerics;
 using AddonToolkit.Classes;
+using AddonToolkit.Enums;
 using AddonToolkit.Styles.Specs;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 
@@ -22,14 +23,18 @@ public sealed class BlueMageUIStyle : UIStyle
             _                   => base.GetTextStyle(role)
         };
 
-    public override NineGridSpec GetSurfaceSpec(SurfaceKind kind) =>
-        kind switch
+    public override NineGridSpec GetBackgroundSpec(BackgroundType type) =>
+        type switch
         {
-            SurfaceKind.Inset     => AOZ_SURFACE_INSET,
-            SurfaceKind.Card      => AOZ_SURFACE_CARD,
-            SurfaceKind.Highlight => AOZ_SURFACE_HIGHLIGHT,
-            SurfaceKind.HeaderBar => AOZ_SURFACE_HEADER_BAR,
-            _                     => AOZ_SURFACE_CARD
+            BackgroundType.InsetFrame    => AOZ_BACKGROUND_INSET,
+            BackgroundType.HorizontalBar => AOZ_BACKGROUND_HEADER_BAR,
+            BackgroundType.LightFrame    => AOZ_BACKGROUND_HIGHLIGHT,
+            BackgroundType.GoldOutline   => AOZ_BACKGROUND_HIGHLIGHT,
+            BackgroundType.GoldFrame     => AOZ_BACKGROUND_CARD,
+            BackgroundType.SolidPanel    => AOZ_BACKGROUND_CARD,
+            BackgroundType.SoftPanel     => AOZ_BACKGROUND_CARD,
+            BackgroundType.FlatPanel     => AOZ_BACKGROUND_CARD,
+            _                            => base.GetBackgroundSpec(type)
         };
 
     #region 常量
@@ -86,7 +91,7 @@ public sealed class BlueMageUIStyle : UIStyle
         new Vector2(28.0f, 28.0f)
     );
 
-    private static readonly NineGridSpec AOZ_SURFACE_CARD = NineGridSpec.FromULD
+    private static readonly NineGridSpec AOZ_BACKGROUND_CARD = NineGridSpec.FromULD
     (
         NOTEBOOK_ULD,
         NOTEBOOK_PART_LIST,
@@ -94,7 +99,7 @@ public sealed class BlueMageUIStyle : UIStyle
         new Vector4(9.0f)
     );
 
-    private static readonly NineGridSpec AOZ_SURFACE_INSET = NineGridSpec.FromULD
+    private static readonly NineGridSpec AOZ_BACKGROUND_INSET = NineGridSpec.FromULD
     (
         NOTEBOOK_ULD,
         NOTEBOOK_PART_LIST,
@@ -102,7 +107,7 @@ public sealed class BlueMageUIStyle : UIStyle
         new Vector4(14.0f)
     );
 
-    private static readonly NineGridSpec AOZ_SURFACE_HIGHLIGHT = NineGridSpec.FromULD
+    private static readonly NineGridSpec AOZ_BACKGROUND_HIGHLIGHT = NineGridSpec.FromULD
     (
         NOTEBOOK_ULD,
         NOTEBOOK_PART_LIST,
@@ -110,7 +115,7 @@ public sealed class BlueMageUIStyle : UIStyle
         new Vector4(18.0f)
     );
 
-    private static readonly NineGridSpec AOZ_SURFACE_HEADER_BAR = NineGridSpec.FromULD
+    private static readonly NineGridSpec AOZ_BACKGROUND_HEADER_BAR = NineGridSpec.FromULD
     (
         NOTEBOOK_ULD,
         NOTEBOOK_PART_LIST,

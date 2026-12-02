@@ -60,14 +60,18 @@ public sealed class IslandUIStyle : UIStyle
             _                      => ISLAND_SEPARATOR_HEADER
         };
 
-    public override NineGridSpec GetSurfaceSpec(SurfaceKind kind) =>
-        kind switch
+    public override NineGridSpec GetBackgroundSpec(BackgroundType type) =>
+        type switch
         {
-            SurfaceKind.Inset     => ISLAND_SURFACE_INSET,
-            SurfaceKind.Card      => ISLAND_SURFACE_CARD,
-            SurfaceKind.Highlight => ISLAND_SURFACE_HIGHLIGHT,
-            SurfaceKind.HeaderBar => ISLAND_SURFACE_HEADER_BAR,
-            _                     => ISLAND_SURFACE_PANEL
+            BackgroundType.InsetFrame    => ISLAND_BACKGROUND_INSET,
+            BackgroundType.HorizontalBar => ISLAND_BACKGROUND_HEADER_BAR,
+            BackgroundType.LightFrame    => ISLAND_BACKGROUND_HIGHLIGHT,
+            BackgroundType.GoldOutline   => ISLAND_BACKGROUND_HIGHLIGHT,
+            BackgroundType.GoldFrame     => ISLAND_BACKGROUND_CARD,
+            BackgroundType.SolidPanel    => ISLAND_BACKGROUND_PANEL,
+            BackgroundType.SoftPanel     => ISLAND_BACKGROUND_PANEL,
+            BackgroundType.FlatPanel     => ISLAND_BACKGROUND_PANEL,
+            _                            => base.GetBackgroundSpec(type)
         };
 
     #region 常量
@@ -282,7 +286,7 @@ public sealed class IslandUIStyle : UIStyle
         6.0f
     );
 
-    private static readonly NineGridSpec ISLAND_SURFACE_PANEL = NineGridSpec.FromULD
+    private static readonly NineGridSpec ISLAND_BACKGROUND_PANEL = NineGridSpec.FromULD
     (
         WINDOW_ULD,
         WINDOW_PART_LIST,
@@ -290,7 +294,7 @@ public sealed class IslandUIStyle : UIStyle
         new Vector4(10.0f)
     );
 
-    private static readonly NineGridSpec ISLAND_SURFACE_INSET = NineGridSpec.Single
+    private static readonly NineGridSpec ISLAND_BACKGROUND_INSET = NineGridSpec.Single
     (
         WINDOW_TEXTURE,
         new Vector2(408.0f, 168.0f),
@@ -298,7 +302,7 @@ public sealed class IslandUIStyle : UIStyle
         new Vector4(8.0f)
     );
 
-    private static readonly NineGridSpec ISLAND_SURFACE_CARD = NineGridSpec.FromULD
+    private static readonly NineGridSpec ISLAND_BACKGROUND_CARD = NineGridSpec.FromULD
     (
         WINDOW_ULD,
         WINDOW_PART_LIST,
@@ -306,7 +310,7 @@ public sealed class IslandUIStyle : UIStyle
         new Vector4(10.0f)
     );
 
-    private static readonly NineGridSpec ISLAND_SURFACE_HIGHLIGHT = NineGridSpec.FromULD
+    private static readonly NineGridSpec ISLAND_BACKGROUND_HIGHLIGHT = NineGridSpec.FromULD
     (
         WINDOW_ULD,
         WINDOW_PART_LIST,
@@ -314,7 +318,7 @@ public sealed class IslandUIStyle : UIStyle
         new Vector4(20.0f)
     );
 
-    private static readonly NineGridSpec ISLAND_SURFACE_HEADER_BAR = NineGridSpec.FromULD
+    private static readonly NineGridSpec ISLAND_BACKGROUND_HEADER_BAR = NineGridSpec.FromULD
     (
         WINDOW_ULD,
         WINDOW_PART_LIST,

@@ -3,7 +3,6 @@ using AddonToolkit.BaseTypes;
 using AddonToolkit.Classes;
 using AddonToolkit.Enums;
 using AddonToolkit.Interfaces;
-using AddonToolkit.Presets;
 using AddonToolkit.Styles;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 
@@ -14,13 +13,13 @@ namespace AddonToolkit.Nodes;
 /// </summary>
 public abstract class LayoutNode : ResNode, ILayoutNode, IChildLayoutObserver
 {
-    private bool         isUpdatingLayout;
-    private bool         layoutDirty;
-    private bool         pendingLayoutAfterResume;
-    private int          suspendDepth;
-    private Vector2      lastLayoutSize;
-    private NodeBase?    backgroundNode;
-    private SurfaceKind? surface;
+    private bool            isUpdatingLayout;
+    private bool            layoutDirty;
+    private bool            pendingLayoutAfterResume;
+    private int             suspendDepth;
+    private Vector2         lastLayoutSize;
+    private NodeBase?       backgroundNode;
+    private BackgroundType? backgroundType;
 
     /// <summary>
     ///     获取受管理的子节点集合。
@@ -82,19 +81,8 @@ public abstract class LayoutNode : ResNode, ILayoutNode, IChildLayoutObserver
         get => backgroundNode;
         set
         {
-            if (ReferenceEquals(backgroundNode, value))
-                return;
-
-            if (backgroundNode is { IsDisposed: false } oldBackground)
-                oldBackground.Dispose();
-
-            backgroundNode = value;
-
-            if (backgroundNode is null)
-                return;
-
-            backgroundNode.AttachNode(this, NodePosition.AsFirstChild);
-            RequestBackgroundUpdate();
+            backgroundType = null;
+            SetBackgroundNode(value);
         }
     }
 
@@ -156,65 +144,78 @@ public abstract class LayoutNode : ResNode, ILayoutNode, IChildLayoutObserver
     }
 
     /// <inheritdoc />
-    public SurfaceKind? Surface
+    public BackgroundType? Background
     {
-        get => surface;
+        get => backgroundType;
         set
         {
-            if (surface == value)
+            if (backgroundType == value)
                 return;
 
-            surface = value;
-            ApplySurface(ResolvedStyle);
+            backgroundType = value;
+
+            if (value is { } type)
+                ApplyBackground(ResolvedStyle.GetBackgroundSpec(type));
+            else
+                SetBackgroundNode(null);
         }
     }
 
     /// <inheritdoc />
     public NineGridNode SetBackground(BackgroundType type = BackgroundType.GoldFrame)
     {
-        surface = null;
-
-        if (backgroundNode is NineGridNode { IsDisposed: false } existing)
-        {
-            NodePresets.ApplyBackground(existing, type);
-            return existing;
-        }
-
-        var node = NodePresets.CreateBackground(type);
-        BackgroundNode = node;
-        return node;
+        backgroundType = type;
+        return ApplyBackground(ResolvedStyle.GetBackgroundSpec(type));
     }
 
     /// <inheritdoc />
     protected override void OnStyleChanged(UIStyle style)
     {
         base.OnStyleChanged(style);
-        if (surface is not null)
-            ApplySurface(style);
+
+        if (backgroundType is { } type)
+            ApplyBackground(style.GetBackgroundSpec(type));
     }
 
-    private void ApplySurface(UIStyle style)
+    private NineGridNode ApplyBackground
+    (
+        NineGridSpec spec
+    )
     {
-        if (surface is not { } kind)
-        {
-            BackgroundNode = null;
-            return;
-        }
-
-        var spec = style.GetSurfaceSpec(kind);
-
         if (backgroundNode is NineGridNode { IsDisposed: false } existing)
         {
             existing.NineGrid = spec;
             RequestBackgroundUpdate();
-            return;
+            return existing;
         }
 
         var node = new NineGridNode
         {
             NineGrid = spec
         };
-        BackgroundNode = node;
+        SetBackgroundNode(node);
+
+        return node;
+    }
+
+    private void SetBackgroundNode
+    (
+        NodeBase? value
+    )
+    {
+        if (ReferenceEquals(backgroundNode, value))
+            return;
+
+        if (backgroundNode is { IsDisposed: false } oldBackground)
+            oldBackground.Dispose();
+
+        backgroundNode = value;
+
+        if (backgroundNode is null)
+            return;
+
+        backgroundNode.AttachNode(this, NodePosition.AsFirstChild);
+        RequestBackgroundUpdate();
     }
 
     /// <inheritdoc />
@@ -226,6 +227,7 @@ public abstract class LayoutNode : ResNode, ILayoutNode, IChildLayoutObserver
             return null;
 
         backgroundNode = null;
+        backgroundType = null;
 
         if (!current.IsDisposed)
             current.DetachNode();

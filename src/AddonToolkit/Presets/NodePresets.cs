@@ -1,6 +1,7 @@
 using System.Numerics;
 using AddonToolkit.Classes;
 using AddonToolkit.Enums;
+using AddonToolkit.Styles;
 using AddonToolkit.Nodes;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using Lumina.Text.ReadOnly;
@@ -26,14 +27,8 @@ public static class NodePresets
         return node;
     }
 
-    public static void ApplyBackground(NineGridNode node, BackgroundType type)
-    {
-        var region = GetBackgroundRegion(type);
-        node.TexturePath        = BG_PARTS_TEXTURE;
-        node.TextureCoordinates = new Vector2(region.X, region.Y);
-        node.TextureSize        = new Vector2(region.Z, region.W);
-        node.Offsets            = new Vector4(MathF.Min(region.Z, region.W) * 0.25f);
-    }
+    public static void ApplyBackground(NineGridNode node, BackgroundType type) =>
+        node.NineGrid = UIStyles.Standard.GetBackgroundSpec(type);
 
     public static ImageNode CreateInfoMarker() =>
         new()
@@ -122,27 +117,6 @@ public static class NodePresets
 
         return container;
     }
-
-    private static Vector4 GetBackgroundRegion(BackgroundType type) =>
-        type switch
-        {
-            BackgroundType.GoldFrame       => new Vector4(1.0f,   1.0f,  32.0f, 32.0f),
-            BackgroundType.InsetFrame      => new Vector4(33.0f,  1.0f,  36.0f, 36.0f),
-            BackgroundType.GoldOutline     => new Vector4(69.0f,  1.0f,  36.0f, 36.0f),
-            BackgroundType.SplitPanel      => new Vector4(105.0f, 1.0f,  36.0f, 36.0f),
-            BackgroundType.LightFrame      => new Vector4(141.0f, 1.0f,  36.0f, 36.0f),
-            BackgroundType.SolidPanel      => new Vector4(1.0f,   33.0f, 32.0f, 32.0f),
-            BackgroundType.SoftPanel       => new Vector4(33.0f,  37.0f, 28.0f, 28.0f),
-            BackgroundType.SoftDot         => new Vector4(61.0f,  37.0f, 16.0f, 16.0f),
-            BackgroundType.HorizontalBar   => new Vector4(77.0f,  37.0f, 64.0f, 12.0f),
-            BackgroundType.LightDot        => new Vector4(141.0f, 37.0f, 16.0f, 16.0f),
-            BackgroundType.CenterPanel     => new Vector4(85.0f,  49.0f, 32.0f, 32.0f),
-            BackgroundType.CenterSoftPanel => new Vector4(117.0f, 49.0f, 24.0f, 24.0f),
-            BackgroundType.FlatPanel       => new Vector4(1.0f,   65.0f, 32.0f, 32.0f),
-            BackgroundType.SplitFlatPanel  => new Vector4(33.0f,  65.0f, 32.0f, 32.0f),
-            BackgroundType.VerticalBar     => new Vector4(65.0f,  65.0f, 20.0f, 32.0f),
-            _                              => throw new ArgumentOutOfRangeException(nameof(type), type, null)
-        };
 
     private static Vector4 GetCircleIconRegion(CircleButtonIcon icon) =>
         icon switch
@@ -265,7 +239,6 @@ public static class NodePresets
     #region 常量
 
     private const string PARTY_BORDER_TEXTURE      = "ui/uld/PartyListTargetBase.tex";
-    private const string BG_PARTS_TEXTURE          = "ui/uld/BgParts.tex";
     private const string CIRCLE_BUTTONS_TEXTURE    = "ui/uld/CircleButtons.tex";
     private const string CIRCLE_BUTTONS_HR_TEXTURE = "ui/uld/img04/CircleButtons_hr1.tex";
     private const string CAMERA_SETTINGS_TEXTURE   = "ui/uld/CameraSettings.tex";

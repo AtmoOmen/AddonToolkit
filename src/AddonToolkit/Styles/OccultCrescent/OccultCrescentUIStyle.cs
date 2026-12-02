@@ -1,5 +1,6 @@
 using System.Numerics;
 using AddonToolkit.Classes;
+using AddonToolkit.Enums;
 using AddonToolkit.Styles.Specs;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 
@@ -35,13 +36,15 @@ public sealed class OccultCrescentUIStyle : UIStyle
             _                                           => base.GetSeparatorSpec(kind)
         };
 
-    public override NineGridSpec GetSurfaceSpec(SurfaceKind kind) =>
-        kind switch
+    public override NineGridSpec GetBackgroundSpec(BackgroundType type) =>
+        type switch
         {
-            SurfaceKind.HeaderBar => MKD_SURFACE_HEADER_BAR,
-            SurfaceKind.Panel     => MKD_SURFACE_PANEL,
-            SurfaceKind.Card      => MKD_SURFACE_CARD,
-            _                     => base.GetSurfaceSpec(kind)
+            BackgroundType.HorizontalBar => MKD_BACKGROUND_HEADER_BAR,
+            BackgroundType.GoldFrame     => MKD_BACKGROUND_CARD,
+            BackgroundType.SolidPanel    => MKD_BACKGROUND_PANEL,
+            BackgroundType.SoftPanel     => MKD_BACKGROUND_PANEL,
+            BackgroundType.FlatPanel     => MKD_BACKGROUND_PANEL,
+            _                            => base.GetBackgroundSpec(type)
         };
 
     #region 常量
@@ -130,7 +133,7 @@ public sealed class OccultCrescentUIStyle : UIStyle
         6.0f
     );
 
-    private static readonly NineGridSpec MKD_SURFACE_PANEL = NineGridSpec.Single
+    private static readonly NineGridSpec MKD_BACKGROUND_PANEL = NineGridSpec.Single
     (
         WINDOW_TEXTURE,
         new Vector2(62.0f, 1.0f),
@@ -138,7 +141,7 @@ public sealed class OccultCrescentUIStyle : UIStyle
         new Vector4(16.0f)
     );
 
-    private static readonly NineGridSpec MKD_SURFACE_CARD = NineGridSpec.Single
+    private static readonly NineGridSpec MKD_BACKGROUND_CARD = NineGridSpec.Single
     (
         WINDOW_TEXTURE,
         new Vector2(1.0f,  0.0f),
@@ -146,7 +149,7 @@ public sealed class OccultCrescentUIStyle : UIStyle
         new Vector4(20.0f)
     );
 
-    private static readonly NineGridSpec MKD_SURFACE_HEADER_BAR = NineGridSpec.Single
+    private static readonly NineGridSpec MKD_BACKGROUND_HEADER_BAR = NineGridSpec.Single
     (
         WINDOW_TEXTURE,
         new Vector2(110.0f, 0.0f),

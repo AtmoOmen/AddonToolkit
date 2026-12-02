@@ -51,13 +51,16 @@ public sealed class CosmicExplorationUIStyle : UIStyle
             _                      => base.GetSeparatorSpec(kind)
         };
 
-    public override NineGridSpec GetSurfaceSpec(SurfaceKind kind) =>
-        kind switch
+    public override NineGridSpec GetBackgroundSpec(BackgroundType type) =>
+        type switch
         {
-            SurfaceKind.Inset     => WKS_SURFACE_INSET,
-            SurfaceKind.Card      => WKS_SURFACE_CARD,
-            SurfaceKind.HeaderBar => WKS_SURFACE_HEADER_BAR,
-            _                     => WKS_SURFACE_INSET
+            BackgroundType.InsetFrame    => WKS_BACKGROUND_INSET,
+            BackgroundType.HorizontalBar => WKS_BACKGROUND_HEADER_BAR,
+            BackgroundType.GoldFrame     => WKS_BACKGROUND_CARD,
+            BackgroundType.SolidPanel    => WKS_BACKGROUND_CARD,
+            BackgroundType.SoftPanel     => WKS_BACKGROUND_CARD,
+            BackgroundType.FlatPanel     => WKS_BACKGROUND_CARD,
+            _                            => base.GetBackgroundSpec(type)
         };
 
     #region 常量
@@ -202,7 +205,7 @@ public sealed class CosmicExplorationUIStyle : UIStyle
         16.0f
     );
 
-    private static readonly NineGridSpec WKS_SURFACE_INSET = NineGridSpec.FromULD
+    private static readonly NineGridSpec WKS_BACKGROUND_INSET = NineGridSpec.FromULD
     (
         WINDOW_ULD,
         WINDOW_PART_LIST,
@@ -210,7 +213,7 @@ public sealed class CosmicExplorationUIStyle : UIStyle
         new Vector4(16.0f)
     );
 
-    private static readonly NineGridSpec WKS_SURFACE_CARD = NineGridSpec.FromULD
+    private static readonly NineGridSpec WKS_BACKGROUND_CARD = NineGridSpec.FromULD
     (
         WINDOW_ULD,
         WINDOW_PART_LIST,
@@ -218,7 +221,7 @@ public sealed class CosmicExplorationUIStyle : UIStyle
         new Vector4(16.0f)
     );
 
-    private static readonly NineGridSpec WKS_SURFACE_HEADER_BAR = NineGridSpec.FromULD
+    private static readonly NineGridSpec WKS_BACKGROUND_HEADER_BAR = NineGridSpec.FromULD
     (
         WINDOW_ULD,
         WINDOW_PART_LIST,
