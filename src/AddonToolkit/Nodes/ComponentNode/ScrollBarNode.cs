@@ -17,6 +17,7 @@ public unsafe class ScrollBarNode : ComponentNode<AtkComponentScrollBar, AtkUldC
     public ScrollBarNode()
     {
         SetInternalComponentType(ComponentType.ScrollBar);
+        NavigationPolicy = NavigationPolicy.Excluded;
 
         BackgroundButtonNode = new ScrollBarBackgroundButtonNode
         {

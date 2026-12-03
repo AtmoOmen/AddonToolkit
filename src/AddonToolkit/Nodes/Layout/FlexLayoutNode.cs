@@ -319,10 +319,6 @@ public class FlexLayoutNode : LayoutNode
     }
 
     /// <inheritdoc />
-    protected override void RecalculateNavigationCore() =>
-        ApplyLinearNavigation(Orientation is LayoutOrientation.Horizontal, Reverse);
-
-    /// <inheritdoc />
     protected override void Dispose(bool disposing, bool isNativeDestructor)
     {
         if (disposing &&

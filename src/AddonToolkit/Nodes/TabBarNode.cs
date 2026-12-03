@@ -1,14 +1,14 @@
 using System.Numerics;
-using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.Classes;
+using AddonToolkit.Enums;
 using AddonToolkit.Interfaces;
 using AddonToolkit.Timelines;
+using FFXIVClientStructs.FFXIV.Component.GUI;
 using Lumina.Text.ReadOnly;
-using AddonToolkit.Enums;
 
 namespace AddonToolkit.Nodes;
 
-public class TabBarNode : ResNode, IControllerNavigable, ILayoutUpdatable
+public class TabBarNode : ResNode, ILayoutUpdatable
 {
     private readonly List<RadioButtonNode> radioButtons = [];
 
@@ -31,54 +31,6 @@ public class TabBarNode : ResNode, IControllerNavigable, ILayoutUpdatable
         {
             foreach (var tabBarEntry in value)
                 AddTab(tabBarEntry);
-        }
-    }
-
-    /// <inheritdoc />
-    public int NavIndex
-    {
-        get;
-        set
-        {
-            if (field == value)
-                return;
-
-            field = value;
-            RecalculateLayout();
-        }
-    }
-
-    /// <inheritdoc />
-    public int NavLeft { get; set; }
-
-    /// <inheritdoc />
-    public int NavRight { get; set; }
-
-    /// <inheritdoc />
-    public int NavUp
-    {
-        get;
-        set
-        {
-            if (field == value)
-                return;
-
-            field = value;
-            RecalculateLayout();
-        }
-    }
-
-    /// <inheritdoc />
-    public int NavDown
-    {
-        get;
-        set
-        {
-            if (field == value)
-                return;
-
-            field = value;
-            RecalculateLayout();
         }
     }
 
@@ -342,24 +294,6 @@ public class TabBarNode : ResNode, IControllerNavigable, ILayoutUpdatable
             }
             else if (index == radioButtons.Count - 1)
                 button.Width = step + 2.5f;
-
-            if (NavIndex is not 0)
-            {
-                button.NavIndex = NavIndex + index;
-
-                if (index is 0)
-                    button.NavLeft = radioButtons.Count - 1 + NavIndex;
-                else
-                    button.NavLeft = index - 1 + NavIndex;
-
-                if (index == radioButtons.Count - 1)
-                    button.NavRight = NavIndex;
-                else
-                    button.NavRight = index + 1 + NavIndex;
-
-                button.NavUp   = NavUp;
-                button.NavDown = NavDown;
-            }
         }
     }
 

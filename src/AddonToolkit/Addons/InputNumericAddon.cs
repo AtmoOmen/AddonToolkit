@@ -91,7 +91,8 @@ public sealed unsafe class InputNumericAddon
             Max             = Max,
             Step            = Step,
             OnValueUpdate   = value => OnValueChanged?.Invoke(value),
-            OnInputComplete = _ => Confirm()
+            OnInputComplete = _ => Confirm(),
+            IsInitialFocus  = true
         };
         InputNode.SetValueSilent(InitialValue);
 
@@ -110,15 +111,12 @@ public sealed unsafe class InputNumericAddon
             Orientation = LayoutOrientation.Horizontal,
             Justify     = LayoutJustify.Center,
             ItemSpacing = 8.0f,
-            AutoSize    = LayoutAutoSize.Height,
-            NavIndex    = 1
+            AutoSize    = LayoutAutoSize.Height
         };
 
         buttonRow.AddNode(CreateDialogButton(572, ConfirmButtonText, Confirm));
         buttonRow.AddNode(CreateDialogButton(2,   CancelButtonText,  Cancel));
         rootLayout.AddNode(buttonRow);
-
-        addon->FocusNode = InputNode;
     }
 
     /// <inheritdoc />

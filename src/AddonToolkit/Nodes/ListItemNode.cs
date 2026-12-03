@@ -194,25 +194,6 @@ public abstract class ListItemNode<T> : LayerLayoutNode
 
     public virtual void Update() { }
 
-    public virtual void ProcessNav
-    (
-        int index,
-        int up,
-        int down,
-        int left,
-        int right
-    )
-    {
-        if (navFocusNode is null)
-            return;
-
-        navFocusNode.NavIndex = index;
-        navFocusNode.NavUp    = up;
-        navFocusNode.NavDown  = down;
-        navFocusNode.NavLeft  = left;
-        navFocusNode.NavRight = right;
-    }
-
     protected abstract void SetNodeData(T itemData);
 
     protected virtual void OnNavSelected()

@@ -104,7 +104,10 @@ public abstract unsafe class ComponentNode<T, TU> : ComponentNode where T : unma
         set
         {
             if (IsEnabled != value)
+            {
                 ComponentBase->SetEnabledState(value);
+                NotifyNavigationDirty();
+            }
         }
     }
 

@@ -18,6 +18,8 @@ internal class ResizeButtonNode : CustomComponentNode
         ResizeDirection direction
     )
     {
+        NavigationPolicy = NavigationPolicy.Excluded;
+
         UnselectedImageNode = new ImageNode
         {
             TexturePath        = "ui/uld/ChatLog.tex",

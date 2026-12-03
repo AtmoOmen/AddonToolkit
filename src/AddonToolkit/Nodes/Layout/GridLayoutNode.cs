@@ -6,7 +6,7 @@ using AddonToolkit.Enums;
 namespace AddonToolkit.Nodes;
 
 /// <summary>
-///     支持显式行列轨道定义、自动流式填位、跨行跨列、间距与二维手柄导航的网格布局容器。
+///     支持显式行列轨道定义、自动流式填位、跨行跨列与间距的网格布局容器。
 /// </summary>
 public class GridLayoutNode : LayoutNode
 {
@@ -314,96 +314,6 @@ public class GridLayoutNode : LayoutNode
 
         if (needSecond)
             RequestSecondPass();
-    }
-
-    /// <inheritdoc />
-    protected override void RecalculateNavigationCore()
-    {
-        var colCount = columns.Count > 0 ?
-                           columns.Count :
-                           Math.Max(1, AutoColumns);
-        var placements = PlaceItems(colCount, out var rowCount);
-
-        if (placements.Count is 0 ||
-            rowCount <= 0)
-            return;
-
-        var gridMap  = new int[rowCount, colCount];
-        var navNodes = new List<GridNavItem>();
-
-        for (var r = 0; r < rowCount; r++)
-        {
-            for (var c = 0; c < colCount; c++)
-                gridMap[r, c] = -1;
-        }
-
-        foreach (var placement in placements)
-        {
-            if (NodeList[placement.ChildIndex] is not ComponentNode component ||
-                component.IsDisposed                                          ||
-                !component.IsVisible)
-                continue;
-
-            var navSlot = navNodes.Count;
-            navNodes.Add(new GridNavItem(component, placement.Row, placement.Column));
-
-            for (var r = placement.Row; r < placement.Row + placement.RowSpan; r++)
-            {
-                for (var c = placement.Column; c < placement.Column + placement.ColumnSpan; c++)
-                {
-                    if (r < rowCount &&
-                        c < colCount)
-                        gridMap[r, c] = navSlot;
-                }
-            }
-        }
-
-        if (navNodes.Count is 0)
-            return;
-
-        for (var i = 0; i < navNodes.Count; i++)
-        {
-            var item = navNodes[i];
-            item.Node.NavIndex = NavIndex + i;
-            item.Node.NavLeft  = FindNeighbor(gridMap, rowCount, colCount, item.Row, item.Column, 0,  -1, i, NavLeft);
-            item.Node.NavRight = FindNeighbor(gridMap, rowCount, colCount, item.Row, item.Column, 0,  1,  i, NavRight);
-            item.Node.NavUp    = FindNeighbor(gridMap, rowCount, colCount, item.Row, item.Column, -1, 0,  i, NavUp);
-            item.Node.NavDown  = FindNeighbor(gridMap, rowCount, colCount, item.Row, item.Column, 1,  0,  i, NavDown);
-        }
-    }
-
-    private int FindNeighbor
-    (
-        int[,] gridMap,
-        int    rowCount,
-        int    colCount,
-        int    startRow,
-        int    startCol,
-        int    dRow,
-        int    dCol,
-        int    selfSlot,
-        int    fallbackNav
-    )
-    {
-        var row = startRow + dRow;
-        var col = startCol + dCol;
-
-        while (row >= 0       &&
-               row < rowCount &&
-               col >= 0       &&
-               col < colCount)
-        {
-            var slot = gridMap[row, col];
-
-            if (slot >= 0 &&
-                slot != selfSlot)
-                return NavIndex + slot;
-
-            row += dRow;
-            col += dCol;
-        }
-
-        return fallbackNav;
     }
 
     private List<CellPlacement> PlaceItems(int colCount, out int rowCount)
@@ -733,12 +643,5 @@ public class GridLayoutNode : LayoutNode
         int Column,
         int RowSpan,
         int ColumnSpan
-    );
-
-    private readonly record struct GridNavItem
-    (
-        ComponentNode Node,
-        int           Row,
-        int           Column
     );
 }

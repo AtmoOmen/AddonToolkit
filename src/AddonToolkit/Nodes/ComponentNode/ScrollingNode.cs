@@ -10,7 +10,7 @@ namespace AddonToolkit.Nodes;
 /// <summary>
 ///     提供视口裁剪、滚动条排布与内置弹性内容布局的滚动容器节点。
 /// </summary>
-public unsafe class ScrollingNode : ResNode, ILayoutUpdatable, IControllerNavigable
+public unsafe class ScrollingNode : ResNode, ILayoutUpdatable
 {
     private readonly ResNode       viewportNode;
     private readonly CollisionNode collisionNode;
@@ -271,41 +271,6 @@ public unsafe class ScrollingNode : ResNode, ILayoutUpdatable, IControllerNaviga
         set => ScrollBarNode.OnValueChanged = value;
     }
 
-    /// <inheritdoc />
-    public int NavIndex
-    {
-        get => ContentNode.NavIndex;
-        set => ContentNode.NavIndex = value;
-    }
-
-    /// <inheritdoc />
-    public int NavLeft
-    {
-        get => ContentNode.NavLeft;
-        set => ContentNode.NavLeft = value;
-    }
-
-    /// <inheritdoc />
-    public int NavRight
-    {
-        get => ContentNode.NavRight;
-        set => ContentNode.NavRight = value;
-    }
-
-    /// <inheritdoc />
-    public int NavUp
-    {
-        get => ContentNode.NavUp;
-        set => ContentNode.NavUp = value;
-    }
-
-    /// <inheritdoc />
-    public int NavDown
-    {
-        get => ContentNode.NavDown;
-        set => ContentNode.NavDown = value;
-    }
-
     /// <summary>
     ///     挂起内容布局与滚动参数重算直至返回句柄释放，用于批量更新防抖。
     /// </summary>
@@ -432,9 +397,21 @@ public unsafe class ScrollingNode : ResNode, ILayoutUpdatable, IControllerNaviga
             return;
 
         var isHorizontal = Orientation is LayoutOrientation.Horizontal;
-        var nodeStart = isHorizontal ?
-                            node.X :
-                            node.Y;
+        var nodeStart    = 0f;
+        var current      = node;
+
+        while (current is not null &&
+               current != ContentNode)
+        {
+            nodeStart += isHorizontal ?
+                             current.X :
+                             current.Y;
+            current = current.ParentNode;
+        }
+
+        if (current != ContentNode)
+            return;
+
         var nodeSpan = isHorizontal ?
                            node.Width :
                            node.Height;
@@ -442,11 +419,11 @@ public unsafe class ScrollingNode : ResNode, ILayoutUpdatable, IControllerNaviga
         var viewportSpan = isHorizontal ?
                                ViewportWidth :
                                ViewportHeight;
-        var current = ScrollPosition;
+        var scrollPosition = ScrollPosition;
 
-        if (nodeStart < current)
+        if (nodeStart < scrollPosition)
             ScrollPosition = nodeStart;
-        else if (nodeEnd > current + viewportSpan)
+        else if (nodeEnd > scrollPosition + viewportSpan)
             ScrollPosition = nodeEnd - viewportSpan;
     }
 

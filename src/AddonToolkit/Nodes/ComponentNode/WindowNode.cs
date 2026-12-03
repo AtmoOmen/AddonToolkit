@@ -23,6 +23,7 @@ public unsafe class WindowNode : ComponentNode<AtkComponentWindow, AtkUldCompone
     {
         windowStyle     = style ?? UIStyles.Standard;
         this.showHeader = showHeader;
+        NavigationPolicy = NavigationPolicy.Excluded;
 
         SetInternalComponentType(ComponentType.Window);
         Style = windowStyle;
@@ -214,7 +215,7 @@ public unsafe class WindowNode : ComponentNode<AtkComponentWindow, AtkUldCompone
 
     public TextNode TitleNode { get; }
 
-    public AtkUnitBase* OwnerAddon
+    public new AtkUnitBase* OwnerAddon
     {
         get => Component->OwnerUnitBase;
         set => Component->OwnerUnitBase = value;

@@ -8,7 +8,7 @@ namespace AddonToolkit.Interfaces;
 /// <summary>
 ///     定义现代布局容器的通用能力。
 /// </summary>
-public interface ILayoutNode : ILayoutUpdatable, IControllerNavigable
+public interface ILayoutNode : ILayoutUpdatable
 {
     /// <summary>
     ///     获取当前布局容器管理的所有子节点只读视图。

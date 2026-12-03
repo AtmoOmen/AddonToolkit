@@ -4,6 +4,8 @@ using FFXIVClientStructs.FFXIV.Client.System.Memory;
 using FFXIVClientStructs.FFXIV.Client.System.String;
 using FFXIVClientStructs.FFXIV.Client.UI;
 using FFXIVClientStructs.FFXIV.Component.GUI;
+using AddonToolkit.Enums;
+using AddonToolkit.Internal.Navigation;
 using AddonToolkit.Nodes;
 
 namespace AddonToolkit.BaseTypes;
@@ -20,10 +22,67 @@ public unsafe partial class NativeAddon
     /// </summary>
     protected internal AtkUnitBase* InternalAddon { get; private set; }
 
+    private bool navigationDirty;
+
+    /// <summary>
+    ///     获取或设置是否由界面自动重建手柄导航图。
+    /// </summary>
+    public bool AutoNavigation
+    {
+        get;
+        set
+        {
+            if (field == value)
+                return;
+
+            field = value;
+
+            if (value)
+                MarkNavigationDirty();
+        }
+    } = true;
+
+    /// <summary>
+    ///     获取或设置手柄导航到达边缘时的回绕方式。
+    /// </summary>
+    public NavigationWrapMode NavigationWrapMode
+    {
+        get;
+        set
+        {
+            if (field == value)
+                return;
+
+            field = value;
+            MarkNavigationDirty();
+        }
+    } = NavigationWrapMode.None;
+
+    internal void MarkNavigationDirty() =>
+        navigationDirty = true;
+
+    /// <summary>
+    ///     立即重建当前界面的手柄导航图。
+    /// </summary>
+    public void RebuildNavigation()
+    {
+        navigationDirty = false;
+        ControllerNavigationSolver.Rebuild(this);
+    }
+
+    internal bool ConsumeNavigationDirty()
+    {
+        if (!navigationDirty)
+            return false;
+
+        navigationDirty = false;
+        return true;
+    }
+
     /// <summary>
     ///     Gets the window node for this addon, or null when <see cref="HasWindowNode" /> is false or the addon is an overlay.
     /// </summary>
-    protected WindowNode? WindowNode { get; private set; }
+    protected internal WindowNode? WindowNode { get; private set; }
 
     /// <summary>
     ///     Root node for this NativeAddon.
@@ -82,7 +141,8 @@ public unsafe partial class NativeAddon
             NodeID          = 1,
             NodeFlags       = NodeFlags.Visible | NodeFlags.Enabled | NodeFlags.Fill,
             IsAddonRootNode = true,
-            Style           = Style
+            Style           = Style,
+            OwnerAddon      = this
         };
 
         if (!IsOverlayAddon &&

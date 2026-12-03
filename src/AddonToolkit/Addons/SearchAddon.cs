@@ -107,9 +107,7 @@ public class SearchAddon<T, TNode> : NativeAddon
             OnInputReceived = OnSearchInputReceived,
             OnInputComplete = OnSearchInputComplete,
             OnEscapeEntered = OnCancelClicked,
-            NavIndex        = SEARCH_NAV_INDEX,
-            NavDown         = RESULTS_NAV_INDEX,
-            NavUp           = CONFIRM_NAV_INDEX
+            IsInitialFocus  = true
         };
         SearchInputNode.ApplySearchPlaceholder();
 
@@ -118,12 +116,7 @@ public class SearchAddon<T, TNode> : NativeAddon
             NodeReferenceData      = ItemReferenceData,
             OptionsList            = [],
             AllowMultipleSelection = AllowMultiselect,
-            ItemSpacing            = RESULT_SPACING,
-            NavIndex               = RESULTS_NAV_INDEX,
-            NavUp                  = SEARCH_NAV_INDEX,
-            NavDown                = CONFIRM_NAV_INDEX,
-            NavLeft                = SEARCH_NAV_INDEX,
-            NavRight               = CONFIRM_NAV_INDEX
+            ItemSpacing            = RESULT_SPACING
         };
 
         var buttonRow = new FlexLayoutNode
@@ -138,24 +131,14 @@ public class SearchAddon<T, TNode> : NativeAddon
                     Size      = new Vector2(BUTTON_WIDTH, CONTROL_HEIGHT),
                     TextID    = CONFIRM_TEXT_ID,
                     SheetType = NodeData.SheetType.Addon,
-                    OnClick   = OnConfirmClicked,
-                    NavIndex  = CONFIRM_NAV_INDEX,
-                    NavUp     = RESULTS_NAV_INDEX,
-                    NavDown   = SEARCH_NAV_INDEX,
-                    NavLeft   = CANCEL_NAV_INDEX,
-                    NavRight  = CANCEL_NAV_INDEX
+                    OnClick   = OnConfirmClicked
                 },
                 new ButtonNode
                 {
                     Size      = new Vector2(BUTTON_WIDTH, CONTROL_HEIGHT),
                     TextID    = CANCEL_TEXT_ID,
                     SheetType = NodeData.SheetType.Addon,
-                    OnClick   = OnCancelClicked,
-                    NavIndex  = CANCEL_NAV_INDEX,
-                    NavUp     = RESULTS_NAV_INDEX,
-                    NavDown   = SEARCH_NAV_INDEX,
-                    NavLeft   = CONFIRM_NAV_INDEX,
-                    NavRight  = CONFIRM_NAV_INDEX
+                    OnClick   = OnCancelClicked
                 }
             ]
         };
@@ -210,16 +193,12 @@ public class SearchAddon<T, TNode> : NativeAddon
     public const int DETAIL_WEIGHT        = 600;
     public const int DETAIL_PINYIN_WEIGHT = 400;
 
-    private const float CONTROL_HEIGHT    = 28.0f;
-    private const float BUTTON_WIDTH      = 100.0f;
-    private const float CONTENT_SPACING   = 8.0f;
-    private const float RESULT_SPACING    = 2.0f;
-    private const uint  CONFIRM_TEXT_ID   = 1;
-    private const uint  CANCEL_TEXT_ID    = 2;
-    private const int   SEARCH_NAV_INDEX  = 1;
-    private const int   RESULTS_NAV_INDEX = 2;
-    private const int   CONFIRM_NAV_INDEX = 10000;
-    private const int   CANCEL_NAV_INDEX  = 10001;
+    private const float CONTROL_HEIGHT  = 28.0f;
+    private const float BUTTON_WIDTH    = 100.0f;
+    private const float CONTENT_SPACING = 8.0f;
+    private const float RESULT_SPACING  = 2.0f;
+    private const uint  CONFIRM_TEXT_ID = 1;
+    private const uint  CANCEL_TEXT_ID  = 2;
 
     #endregion
 }

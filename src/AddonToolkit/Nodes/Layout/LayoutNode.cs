@@ -101,32 +101,6 @@ public abstract class LayoutNode : ResNode, ILayoutNode, IChildLayoutObserver
     }
 
     /// <inheritdoc />
-    public int NavIndex
-    {
-        get;
-        set
-        {
-            if (field == value)
-                return;
-
-            field = value;
-            RequestLayout();
-        }
-    }
-
-    /// <inheritdoc />
-    public int NavLeft { get; set; }
-
-    /// <inheritdoc />
-    public int NavRight { get; set; }
-
-    /// <inheritdoc />
-    public int NavUp { get; set; }
-
-    /// <inheritdoc />
-    public int NavDown { get; set; }
-
-    /// <inheritdoc />
     public ICollection<NodeBase> InitialNodes
     {
         set => AddNodes(value);
@@ -436,14 +410,12 @@ public abstract class LayoutNode : ResNode, ILayoutNode, IChildLayoutObserver
                 layoutDirty = false;
                 RecalculateLayoutCore();
 
-                if (NavIndex is not 0)
-                    RecalculateNavigationCore();
-
                 if (!layoutDirty)
                     break;
             }
 
             UpdateBackgroundBounds();
+            NotifyNavigationDirty();
         }
         finally
         {
@@ -675,81 +647,9 @@ public abstract class LayoutNode : ResNode, ILayoutNode, IChildLayoutObserver
         };
 
     /// <summary>
-    ///     为线性排列的组件节点写入循环手柄导航索引。
-    /// </summary>
-    protected void ApplyLinearNavigation(bool isHorizontal, bool reverse)
-    {
-        var count = 0;
-
-        foreach (var node in NodeList)
-        {
-            if (node is ComponentNode { IsDisposed: false, IsVisible: true })
-                count++;
-        }
-
-        if (count is 0)
-            return;
-
-        var navOrder = new List<ComponentNode>(count);
-
-        if (reverse)
-        {
-            for (var i = NodeList.Count - 1; i >= 0; i--)
-            {
-                if (NodeList[i] is ComponentNode { IsDisposed: false, IsVisible: true } component)
-                    navOrder.Add(component);
-            }
-        }
-        else
-        {
-            foreach (var node in NodeList)
-            {
-                if (node is ComponentNode { IsDisposed: false, IsVisible: true } component)
-                    navOrder.Add(component);
-            }
-        }
-
-        for (var index = 0; index < navOrder.Count; index++)
-        {
-            var node = navOrder[index];
-            var prevNav = index is 0 ?
-                              navOrder.Count - 1 + NavIndex :
-                              index          - 1 + NavIndex;
-            var nextNav = index == navOrder.Count - 1 ?
-                              NavIndex :
-                              index + 1 + NavIndex;
-            var curIndex = index + NavIndex;
-
-            node.NavIndex = curIndex;
-
-            if (isHorizontal)
-            {
-                node.NavUp    = NavUp;
-                node.NavDown  = NavDown;
-                node.NavLeft  = prevNav;
-                node.NavRight = nextNav;
-            }
-            else
-            {
-                node.NavLeft  = NavLeft;
-                node.NavRight = NavRight;
-                node.NavUp    = prevNav;
-                node.NavDown  = nextNav;
-            }
-        }
-    }
-
-    /// <summary>
     ///     执行本容器的核心布局计算。
     /// </summary>
     protected abstract void RecalculateLayoutCore();
-
-    /// <summary>
-    ///     在 <see cref="NavIndex" /> 非零时执行本容器的手柄导航计算。
-    /// </summary>
-    protected virtual void RecalculateNavigationCore()
-    {
-    }
 
     /// <summary>
     ///     将新插入的内容子节点挂载至容器的原生节点树；子类可覆写以控制渲染层序。

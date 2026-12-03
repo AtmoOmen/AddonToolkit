@@ -10,13 +10,17 @@ namespace AddonToolkit.Nodes;
 /// <summary>
 ///     基于固定项高与节点池复用的虚拟化滚动列表控件。
 /// </summary>
-public unsafe class ListNode<T, TU> : ResNode, IControllerNavigable, ILayoutUpdatable where TU : ListItemNode<T>, IListItemNode, new()
+public unsafe class ListNode<T, TU> : ResNode, ILayoutUpdatable where TU : ListItemNode<T>, IListItemNode, new()
 {
+    internal override bool HasNavigationPostProcess => true;
+
     private readonly float    itemHeight;
     private readonly List<TU> nodeList = [];
 
     private int nodeCount;
     private int scrollPosition;
+    private int resolvedNavUp;
+    private int resolvedNavDown;
 
     /// <summary>
     ///     创建虚拟化滚动列表。
@@ -205,21 +209,6 @@ public unsafe class ListNode<T, TU> : ResNode, IControllerNavigable, ILayoutUpda
     /// </summary>
     public bool AllowMultipleSelection { get; set; }
 
-    /// <inheritdoc />
-    public int NavIndex { get; set; }
-
-    /// <inheritdoc />
-    public int NavLeft { get; set; }
-
-    /// <inheritdoc />
-    public int NavRight { get; set; }
-
-    /// <inheritdoc />
-    public int NavUp { get; set; }
-
-    /// <inheritdoc />
-    public int NavDown { get; set; }
-
     /// <summary>
     ///     重置滚动位置至顶部。
     /// </summary>
@@ -296,7 +285,7 @@ public unsafe class ListNode<T, TU> : ResNode, IControllerNavigable, ILayoutUpda
             Position        = Vector2.Zero,
             Size            = new Vector2(Width, NAV_SENTINEL_HEIGHT),
             OnUpNavReceived = OnUpNavReceived,
-            IsVisible       = NavIndex is not 0
+            IsVisible       = false
         };
         UpwardsNavNode.AttachNode(this);
 
@@ -307,7 +296,7 @@ public unsafe class ListNode<T, TU> : ResNode, IControllerNavigable, ILayoutUpda
             Position          = new Vector2(0,     Height - NAV_SENTINEL_HEIGHT),
             Size              = new Vector2(Width, NAV_SENTINEL_HEIGHT),
             OnDownNavReceived = OnDownNavReceived,
-            IsVisible         = NavIndex is not 0
+            IsVisible         = false
         };
         DownwardsNavNode.AttachNode(this);
 
@@ -403,6 +392,12 @@ public unsafe class ListNode<T, TU> : ResNode, IControllerNavigable, ILayoutUpda
         NoResultsTextNodeContainer.IsVisible = showNoResults;
         NoResultsTextNode.IsVisible          = showNoResults;
 
+        var canScroll = nodeList.Count    > 0 &&
+                        OptionsList.Count > nodeList.Count;
+
+        UpwardsNavNode?.IsVisible   = canScroll;
+        DownwardsNavNode?.IsVisible = canScroll;
+
         var visibilityChanged = false;
 
         for (var nodeIndex = 0; nodeIndex < nodeList.Count; nodeIndex++)
@@ -456,36 +451,6 @@ public unsafe class ListNode<T, TU> : ResNode, IControllerNavigable, ILayoutUpda
         {
             ScrollBarNode.ScrollPosition = 0;
             ScrollBarNode.IsEnabled      = false;
-        }
-
-        if (NavIndex is not 0)
-        {
-            UpwardsNavNode?.NavIndex = NavIndex;
-            UpwardsNavNode?.NavUp    = NavUp;
-            UpwardsNavNode?.NavLeft  = NavLeft;
-            UpwardsNavNode?.NavRight = NavRight;
-            UpwardsNavNode?.NavDown  = NavIndex + 1;
-
-            DownwardsNavNode?.NavIndex = (nodeList.Count       * 4) + NavIndex + 1;
-            DownwardsNavNode?.NavUp    = ((nodeList.Count - 1) * 4) + NavIndex + 1;
-            DownwardsNavNode?.NavLeft  = NavLeft;
-            DownwardsNavNode?.NavRight = NavRight;
-            DownwardsNavNode?.NavDown  = NavDown;
-        }
-
-        for (var index = 0; index < nodeList.Count; index++)
-        {
-            if (NavIndex is 0)
-                continue;
-
-            var node = nodeList[index];
-
-            if (index is 0)
-                node.ProcessNav((index * 4) + NavIndex + 1, NavIndex, ((index + 1) * 4) + NavIndex + 1, NavLeft, NavRight);
-            else if (index == nodeCount - 1)
-                node.ProcessNav((index * 4) + NavIndex + 1, ((index - 1) * 4) + NavIndex + 1, (nodeList.Count * 4) + NavIndex + 1, NavLeft, NavRight);
-            else
-                node.ProcessNav((index * 4) + NavIndex + 1, ((index - 1) * 4) + NavIndex + 1, ((index + 1) * 4) + NavIndex + 1, NavLeft, NavRight);
         }
 
         var itemWidth = ComputeItemWidth();
@@ -558,7 +523,10 @@ public unsafe class ListNode<T, TU> : ResNode, IControllerNavigable, ILayoutUpda
         }
 
         if (scrollPosition is 0)
-            UpwardsNavNode?.NavUp = NavUp;
+            UpwardsNavNode?.NavUp = resolvedNavUp;
+
+        if (scrollPosition < OptionsList.Count - nodeList.Count)
+            DownwardsNavNode?.NavDown = 0;
     }
 
     private void OnDownNavReceived()
@@ -578,8 +546,23 @@ public unsafe class ListNode<T, TU> : ResNode, IControllerNavigable, ILayoutUpda
             node.OnClick?.Invoke(node);
         }
 
-        if (scrollPosition is 0)
-            DownwardsNavNode?.NavDown = NavDown;
+        if (scrollPosition >= OptionsList.Count - nodeList.Count)
+            DownwardsNavNode?.NavDown = resolvedNavDown;
+
+        if (scrollPosition > 0)
+            UpwardsNavNode?.NavUp = 0;
+    }
+
+    internal override void OnNavigationRebuilt()
+    {
+        resolvedNavUp   = UpwardsNavNode?.NavUp     ?? 0;
+        resolvedNavDown = DownwardsNavNode?.NavDown ?? 0;
+
+        if (scrollPosition > 0)
+            UpwardsNavNode?.NavUp = 0;
+
+        if (scrollPosition < OptionsList.Count - nodeList.Count)
+            DownwardsNavNode?.NavDown = 0;
     }
 
     #region 常量

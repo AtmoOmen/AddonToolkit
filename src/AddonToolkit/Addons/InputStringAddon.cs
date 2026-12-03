@@ -144,7 +144,8 @@ public sealed unsafe class InputStringAddon
             OnInputComplete   = _ => Confirm(),
             OnEscapeEntered   = Cancel,
             OnInputReceived   = _ => UpdateConfirmState(),
-            HeightChanged     = _ => UpdateDialogSize()
+            HeightChanged     = _ => UpdateDialogSize(),
+            IsInitialFocus    = true
         };
 
         if (DefaultText is { } defaultText)
@@ -164,8 +165,7 @@ public sealed unsafe class InputStringAddon
             Orientation = LayoutOrientation.Horizontal,
             Justify     = LayoutJustify.Center,
             ItemSpacing = 8.0f,
-            AutoSize    = LayoutAutoSize.Height,
-            NavIndex    = 1
+            AutoSize    = LayoutAutoSize.Height
         };
 
         ConfirmButton = CreateDialogButton(572, ConfirmButtonText, Confirm);
@@ -174,8 +174,6 @@ public sealed unsafe class InputStringAddon
         rootLayout.AddNode(buttonRow);
 
         UpdateConfirmState();
-
-        addon->FocusNode = InputNode;
     }
 
     /// <inheritdoc />

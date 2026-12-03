@@ -3,15 +3,14 @@ using AddonToolkit.BaseTypes;
 using AddonToolkit.Classes;
 using AddonToolkit.Enums;
 using AddonToolkit.Interfaces;
-using FFXIVClientStructs.FFXIV.Component.GUI;
 using Lumina.Text.ReadOnly;
 
 namespace AddonToolkit.Nodes;
 
 /// <summary>
-///     管理页签栏及其内容区域，支持自适应尺寸、内容对齐、页签增删启禁与手柄导航的复合页签容器。
+///     管理页签栏及其内容区域，支持自适应尺寸、内容对齐与页签增删启禁的复合页签容器。
 /// </summary>
-public class TabbedContentNode : ResNode, ILayoutUpdatable, IControllerNavigable
+public class TabbedContentNode : ResNode, ILayoutUpdatable
 {
     private readonly LayerLayoutNode contentContainer;
     private readonly FlexLayoutNode  layoutNode;
@@ -240,76 +239,6 @@ public class TabbedContentNode : ResNode, ILayoutUpdatable, IControllerNavigable
         }
     }
 
-    /// <inheritdoc />
-    public int NavIndex
-    {
-        get;
-        set
-        {
-            if (field == value)
-                return;
-
-            field = value;
-            RecalculateNavigation();
-        }
-    }
-
-    /// <inheritdoc />
-    public int NavLeft
-    {
-        get;
-        set
-        {
-            if (field == value)
-                return;
-
-            field = value;
-            RecalculateNavigation();
-        }
-    }
-
-    /// <inheritdoc />
-    public int NavRight
-    {
-        get;
-        set
-        {
-            if (field == value)
-                return;
-
-            field = value;
-            RecalculateNavigation();
-        }
-    }
-
-    /// <inheritdoc />
-    public int NavUp
-    {
-        get;
-        set
-        {
-            if (field == value)
-                return;
-
-            field = value;
-            RecalculateNavigation();
-        }
-    }
-
-    /// <inheritdoc />
-    public int NavDown
-    {
-        get;
-        set
-        {
-            if (field == value)
-                return;
-
-            field = value;
-            RecalculateNavigation();
-        }
-    }
-
     /// <summary>
     ///     获取或设置当前显示页签改变后执行的回调。
     /// </summary>
@@ -419,9 +348,6 @@ public class TabbedContentNode : ResNode, ILayoutUpdatable, IControllerNavigable
             return;
 
         TabBar.SetTabEnabled(index, isEnabled);
-
-        if (NavIndex is not 0)
-            RecalculateNavigation();
     }
 
     /// <summary>
@@ -537,125 +463,10 @@ public class TabbedContentNode : ResNode, ILayoutUpdatable, IControllerNavigable
             contentContainer.RecalculateLayout();
             layoutNode.RecalculateLayout();
             SyncSizeFromRoot();
-
-            if (NavIndex is not 0)
-                RecalculateNavigation();
         }
         finally
         {
             isUpdatingLayout = false;
-        }
-    }
-
-    /// <summary>
-    ///     根据当前激活页签与可用控件重新计算页签栏和内容区的手柄导航索引。
-    /// </summary>
-    public void RecalculateNavigation()
-    {
-        if (IsDisposed ||
-            NavIndex is 0)
-            return;
-
-        var enabledTabs = new List<RadioButtonNode>(TabBar.TabButtons.Count);
-
-        foreach (var tabButton in TabBar.TabButtons)
-        {
-            if (tabButton is { IsDisposed: false, IsVisible: true, IsEnabled: true })
-                enabledTabs.Add(tabButton);
-            else
-                ClearNavigation(tabButton);
-        }
-
-        for (var i = 0; i < contentNodes.Count; i++)
-        {
-            if (i != selectedIndex)
-                ClearNavigationRecursive(contentNodes[i]);
-        }
-
-        var activeControls = new List<ComponentNode>();
-
-        if (ActiveContentNode is { } activeContent)
-            CollectNavigableNodes(activeContent, activeControls);
-
-        var nextNavIndex = NavIndex;
-
-        foreach (var tabButton in enabledTabs)
-        {
-            tabButton.NavIndex = nextNavIndex;
-            nextNavIndex++;
-        }
-
-        foreach (var control in activeControls)
-        {
-            control.NavIndex = nextNavIndex;
-            nextNavIndex++;
-        }
-
-        var activeTabNavIndex = 0;
-
-        if (ActiveTabButton is { } activeTab &&
-            enabledTabs.Contains(activeTab))
-            activeTabNavIndex = activeTab.NavIndex;
-        else if (enabledTabs.Count > 0)
-            activeTabNavIndex = enabledTabs[0].NavIndex;
-
-        var firstContentNavIndex = activeControls.Count > 0 ?
-                                       activeControls[0].NavIndex :
-                                       0;
-        var lastContentNavIndex = activeControls.Count > 0 ?
-                                      activeControls[^1].NavIndex :
-                                      0;
-
-        for (var i = 0; i < enabledTabs.Count; i++)
-        {
-            var tabButton = enabledTabs[i];
-
-            if (enabledTabs.Count > 1)
-            {
-                tabButton.NavLeft = i is 0 ?
-                                        enabledTabs[^1].NavIndex :
-                                        enabledTabs[i - 1].NavIndex;
-                tabButton.NavRight = i == enabledTabs.Count - 1 ?
-                                         enabledTabs[0].NavIndex :
-                                         enabledTabs[i + 1].NavIndex;
-            }
-            else
-            {
-                tabButton.NavLeft  = NavLeft;
-                tabButton.NavRight = NavRight;
-            }
-
-            if (TabBarAtBottom)
-            {
-                tabButton.NavUp = lastContentNavIndex is not 0 ?
-                                      lastContentNavIndex :
-                                      NavUp;
-                tabButton.NavDown = NavDown is not 0 ?
-                                        NavDown :
-                                        firstContentNavIndex;
-            }
-            else
-            {
-                tabButton.NavUp = NavUp is not 0 ?
-                                      NavUp :
-                                      lastContentNavIndex;
-                tabButton.NavDown = firstContentNavIndex is not 0 ?
-                                        firstContentNavIndex :
-                                        NavDown;
-            }
-        }
-
-        for (var i = 0; i < activeControls.Count; i++)
-        {
-            var control = activeControls[i];
-            control.NavLeft  = NavLeft;
-            control.NavRight = NavRight;
-            control.NavUp = i is 0 ?
-                                ResolveFirstContentNavUp(activeTabNavIndex, lastContentNavIndex) :
-                                activeControls[i - 1].NavIndex;
-            control.NavDown = i == activeControls.Count - 1 ?
-                                  ResolveLastContentNavDown(activeTabNavIndex, firstContentNavIndex) :
-                                  activeControls[i + 1].NavIndex;
         }
     }
 
@@ -793,173 +604,6 @@ public class TabbedContentNode : ResNode, ILayoutUpdatable, IControllerNavigable
         }
 
         return -1;
-    }
-
-    private int ResolveFirstContentNavUp(int activeTabNavIndex, int lastContentNavIndex)
-    {
-        if (TabBarAtBottom)
-        {
-            if (NavUp is not 0)
-                return NavUp;
-
-            return activeTabNavIndex is not 0 ?
-                       activeTabNavIndex :
-                       lastContentNavIndex;
-        }
-
-        if (activeTabNavIndex is not 0)
-            return activeTabNavIndex;
-
-        return NavUp is not 0 ?
-                   NavUp :
-                   lastContentNavIndex;
-    }
-
-    private int ResolveLastContentNavDown(int activeTabNavIndex, int firstContentNavIndex)
-    {
-        if (TabBarAtBottom)
-        {
-            if (activeTabNavIndex is not 0)
-                return activeTabNavIndex;
-
-            return NavDown is not 0 ?
-                       NavDown :
-                       firstContentNavIndex;
-        }
-
-        if (NavDown is not 0)
-            return NavDown;
-
-        return activeTabNavIndex is not 0 ?
-                   activeTabNavIndex :
-                   firstContentNavIndex;
-    }
-
-    private static void ClearNavigation(ComponentNode component)
-    {
-        if (component.IsDisposed)
-            return;
-
-        component.NavIndex = 0;
-        component.NavLeft  = 0;
-        component.NavRight = 0;
-        component.NavUp    = 0;
-        component.NavDown  = 0;
-    }
-
-    private static void ClearNavigationRecursive(NodeBase node)
-    {
-        if (node.IsDisposed)
-            return;
-
-        switch (node)
-        {
-            case ComponentNode component:
-                ClearNavigation(component);
-                break;
-
-            case LayoutNode layout:
-                foreach (var child in layout.Nodes)
-                    ClearNavigationRecursive(child);
-
-                break;
-
-            case CollapsingHeaderNode collapsingHeader:
-                foreach (var child in collapsingHeader.Nodes)
-                    ClearNavigationRecursive(child);
-
-                break;
-
-            case RadioButtonGroupNode radioGroup:
-                foreach (var radioButton in radioGroup.RadioButtons)
-                    ClearNavigation(radioButton);
-
-                break;
-
-            case TabBarNode nestedTabBar:
-                foreach (var tabButton in nestedTabBar.TabButtons)
-                    ClearNavigation(tabButton);
-
-                break;
-
-            case TabbedContentNode nestedTabs:
-                foreach (var tabButton in nestedTabs.TabButtons)
-                    ClearNavigation(tabButton);
-
-                foreach (var child in nestedTabs.ContentNodes)
-                    ClearNavigationRecursive(child);
-
-                break;
-        }
-    }
-
-    private static void CollectNavigableNodes(NodeBase node, List<ComponentNode> result)
-    {
-        if (node.IsDisposed)
-            return;
-
-        if (!node.IsVisible)
-        {
-            ClearNavigationRecursive(node);
-            return;
-        }
-
-        switch (node)
-        {
-            case ComponentNode component:
-                if (component.NodeFlags.HasFlag(NodeFlags.Enabled))
-                    result.Add(component);
-                else
-                    ClearNavigation(component);
-
-                break;
-
-            case LayoutNode layout:
-                foreach (var child in layout.Nodes)
-                    CollectNavigableNodes(child, result);
-
-                break;
-
-            case CollapsingHeaderNode collapsingHeader:
-                if (collapsingHeader.IsCollapsed)
-                {
-                    foreach (var child in collapsingHeader.Nodes)
-                        ClearNavigationRecursive(child);
-                }
-                else
-                {
-                    foreach (var child in collapsingHeader.Nodes)
-                        CollectNavigableNodes(child, result);
-                }
-
-                break;
-
-            case RadioButtonGroupNode radioGroup:
-                foreach (var radioButton in radioGroup.RadioButtons)
-                    CollectNavigableNodes(radioButton, result);
-
-                break;
-
-            case TabBarNode nestedTabBar:
-                foreach (var tabButton in nestedTabBar.TabButtons)
-                    CollectNavigableNodes(tabButton, result);
-
-                break;
-
-            case TabbedContentNode nestedTabs:
-                foreach (var tabButton in nestedTabs.TabButtons)
-                    CollectNavigableNodes(tabButton, result);
-
-                for (var i = 0; i < nestedTabs.ContentNodes.Count; i++)
-                {
-                    if (i == nestedTabs.SelectedIndex)
-                        CollectNavigableNodes(nestedTabs.ContentNodes[i], result);
-                    else
-                        ClearNavigationRecursive(nestedTabs.ContentNodes[i]);
-                }
-
-                break;
-        }
     }
 
     #region 常量

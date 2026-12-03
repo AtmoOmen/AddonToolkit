@@ -53,6 +53,8 @@ public sealed unsafe class SelectYesnoAddon
         FlexLayoutNode rootLayout
     )
     {
+        NavigationWrapMode = NavigationWrapMode.Horizontal;
+
         rootLayout.AddNode
         (
             CreatePromptNode(Prompt, 1, 14, 21),
@@ -74,7 +76,8 @@ public sealed unsafe class SelectYesnoAddon
             checkBox = new CheckboxNode
             {
                 Size   = new(0.0f, 20.0f),
-                String = checkBoxText
+                String = checkBoxText,
+                IsInitialFocus = true
             };
 
             rootLayout.AddNode
@@ -96,8 +99,7 @@ public sealed unsafe class SelectYesnoAddon
                 Orientation = LayoutOrientation.Horizontal,
                 Justify     = LayoutJustify.Center,
                 ItemSpacing = 12.0f,
-                AutoSize    = LayoutAutoSize.Height,
-                NavIndex    = 1
+                AutoSize    = LayoutAutoSize.Height
             };
 
             if (showYes)
@@ -121,15 +123,6 @@ public sealed unsafe class SelectYesnoAddon
 
             checkBox.OnClick = isChecked => yesButton?.IsEnabled = isChecked;
         }
-
-        if (checkBox is not null)
-            addon->FocusNode = checkBox;
-        else if (yesButton is not null)
-            addon->FocusNode = yesButton;
-        else if (noButton is not null)
-            addon->FocusNode = noButton;
-        else
-            addon->FocusNode = RootNode;
     }
 
     private void SelectYes()

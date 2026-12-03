@@ -78,6 +78,22 @@ public abstract unsafe partial class ComponentNode
     }
 
     /// <summary>
+    ///     获取或设置禁用状态下是否仍允许获得手柄焦点。
+    /// </summary>
+    public bool AllowFocusWhenDisabled
+    {
+        get;
+        set
+        {
+            if (field == value)
+                return;
+
+            field = value;
+            NotifyNavigationDirty();
+        }
+    }
+
+    /// <summary>
     ///     Gets the node used when focusing this element via controller.
     /// </summary>
     public NodeBase FocusNode

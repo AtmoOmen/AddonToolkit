@@ -1,7 +1,6 @@
 using System.Numerics;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.Enums;
-using AddonToolkit.Interfaces;
 using AddonToolkit.Timelines;
 using Lumina.Text.ReadOnly;
 
@@ -10,7 +9,7 @@ namespace AddonToolkit.Nodes;
 /// <summary>
 ///     Node representing a set of radio buttons.
 /// </summary>
-public class RadioButtonGroupNode : ResNode, IControllerNavigable
+public class RadioButtonGroupNode : ResNode
 {
     private readonly List<RadioButtonNode> radioButtons = [];
     private          RadioButtonNode?      selectedButton;
@@ -216,76 +215,6 @@ public class RadioButtonGroupNode : ResNode, IControllerNavigable
     ///     Gets the radio buttons contained in this group.
     /// </summary>
     public IReadOnlyList<RadioButtonNode> RadioButtons { get; }
-
-    /// <summary>
-    ///     Gets or sets the first controller navigation index. Zero disables automatic navigation.
-    /// </summary>
-    public int NavIndex
-    {
-        get;
-        set
-        {
-            field = value;
-            RecalculateNavigation();
-        }
-    }
-
-    /// <inheritdoc />
-    public int NavLeft
-    {
-        get;
-        set
-        {
-            field = value;
-            RecalculateNavigation();
-        }
-    }
-
-    /// <inheritdoc />
-    public int NavRight
-    {
-        get;
-        set
-        {
-            field = value;
-            RecalculateNavigation();
-        }
-    }
-
-    /// <inheritdoc />
-    public int NavUp
-    {
-        get;
-        set
-        {
-            field = value;
-            RecalculateNavigation();
-        }
-    }
-
-    /// <inheritdoc />
-    public int NavDown
-    {
-        get;
-        set
-        {
-            field = value;
-            RecalculateNavigation();
-        }
-    }
-
-    /// <summary>
-    ///     Gets or sets whether controller navigation wraps within the group.
-    /// </summary>
-    public bool WrapNavigation
-    {
-        get;
-        set
-        {
-            field = value;
-            RecalculateNavigation();
-        }
-    } = true;
 
     /// <summary>
     ///     Creates a button sized to its label and returns it for further customization.
@@ -528,8 +457,6 @@ public class RadioButtonGroupNode : ResNode, IControllerNavigable
                                        1f) *
                                   (buttonSize.Y + ItemSpacing);
             }
-
-            RecalculateNavigation();
         }
         finally
         {
@@ -564,71 +491,6 @@ public class RadioButtonGroupNode : ResNode, IControllerNavigable
         }
 
         base.Dispose(disposing, isNativeDestructor);
-    }
-
-    private void RecalculateNavigation()
-    {
-        if (IsDisposed || NavIndex is 0) return;
-
-        var visibleCount = 0;
-
-        foreach (var button in radioButtons)
-        {
-            if (button.IsVisible)
-                visibleCount++;
-            else
-                button.NavIndex = 0;
-        }
-
-        var horizontal = LayoutOrientation is LayoutOrientation.Horizontal;
-        var reversed = horizontal ?
-                           HorizontalAlign is LayoutAlignment.End ^ Reverse :
-                           VerticalAlign is LayoutAlignment.End   ^ Reverse;
-        var visibleIndex = 0;
-
-        foreach (var button in radioButtons)
-        {
-            if (!button.IsVisible) continue;
-
-            var positionIndex = reversed ?
-                                    visibleCount - 1 - visibleIndex :
-                                    visibleIndex;
-            var previousIndex = NavIndex + positionIndex - 1;
-            var nextIndex     = NavIndex                 + positionIndex + 1;
-
-            if (positionIndex is 0)
-            {
-                previousIndex = horizontal ?
-                                    NavLeft :
-                                    NavUp;
-                if (WrapNavigation)
-                    previousIndex = NavIndex + visibleCount - 1;
-            }
-
-            if (positionIndex == visibleCount - 1)
-            {
-                nextIndex = horizontal ?
-                                NavRight :
-                                NavDown;
-                if (WrapNavigation)
-                    nextIndex = NavIndex;
-            }
-
-            button.NavIndex = NavIndex + positionIndex;
-            button.NavLeft = horizontal ?
-                                 previousIndex :
-                                 NavLeft;
-            button.NavRight = horizontal ?
-                                  nextIndex :
-                                  NavRight;
-            button.NavUp = horizontal ?
-                               NavUp :
-                               previousIndex;
-            button.NavDown = horizontal ?
-                                 NavDown :
-                                 nextIndex;
-            visibleIndex++;
-        }
     }
 
     private void BuildTimelines() =>

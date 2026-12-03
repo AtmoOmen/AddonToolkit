@@ -132,6 +132,7 @@ public abstract unsafe partial class NodeBase
 
         UnlinkFromNative();
         RemoveULDManagerObjectReferences();
+        NotifyNavigationDirty();
         RemoveParentNodeReferences();
         RemoveParentAddonReferences();
         UpdateResolvedStyle();
@@ -150,6 +151,7 @@ public abstract unsafe partial class NodeBase
         ParentNode = targetAddon.RootNode;
         ParentNode.ChildNodes.Add(this);
         UpdateResolvedStyle();
+        NotifyNavigationDirty();
     }
 
     private void PerformManagedAttach
@@ -190,6 +192,7 @@ public abstract unsafe partial class NodeBase
                          targetNode.ParentNode;
         ParentNode?.ChildNodes.Add(this);
         UpdateResolvedStyle();
+        NotifyNavigationDirty();
     }
 
     private void PerformNativeAttach

@@ -3,6 +3,7 @@ using System.Runtime.InteropServices;
 using FFXIVClientStructs.FFXIV.Client.System.Memory;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using AddonToolkit.Enums;
+using AddonToolkit.Internal.Navigation;
 using AddonToolkit.Timelines;
 using ExpandedAtkUnitBase = FFXIVClientStructs.Expansion.FFXIV.Component.GUI.AtkUnitBase;
 
@@ -434,6 +435,10 @@ public unsafe partial class NativeAddon
 
         RootNode.SetupTextAndNotifyLayout(&addon->UldManager, true);
 
+        if (!IsOverlayAddon &&
+            AutoNavigation)
+            RebuildNavigation();
+
         isSetup = true;
     }
 
@@ -509,6 +514,11 @@ public unsafe partial class NativeAddon
             {
                 OnUpdate(addon);
                 OnInternalUpdate(addon);
+
+                if (!IsOverlayAddon       &&
+                    AutoNavigation        &&
+                    ConsumeNavigationDirty())
+                    ControllerNavigationSolver.Rebuild(this);
             }
         }
         catch (Exception e)

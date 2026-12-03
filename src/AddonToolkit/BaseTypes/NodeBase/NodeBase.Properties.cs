@@ -294,7 +294,10 @@ public abstract unsafe partial class NodeBase
             }
 
             if (previousVisible != value)
+            {
                 NotifyParentLayoutInvalidated();
+                NotifyNavigationDirty();
+            }
         }
     }
 

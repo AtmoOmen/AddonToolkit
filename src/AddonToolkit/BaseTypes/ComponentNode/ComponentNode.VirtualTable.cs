@@ -142,6 +142,9 @@ public abstract unsafe partial class ComponentNode
         try
         {
             originalVirtualTable->ReceiveEvent(thisPtr, eventType, eventParam, atkEvent, atkEventData);
+
+            if (eventType is AtkEventType.FocusStart)
+                ScrollAncestorsIntoView();
         }
         finally
         {
@@ -202,8 +205,11 @@ public abstract unsafe partial class ComponentNode
     (
         AtkComponentBase* thisPtr,
         bool              enabled
-    ) =>
+    )
+    {
         originalVirtualTable->SetEnabledState(thisPtr, enabled);
+        NotifyNavigationDirty();
+    }
 
     /// <summary>
     ///     Play sound effect callback for this component.

@@ -1,11 +1,10 @@
 using System.Numerics;
 using AddonToolkit.Classes;
 using AddonToolkit.Enums;
-using AddonToolkit.Interfaces;
 
 namespace AddonToolkit.Nodes;
 
-public sealed class VectorInputNode : ResNode, IControllerNavigable
+public sealed class VectorInputNode : ResNode
 {
     private readonly FlexLayoutNode     layout;
     private readonly NumericInputNode[] inputs;
@@ -80,56 +79,6 @@ public sealed class VectorInputNode : ResNode, IControllerNavigable
 
     public Action<Vector4>? OnValueChanged { get; set; }
 
-    public int NavIndex
-    {
-        get;
-        set
-        {
-            field = value;
-            UpdateNavigation();
-        }
-    }
-
-    public int NavUp
-    {
-        get;
-        set
-        {
-            field = value;
-            UpdateNavigation();
-        }
-    }
-
-    public int NavDown
-    {
-        get;
-        set
-        {
-            field = value;
-            UpdateNavigation();
-        }
-    }
-
-    public int NavLeft
-    {
-        get;
-        set
-        {
-            field = value;
-            UpdateNavigation();
-        }
-    }
-
-    public int NavRight
-    {
-        get;
-        set
-        {
-            field = value;
-            UpdateNavigation();
-        }
-    }
-
     public override Vector2 PreferredSize => new(Dimensions * 80.0f, DEFAULT_HEIGHT);
 
     public override Vector2 MinimumSize => new(Dimensions * 64.0f, 20.0f);
@@ -183,7 +132,6 @@ public sealed class VectorInputNode : ResNode, IControllerNavigable
     {
         base.OnSizeChanged();
         layout.Size = Size;
-        UpdateNavigation();
     }
 
     private void HandleComponentUpdated(int index, int value)
@@ -232,29 +180,6 @@ public sealed class VectorInputNode : ResNode, IControllerNavigable
         if (notify &&
             changed)
             OnValueChanged?.Invoke(Vector4Value);
-    }
-
-    private void UpdateNavigation()
-    {
-        for (var index = 0; index < inputs.Length; index++)
-        {
-            var input = inputs[index];
-            input.NavIndex = NavIndex == 0 ?
-                                 0 :
-                                 NavIndex + index;
-            input.NavUp   = NavUp;
-            input.NavDown = NavDown;
-            input.NavLeft = index == 0 ?
-                                NavLeft :
-                                inputs[index - 1].NavIndex;
-        }
-
-        for (var index = 0; index < inputs.Length; index++)
-        {
-            inputs[index].NavRight = index == inputs.Length - 1 ?
-                                         NavRight :
-                                         inputs[index + 1].NavIndex;
-        }
     }
 
     #region 常量
