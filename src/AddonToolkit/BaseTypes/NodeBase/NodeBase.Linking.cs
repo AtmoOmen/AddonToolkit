@@ -131,10 +131,10 @@ public abstract unsafe partial class NodeBase
         if (ResNode is null) return;
 
         UnlinkFromNative();
-        RemoveULDManagerObjectReferences();
+        var refreshedManager = RemoveULDManagerObjectReferences();
         NotifyNavigationDirty();
         RemoveParentNodeReferences();
-        RemoveParentAddonReferences();
+        RemoveParentAddonReferences(refreshedManager);
         UpdateResolvedStyle();
     }
 
@@ -287,15 +287,28 @@ public abstract unsafe partial class NodeBase
         ResNode->PrevSiblingNode = null;
     }
 
-    private void RemoveULDManagerObjectReferences()
+    private AtkUldManager* RemoveULDManagerObjectReferences()
     {
-        if (ParentULDManager is null) return;
+        var parentULDManager = ParentULDManager;
 
-        RemoveFromObjectList(ref *ParentULDManager);
+        if (parentULDManager is null) return null;
+
+        var isRefreshed = RemoveFromObjectList(ref *parentULDManager);
+
         ParentULDManager = null;
+
+        foreach (var child in GetLocalChildren(this))
+            child.ParentULDManager = null;
+
+        return isRefreshed ?
+                   parentULDManager :
+                   null;
     }
 
-    private void RemoveParentAddonReferences()
+    private void RemoveParentAddonReferences
+    (
+        AtkUldManager* refreshedManager = null
+    )
     {
         ParentAddon = ParentAddon is null ?
                           RaptureAtkUnitManager.Instance()->GetAddonByNode(this) :
@@ -327,7 +340,9 @@ public abstract unsafe partial class NodeBase
 
         if (!SuppressNativeUpdate)
         {
-            ParentAddon->UldManager.UpdateDrawNodeList();
+            if (&ParentAddon->UldManager != refreshedManager)
+                ParentAddon->UldManager.UpdateDrawNodeList();
+
             ParentAddon->UpdateCollisionNodeList(false);
         }
 
@@ -357,9 +372,11 @@ public abstract unsafe partial class NodeBase
                                GetULDManagerForNode(this) :
                                ParentULDManager;
 
+        var isParentManagerRefreshed = false;
+
         if (ParentULDManager is not null)
         {
-            AddToObjectList(ref *ParentULDManager);
+            isParentManagerRefreshed = AddToObjectList(ref *ParentULDManager);
 
             foreach (var child in GetLocalChildren(this))
                 child.ParentULDManager = ParentULDManager;
@@ -372,7 +389,10 @@ public abstract unsafe partial class NodeBase
             if (ParentAddon->NameString is "NamePlate")
                 DLog.Warning("不支持附加到 AddonNamePlate，请使用 OverlayController。");
 
-            ParentAddon->UldManager.UpdateDrawNodeList();
+            if (!isParentManagerRefreshed ||
+                ParentULDManager != &ParentAddon->UldManager)
+                ParentAddon->UldManager.UpdateDrawNodeList();
+
             ParentAddon->UpdateCollisionNodeList(false);
         }
     }
@@ -434,11 +454,19 @@ public abstract unsafe partial class NodeBase
         NodeBase parent
     )
     {
-        foreach (var child in parent.ChildNodes)
+        var stack = new Stack<NodeBase>();
+
+        for (var index = parent.ChildNodes.Count - 1; index >= 0; index--)
+            stack.Push(parent.ChildNodes[index]);
+
+        while (stack.Count is not 0)
         {
+            var child = stack.Pop();
+
             yield return child;
-            foreach (var childNode in GetAllChildren(child))
-                yield return childNode;
+
+            for (var index = child.ChildNodes.Count - 1; index >= 0; index--)
+                stack.Push(child.ChildNodes[index]);
         }
     }
 
@@ -449,13 +477,21 @@ public abstract unsafe partial class NodeBase
     {
         if (parent is ComponentNode) yield break;
 
-        foreach (var child in parent.ChildNodes)
+        var stack = new Stack<NodeBase>();
+
+        for (var index = parent.ChildNodes.Count - 1; index >= 0; index--)
+            stack.Push(parent.ChildNodes[index]);
+
+        while (stack.Count is not 0)
         {
+            var child = stack.Pop();
+
             yield return child;
 
             if (child is ComponentNode) continue;
-            foreach (var childNode in GetLocalChildren(child))
-                yield return childNode;
+
+            for (var index = child.ChildNodes.Count - 1; index >= 0; index--)
+                stack.Push(child.ChildNodes[index]);
         }
     }
 

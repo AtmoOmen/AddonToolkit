@@ -24,6 +24,14 @@ public unsafe class TimelineLabelSetArray : IDisposable
         get => labelSets;
         set
         {
+            foreach (var labelSet in labelSets)
+            {
+                if (value.Contains(labelSet))
+                    continue;
+
+                labelSet.Dispose();
+            }
+
             labelSets = value;
             Resync();
         }
@@ -32,29 +40,38 @@ public unsafe class TimelineLabelSetArray : IDisposable
     /// <inheritdoc />
     public void Dispose()
     {
+        GC.SuppressFinalize(this);
+
         foreach (var labelSet in labelSets)
             labelSet.Dispose();
 
-        IMemorySpace.Free(InternalLabelSetArray);
-        InternalLabelSetArray = null;
-    }
+        labelSets.Clear();
 
-    private void Resync()
-    {
-        // Free existing array, we will completely rebuild it
         if (InternalLabelSetArray is not null)
         {
             IMemorySpace.Free(InternalLabelSetArray);
             InternalLabelSetArray = null;
         }
 
-        // Allocate new array
-        InternalLabelSetArray = IMemorySpace.GetUISpace()->AllocateZeroedArray<AtkTimelineLabelSet>(labelSets.Count);
+        Count = 0;
+    }
 
-        // Copy all Animations into it
-        foreach (var index in Enumerable.Range(0, labelSets.Count))
-            InternalLabelSetArray[index] = *labelSets[index].InternalLabelSet;
+    private void Resync()
+    {
+        if (InternalLabelSetArray is not null)
+        {
+            IMemorySpace.Free(InternalLabelSetArray);
+            InternalLabelSetArray = null;
+        }
 
         Count = (uint)labelSets.Count;
+
+        if (labelSets.Count is 0)
+            return;
+
+        InternalLabelSetArray = IMemorySpace.GetUISpace()->AllocateZeroedArray<AtkTimelineLabelSet>(labelSets.Count);
+
+        for (var index = 0; index < labelSets.Count; index++)
+            InternalLabelSetArray[index] = *labelSets[index].InternalLabelSet;
     }
 }

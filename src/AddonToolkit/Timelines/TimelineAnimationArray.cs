@@ -25,6 +25,14 @@ public unsafe class TimelineAnimationArray : IDisposable
         get => timelineAnimations;
         set
         {
+            foreach (var animation in timelineAnimations)
+            {
+                if (value.Contains(animation))
+                    continue;
+
+                animation.Dispose();
+            }
+
             timelineAnimations = value;
             Resync();
         }
@@ -33,29 +41,38 @@ public unsafe class TimelineAnimationArray : IDisposable
     /// <inheritdoc />
     public void Dispose()
     {
+        GC.SuppressFinalize(this);
+
         foreach (var animation in timelineAnimations)
             animation.Dispose();
 
-        IMemorySpace.Free(InternalTimelineArray);
-        InternalTimelineArray = null;
-    }
+        timelineAnimations.Clear();
 
-    private void Resync()
-    {
-        // Free existing array, we will completely rebuild it
         if (InternalTimelineArray is not null)
         {
             IMemorySpace.Free(InternalTimelineArray);
             InternalTimelineArray = null;
         }
 
-        // Allocate new array
-        InternalTimelineArray = IMemorySpace.GetUISpace()->AllocateZeroedArray<AtkTimelineAnimation>(timelineAnimations.Count);
+        Count = 0;
+    }
 
-        // Copy all Animations into it
-        foreach (var index in Enumerable.Range(0, timelineAnimations.Count))
-            InternalTimelineArray[index] = *timelineAnimations[index].InternalAnimation;
+    private void Resync()
+    {
+        if (InternalTimelineArray is not null)
+        {
+            IMemorySpace.Free(InternalTimelineArray);
+            InternalTimelineArray = null;
+        }
 
         Count = (uint)timelineAnimations.Count;
+
+        if (timelineAnimations.Count is 0)
+            return;
+
+        InternalTimelineArray = IMemorySpace.GetUISpace()->AllocateZeroedArray<AtkTimelineAnimation>(timelineAnimations.Count);
+
+        for (var index = 0; index < timelineAnimations.Count; index++)
+            InternalTimelineArray[index] = *timelineAnimations[index].InternalAnimation;
     }
 }

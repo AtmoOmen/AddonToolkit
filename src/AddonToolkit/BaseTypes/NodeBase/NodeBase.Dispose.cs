@@ -32,9 +32,9 @@ public abstract unsafe partial class NodeBase : IDisposable
     private AtkResNode.AtkResNodeVirtualTable* originalVirtualTable;
 
     /// <summary>
-    ///     Gets the list of all allocated nodes for this AddonToolkit instance.
+    ///     Gets the set of all allocated nodes for this AddonToolkit instance.
     /// </summary>
-    internal static List<NodeBase> CreatedNodes { get; } = [];
+    internal static HashSet<NodeBase> CreatedNodes { get; } = [];
 
     /// <summary>
     ///     Indicates whether this instance has been disposed or is in the process of being disposed.
@@ -71,13 +71,30 @@ public abstract unsafe partial class NodeBase : IDisposable
     }
 
     /// <summary>
+    ///     作为父节点子树的一部分执行释放，跳过仅独立节点需要的原生归属清理。
+    /// </summary>
+    internal void DisposeFromParent()
+    {
+        if (disposeState is DisposeState.Disposing or DisposeState.Disposed)
+            return;
+
+        if (CustomEventListener.IsDispatchingEvent)
+        {
+            EnqueueDeferredDispose();
+            return;
+        }
+
+        DisposeNow(false);
+    }
+
+    /// <summary>
     ///     立即回收全部在事件回调用途中入队的节点。
     /// </summary>
     internal static void DrainDeferredDisposalsNow()
     {
         if (isDeferredDisposeScheduled)
         {
-            isDeferredDisposeScheduled = false;
+            isDeferredDisposeScheduled   =  false;
             IFramework.Instance().Update -= OnDeferredDisposeUpdate;
         }
 
@@ -104,7 +121,7 @@ public abstract unsafe partial class NodeBase : IDisposable
         if (isDeferredDisposeScheduled)
             return;
 
-        isDeferredDisposeScheduled = true;
+        isDeferredDisposeScheduled   =  true;
         IFramework.Instance().Update += OnDeferredDisposeUpdate;
     }
 
@@ -114,7 +131,10 @@ public abstract unsafe partial class NodeBase : IDisposable
     ) =>
         DrainDeferredDisposalsNow();
 
-    private void DisposeNow()
+    private void DisposeNow
+    (
+        bool isRootDisposal = true
+    )
     {
         if (disposeState is DisposeState.Disposing or DisposeState.Disposed)
             return;
@@ -146,7 +166,11 @@ public abstract unsafe partial class NodeBase : IDisposable
             AtkStage.Instance()->ClearNodeFocus(ResNode);
 
             LogIndented("从界面分离节点。", EnableFullLogging);
-            DetachNode();
+
+            if (isRootDisposal)
+                DetachNode();
+            else
+                UnlinkFromNative();
 
             LogIndented("释放时间轴。", EnableFullLogging);
             var timeline = Timeline;
@@ -297,7 +321,7 @@ public abstract unsafe partial class NodeBase : IDisposable
             foreach (var child in ChildNodes.ToArray())
             {
                 child.SuppressNativeUpdate = true;
-                child.Dispose();
+                child.DisposeFromParent();
             }
         }
 

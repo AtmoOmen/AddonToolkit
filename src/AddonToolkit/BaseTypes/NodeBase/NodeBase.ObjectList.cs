@@ -1,36 +1,76 @@
+using System.Runtime.InteropServices;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 
 namespace AddonToolkit.BaseTypes;
 
 public abstract unsafe partial class NodeBase
 {
-    internal void AddToObjectList(ref AtkUldManager manager)
+    internal bool AddToObjectList
+    (
+        ref AtkUldManager manager
+    )
     {
         if (!manager.HasObjectList)
-            return;
+            return false;
 
-        var oldSize = manager.Objects->NodeCount;
-        manager.AddNodeToObjectList(ResNode);
+        var nodes   = new List<nint>();
+        var resNode = ResNode;
+
+        if (resNode is not null)
+            nodes.Add((nint)resNode);
 
         foreach (var child in GetLocalChildren(this))
-            manager.AddNodeToObjectList(child.ResNode);
+        {
+            if (child.ResNode is null)
+                continue;
 
-        if (manager.Objects->NodeCount != oldSize && !SuppressNativeUpdate)
-            manager.UpdateDrawNodeList();
+            nodes.Add((nint)child.ResNode);
+        }
+
+        if (manager.AddNodesToObjectList(CollectionsMarshal.AsSpan(nodes)) is 0)
+            return false;
+
+        if (SuppressNativeUpdate)
+            return false;
+
+        manager.UpdateDrawNodeList();
+
+        return true;
     }
 
-    private void RemoveFromObjectList(ref AtkUldManager manager)
+    private bool RemoveFromObjectList
+    (
+        ref AtkUldManager manager
+    )
     {
         if (!manager.HasObjectList)
-            return;
+            return false;
 
-        var oldSize = manager.Objects->NodeCount;
-        manager.RemoveNodeFromObjectList(ResNode);
+        var nodes   = new HashSet<nint>();
+        var resNode = ResNode;
+
+        if (resNode is not null)
+            nodes.Add((nint)resNode);
 
         foreach (var child in GetLocalChildren(this))
-            manager.RemoveNodeFromObjectList(child.ResNode);
+        {
+            if (child.ResNode is null)
+                continue;
 
-        if (manager.Objects->NodeCount != oldSize && !SuppressNativeUpdate)
-            manager.UpdateDrawNodeList();
+            nodes.Add((nint)child.ResNode);
+        }
+
+        if (nodes.Count is 0)
+            return false;
+
+        if (manager.RemoveNodesFromObjectList(nodes) is 0)
+            return false;
+
+        if (SuppressNativeUpdate)
+            return false;
+
+        manager.UpdateDrawNodeList();
+
+        return true;
     }
 }

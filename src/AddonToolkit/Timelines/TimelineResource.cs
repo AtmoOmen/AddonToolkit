@@ -71,6 +71,11 @@ public unsafe class TimelineResource : IDisposable
     /// <inheritdoc />
     public void Dispose()
     {
+        if (InternalResource is null)
+            return;
+
+        GC.SuppressFinalize(this);
+
         animationArray.Dispose();
         labelsArray.Dispose();
 

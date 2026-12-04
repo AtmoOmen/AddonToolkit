@@ -95,6 +95,11 @@ public unsafe class Timeline : IDisposable
     /// <inheritdoc />
     public void Dispose()
     {
+        if (InternalTimeline is null)
+            return;
+
+        GC.SuppressFinalize(this);
+
         internalTimelineResource.Dispose();
 
         IMemorySpace.Free(InternalTimeline);

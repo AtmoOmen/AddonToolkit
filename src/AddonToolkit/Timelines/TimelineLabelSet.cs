@@ -58,22 +58,44 @@ public unsafe class TimelineLabelSet : IDisposable
     /// <inheritdoc />
     public void Dispose()
     {
+        if (InternalLabelSet is null)
+            return;
+
+        GC.SuppressFinalize(this);
+
+        ref var keyGroup = ref InternalLabelSet->LabelKeyGroup;
+
+        if (keyGroup.KeyFrames is not null)
+        {
+            IMemorySpace.Free(keyGroup.KeyFrames);
+            keyGroup.KeyFrames     = null;
+            keyGroup.KeyFrameCount = 0;
+        }
+
         IMemorySpace.Free(InternalLabelSet);
         InternalLabelSet = null;
+
+        internalKeyFrames.Clear();
     }
 
     private void Resync()
     {
+        if (InternalLabelSet is null)
+            return;
+
         ref var keyGroup = ref InternalLabelSet->LabelKeyGroup;
 
-        // Free existing array, we will completely rebuild it
         if (keyGroup.KeyFrames is not null)
         {
             IMemorySpace.Free(keyGroup.KeyFrames);
             keyGroup.KeyFrames = null;
         }
 
-        // Allocate new array
+        keyGroup.KeyFrameCount = (ushort)internalKeyFrames.Count;
+
+        if (internalKeyFrames.Count is 0)
+            return;
+
         keyGroup.KeyFrames = IMemorySpace.GetUISpace()->AllocateZeroedArray<AtkTimelineKeyFrame>(internalKeyFrames.Count);
 
         var index = 0;
@@ -83,7 +105,5 @@ public unsafe class TimelineLabelSet : IDisposable
             keyGroup.KeyFrames[index] = keyFrame;
             index++;
         }
-
-        keyGroup.KeyFrameCount = (ushort)internalKeyFrames.Count;
     }
 }

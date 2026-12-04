@@ -69,10 +69,16 @@ public unsafe class TimelineAnimation : IDisposable
     /// <inheritdoc />
     public void Dispose()
     {
-        if (InternalAnimation is null) return;
+        if (InternalAnimation is null)
+            return;
+
+        GC.SuppressFinalize(this);
 
         foreach (ref var spanGroup in InternalAnimation->KeyGroups)
         {
+            if (spanGroup.KeyFrames is null)
+                continue;
+
             IMemorySpace.Free(spanGroup.KeyFrames);
             spanGroup.KeyFrames     = null;
             spanGroup.KeyFrameCount = 0;
@@ -80,32 +86,40 @@ public unsafe class TimelineAnimation : IDisposable
 
         IMemorySpace.Free(InternalAnimation);
         InternalAnimation = null;
+
+        internalKeyFrames.Clear();
     }
 
     private void Resync()
     {
+        if (InternalAnimation is null)
+            return;
+
+        foreach (ref var spanGroup in InternalAnimation->KeyGroups)
+        {
+            if (spanGroup.KeyFrames is not null)
+                IMemorySpace.Free(spanGroup.KeyFrames);
+
+            spanGroup.KeyFrames     = null;
+            spanGroup.KeyFrameCount = 0;
+            spanGroup.Type          = AtkTimelineKeyGroupType.None;
+        }
+
+        if (internalKeyFrames.Count is 0) return;
+
         foreach (var keyFrameSet in internalKeyFrames.GroupBy(frame => frame.GroupSelector))
         {
+            var keyFrames = keyFrameSet.ToArray();
+
             ref var keyFrameGroup = ref InternalAnimation->KeyGroups[(int)keyFrameSet.Key];
-            keyFrameGroup.Type = keyFrameSet.First().GroupType;
 
-            if (keyFrameGroup.KeyFrames is not null)
-            {
-                IMemorySpace.Free(keyFrameGroup.KeyFrames);
-                keyFrameGroup.KeyFrames = null;
-            }
+            keyFrameGroup.Type      = keyFrames[0].GroupType;
+            keyFrameGroup.KeyFrames = IMemorySpace.GetUISpace()->AllocateZeroedArray<AtkTimelineKeyFrame>(keyFrames.Length);
 
-            keyFrameGroup.KeyFrames = IMemorySpace.GetUISpace()->AllocateZeroedArray<AtkTimelineKeyFrame>(keyFrameSet.Count());
+            for (var index = 0; index < keyFrames.Length; index++)
+                keyFrameGroup.KeyFrames[index] = keyFrames[index];
 
-            var index = 0;
-
-            foreach (var keyframe in keyFrameSet)
-            {
-                keyFrameGroup.KeyFrames[index] = keyframe;
-                index++;
-            }
-
-            keyFrameGroup.KeyFrameCount = (ushort)keyFrameSet.Count();
+            keyFrameGroup.KeyFrameCount = (ushort)keyFrames.Length;
         }
     }
 }
